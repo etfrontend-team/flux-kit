@@ -1,0 +1,36 @@
+## Starter build conventions
+
+Written by `/flux:setup-project` (the Flux kit); run it again to update this section.
+The shared guides (`COMPONENT-GUIDE.md`, `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`) live in
+the plugin's `guide/` folder (its path is given at the start of each chat). This client's own files
+live in `docs/build-guide/`.
+
+- **Design-token gate:** no section or page build starts until `docs/build-guide/DESIGN-TOKENS.md` exists, all
+  five boxes in its Checklist are ticked, and the Figma file being built is in its Sources
+  (see FIGMA-TOKENS.md → "The gate").
+- Build every section with COMPONENT-GUIDE.md; `/flux:build-page`, `/flux:build-section` and `/flux:fix-section`
+  hand each section to the `section-builder` helper, one at a time.
+- Page builds resume from `docs/build-guide/pages/<slug>.md`; mark each section's Status there when built.
+- Pages are found through `docs/build-guide/pages/INDEX.md` and blocks through `pages/BLOCKS.md`
+  (check it before deciding any section); `/flux:setup-design` writes them; `/flux:build-page`, `/flux:build-section` and `/flux:fix-section` use
+  them, and every build keeps both up to date.
+- Designer notes are requirements: every page plan runs COMPONENT-GUIDE P1b (Figma comments, notes
+  beside the frames, state/loader frames, motion) into the plan's notes table, and the animation
+  phase (§3b) runs before the page is marked Complete. "Comments" usually means dev-mode
+  annotations; open every video/website link inside them, record full URLs, report any you can't
+  open, and ask when references conflict (P1b → "Open every link").
+- Fidelity first (COMPONENT-GUIDE §0): a section is Built only after Claude compares it with
+  Figma's screenshots at every Figma width (Step 8b) and checks every other width (§3c).
+- A page is Complete only after `/flux:qa <page>` passes: fresh checker agents find problems, /flux:qa
+  fixes them and reports to `docs/build-guide/pages/qa/`.
+  Never QA twice what passed and has not changed: the header and footer only when the user asks
+  or their code changed; a section only if it, or a shared file it uses, changed since its last QA.
+- Animations copy their reference (video or website) through `/flux:fix-animation`: measure it with
+  `pnpm motion:probe`, rebuild it in the project's own animation library whatever the reference
+  uses (never ask, never add its library or copy its code), and prove it with `--compare`.
+- Clean up when a task is done: delete the temporary output it made and no longer needs
+  (`.visual/` screenshot and motion-probe folders, scratch scripts, test runs), after saving any
+  numbers worth keeping in the page plan. Keep reference videos (`ref-videos/`) and QA reports.
+- Read CONTENT-MODEL.md before adding a collection, and FORMS.md before adding a form.
+- Change a command, agent, tool or guide in the Flux kit (`flux` plugin), never in this project:
+  edits here are lost and don't reach other projects.
