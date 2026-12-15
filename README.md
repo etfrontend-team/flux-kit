@@ -40,7 +40,7 @@ It:
 
 - copies the `pnpm visual:shoot` and `pnpm motion:probe` tools into `scripts/`;
 - writes the build rules into the project's `CLAUDE.md`;
-- keeps screenshots and reference videos out of git;
+- keeps `docs/build-guide/` and screenshots out of git (the client's build files stay on your computer);
 - makes `docs/build-guide/` for this client's own files;
 - removes an old copy-pasted build guide, after asking you.
 
@@ -75,7 +75,7 @@ If another plugin uses the same command name, type the long form, like `/flux:bu
 | This plugin, `guide/` | The build rules: COMPONENT-GUIDE, FIGMA-TOKENS, CONTENT-MODEL, FORMS, LEARN | One copy for all projects |
 | This plugin, `skills/`, `agents/` | The commands and helpers | One copy for all projects |
 | This plugin, `tools/` | The screenshot and animation tools (copied into each project's `scripts/`) | Master copy |
-| Project, `docs/build-guide/` | This client's files: DESIGN-TOKENS.md, RULES-ADJUSTMENTS.md, `pages/` (page map, block list, page plans, QA reports), `ref-videos/` | Per client |
+| Project, `docs/build-guide/` | This client's files: DESIGN-TOKENS.md, RULES-ADJUSTMENTS.md, `pages/` (page map, block list, page plans, QA reports), `ref-videos/` | Per client, kept out of git |
 
 ## 6. Changing the kit
 

@@ -6,7 +6,7 @@
 # 1. Finds an old copied kit (docs/build-guide/install.sh era) and, with --remove-old-kit, moves it away
 # 2. Copies the tools into scripts/ and adds their pnpm scripts -> pnpm visual:shoot, pnpm motion:probe
 # 3. Adds or refreshes the "Starter build conventions" section of CLAUDE.md
-# 4. Keeps reference videos and screenshots out of git
+# 4. Keeps docs/build-guide/ (this client's build files) and screenshots out of git
 # 5. Makes docs/build-guide/ for this client's files, and clears a previous client's files
 #    (--new-client clears them anyway, --keep keeps them; only needed when it prints CHECK)
 set -e
@@ -48,7 +48,7 @@ trash() {
 #    project copies of the commands would hide the plugin's newer ones.
 OLD_SKILLS="setup-design build-page build-section fix-section fix-animation qa"
 OLD_AGENTS="qa-design-checker qa-code-checker qa-motion-checker section-builder"
-OLD_GUIDE="COMPONENT-GUIDE.md FIGMA-TOKENS.md CONTENT-MODEL.md FORMS.md LEARN.md README.md INSTALL.md install.sh skills agents tools .gitignore"
+OLD_GUIDE="COMPONENT-GUIDE.md FIGMA-TOKENS.md CONTENT-MODEL.md FORMS.md LEARN.md README.md INSTALL.md install.sh skills agents tools"
 old=""
 for s in $OLD_SKILLS; do [ -d ".claude/skills/$s" ] && old="$old .claude/skills/$s"; done
 for a in $OLD_AGENTS; do [ -f ".claude/agents/$a.md" ] && old="$old .claude/agents/$a.md"; done
@@ -136,9 +136,14 @@ add_ignore() {
     echo ".gitignore  $1 added"
   fi
 }
-add_ignore "/docs/build-guide/ref-videos/" "designer reference videos (large; re-downloadable from the URLs in docs/build-guide/pages/*.md)"
 add_ignore "/.visual/" "pnpm visual:shoot and motion:probe output (local, re-made on every run)"
-add_ignore "/docs/build-guide/.project" "Flux kit: which folder this copy was set up in (per computer, so a teammate's clone is never mistaken for an old client)"
+# docs/build-guide/ is local only: its own .gitignore ("*") keeps the whole folder, and itself,
+# out of git, so the project's root .gitignore needs no build-guide lines.
+mkdir -p "$GUIDE"
+if [ ! -f "$GUIDE/.gitignore" ] || ! grep -qx '\*' "$GUIDE/.gitignore"; then
+  printf '# Local only: keeps this folder (and this file) out of git. Written by /flux:setup-project.\n*\n' > "$GUIDE/.gitignore"
+  echo "docs/build-guide/.gitignore  added (the folder stays out of git)"
+fi
 
 # 5. This client's files: pages/ (page plans, INDEX.md, BLOCKS.md, QA reports), ref-videos/,
 #    DESIGN-TOKENS.md, RULES-ADJUSTMENTS.md. .project records the project folder they were made in.
