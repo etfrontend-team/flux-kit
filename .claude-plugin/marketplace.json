@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "flux",
+  "description": "Flux's Figma-to-site build commands for the Payload + Next.js + Cloudflare boilerplate.",
+  "owner": {
+    "name": "Encircle Technologies"
+  },
+  "plugins": [
+    {
+      "name": "flux",
+      "displayName": "Flux kit",
+      "description": "Design setup, page and section builds from Figma, animation matching and self-fixing QA.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

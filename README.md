@@ -6,22 +6,20 @@ project can use it.
 
 ## 1. Install (once per computer)
 
-In Claude Code, type:
-
-```
-/plugin marketplace add /Users/<you>/Projects/flux-kit
-/plugin install flux@flux
-```
-
-Or in a terminal:
+In a terminal, run:
 
 ```sh
-claude plugin marketplace add /Users/<you>/Projects/flux-kit
+claude plugin marketplace add etfrontend-team/flux-kit
 claude plugin install flux@flux
 ```
 
-Once the kit is on GitHub, use the repo instead of the folder path, for example
-`/plugin marketplace add <github-owner>/flux-kit`.
+Then open a new Claude Code chat. The `/flux:` commands now work in every project.
+
+The Claude Code terminal app can also do it from the chat: `/plugin marketplace add etfrontend-team/flux-kit`,
+then `/plugin install flux@flux`. The Cursor / VS Code chat panel has no `/plugin` command, so use
+the terminal there.
+
+**Updating:** `claude plugin marketplace update flux`, then `claude plugin update flux@flux`.
 
 Also once per computer:
 
@@ -84,14 +82,13 @@ If another plugin uses the same command name, type the long form, like `/flux:bu
 Edit the files **here**, never inside a project. Edits made in a project are lost and don't reach
 other projects.
 
-- **Installed from this folder:** changes take effect in a new chat, or after `/reload-plugins`.
-- **Installed from GitHub:** raise `version` in `.claude-plugin/plugin.json`, push, then on each
-  computer run `/plugin marketplace update flux` and `/plugin update flux@flux`.
+- **Share a change:** raise `version` in `.claude-plugin/plugin.json`, push to GitHub, then on each
+  computer run `claude plugin marketplace update flux` and `claude plugin update flux@flux`.
 - **Changed a tool or the CLAUDE.md rules** (`tools/`, `templates/claude-md-block.md`): run
   `/flux:setup-project` again in each project. The tools are copied in because they use the project's
   own packages.
 
-Check the plugin before sharing: `claude plugin validate /Users/<you>/Projects/flux-kit`.
+Check the plugin before pushing: run `claude plugin validate .` in the kit folder.
 
 ## 7. Teammates on a project (after GitHub)
 
@@ -101,7 +98,7 @@ install the kit when they open the project:
 ```json
 {
   "extraKnownMarketplaces": {
-    "flux": { "source": { "source": "github", "repo": "<github-owner>/flux-kit" } }
+    "flux": { "source": { "source": "github", "repo": "etfrontend-team/flux-kit" } }
   },
   "enabledPlugins": { "flux@flux": true }
 }
