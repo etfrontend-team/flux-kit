@@ -1,34 +1,50 @@
 # Flux kit
 
-A Claude Code plugin that builds a client website from its Figma design on the
-Payload + Next.js + Cloudflare boilerplate. Install it once per computer. After that, every
-project can use it.
+Flux kit turns a Figma design into a working website page, using Claude Code.
 
-## 1. Install (once per computer)
+You install it **once** on your computer. Then you can use it in **every** project.
 
-In a terminal, run:
+---
+
+## Quick start
+
+| Step | When | What to do |
+|---|---|---|
+| 1 | Once per computer | Install the kit (below) |
+| 2 | Once per project | Type `/flux:setup-project` |
+| 3 | Once per client | Type `/flux:setup-design <figma link>` |
+| 4 | For each page | Type `/flux:build-page <page name>` |
+
+That's it. The rest of this page explains each step.
+
+---
+
+## Step 1: Install the kit (once per computer)
+
+Open a **terminal** and run these two lines:
 
 ```sh
 claude plugin marketplace add etfrontend-team/flux-kit
 claude plugin install flux@flux
 ```
 
-Then open a new Claude Code chat. The `/flux:` commands now work in every project.
+Then open a **new** Claude Code chat. The `/flux:` commands are now ready.
 
-The Claude Code terminal app can also do it from the chat: `/plugin marketplace add etfrontend-team/flux-kit`,
-then `/plugin install flux@flux`. The Cursor / VS Code chat panel has no `/plugin` command, so use
-the terminal there.
+> **Using Cursor or VS Code?** Run the two lines in the terminal, not in the Claude chat panel.
+> The chat panel can't install plugins.
 
-**Updating:** `claude plugin marketplace update flux`, then `claude plugin update flux@flux`.
+### Also once per computer
 
-Also once per computer:
+These are needed for screenshots, videos and Figma:
 
-- Sign in to Figma in Claude Code: `/mcp` → **figma**.
-- `brew install ffmpeg yt-dlp` (reference videos).
-- Install the Claude in Chrome extension (it opens reference websites).
-- In any project: `pnpm exec playwright install chromium` (the screenshot browser).
+1. **Figma:** in Claude Code, type `/mcp`, choose **figma** and sign in.
+2. **Video tools:** in a terminal, run `brew install ffmpeg yt-dlp`.
+3. **Chrome:** install the **Claude in Chrome** extension.
+4. **Screenshot browser:** inside any project, run `pnpm exec playwright install chromium`.
 
-## 2. Start a new project
+---
+
+## Step 2: Set up a project (once per project)
 
 Open the project in Claude Code and type:
 
@@ -36,70 +52,114 @@ Open the project in Claude Code and type:
 /flux:setup-project
 ```
 
-It:
+It gets the project ready:
 
-- copies the `pnpm visual:shoot` and `pnpm motion:probe` tools into `scripts/`;
-- writes the build rules into the project's `CLAUDE.md`;
-- keeps `docs/build-guide/` and screenshots out of git (the client's build files stay on your computer);
-- makes `docs/build-guide/` for this client's own files;
-- removes an old copy-pasted build guide, after asking you.
+- adds the screenshot and animation tools;
+- adds the build rules to the project's `CLAUDE.md`;
+- makes a `docs/build-guide/` folder for this client's files (kept out of git);
+- removes the old copied kit, if the project has one (it asks first).
 
-Then open a new chat and type `/flux:setup-design <figma link>`.
+When it's done, **open a new chat**.
 
-## 3. The commands
+---
 
-| Command | What it does |
-|---|---|
-| `/flux:setup-project` | Sets up the project (once, and again after a kit update) |
-| `/flux:setup-design <figma link>` | Reads colours, fonts, headings and buttons from Figma, and lists every page. Once per client |
-| `/flux:build-page <page>` | Builds a whole page: header and footer first, then every section, animations and QA |
-| `/flux:build-section <page>: <sections>` | Builds only some sections |
-| `/flux:fix-section <section> <what is wrong>` | Fixes a built section so it matches Figma again |
-| `/flux:fix-animation <page> [row]` | Makes an animation move like its reference video or website |
-| `/flux:qa <page>` | Checks a page, fixes what it finds and writes a report |
+## Step 3: Set up the design (once per client)
 
-If another plugin uses the same command name, type the long form, like `/flux:build-page`.
+Type the command with the client's Figma link:
 
-## 4. How a page gets built
-
-1. `/flux:build-page home` plans the page and shows you the plan to approve.
-2. It hands each section to the **section helper**, one at a time. The helper builds the section,
-   checks it against Figma at every screen size, and reports back. Each section starts with a
-   clean memory, so the last section is built as carefully as the first.
-3. Then animations, then `/flux:qa`, which checks and fixes the whole page.
-
-## 5. Where things live
-
-| Where | What | Shared? |
-|---|---|---|
-| This plugin, `guide/` | The build rules: COMPONENT-GUIDE, FIGMA-TOKENS, CONTENT-MODEL, FORMS, LEARN | One copy for all projects |
-| This plugin, `skills/`, `agents/` | The commands and helpers | One copy for all projects |
-| This plugin, `tools/` | The screenshot and animation tools (copied into each project's `scripts/`) | Master copy |
-| Project, `docs/build-guide/` | This client's files: DESIGN-TOKENS.md, RULES-ADJUSTMENTS.md, `pages/` (page map, block list, page plans, QA reports), `ref-videos/` | Per client, kept out of git |
-
-## 6. Changing the kit
-
-Edit the files **here**, never inside a project. Edits made in a project are lost and don't reach
-other projects.
-
-- **Share a change:** raise `version` in `.claude-plugin/plugin.json`, push to GitHub, then on each
-  computer run `claude plugin marketplace update flux` and `claude plugin update flux@flux`.
-- **Changed a tool or the CLAUDE.md rules** (`tools/`, `templates/claude-md-block.md`): run
-  `/flux:setup-project` again in each project. The tools are copied in because they use the project's
-  own packages.
-
-Check the plugin before pushing: run `claude plugin validate .` in the kit folder.
-
-## 7. Teammates on a project (after GitHub)
-
-Add this to the project's `.claude/settings.json` and commit it. Teammates then see a notice to
-install the kit when they open the project:
-
-```json
-{
-  "extraKnownMarketplaces": {
-    "flux": { "source": { "source": "github", "repo": "etfrontend-team/flux-kit" } }
-  },
-  "enabledPlugins": { "flux@flux": true }
-}
 ```
+/flux:setup-design https://www.figma.com/design/...
+```
+
+It reads the colours, fonts, headings and buttons from Figma, and makes a list of every page.
+It may stop to ask you a few questions. Just answer in the chat.
+
+You only share the Figma link **once**. After this, the kit finds every page by itself.
+
+---
+
+## Step 4: Build a page
+
+```
+/flux:build-page home
+```
+
+What happens:
+
+1. It builds the **header and footer** first (only the first time).
+2. It shows you a **plan** of the page. You approve it.
+3. It builds each **section**, one by one, and checks each one against Figma.
+4. It adds the **animations**.
+5. It **checks the whole page**, fixes problems, and writes a short report.
+
+Not sure which page is next? Type `/flux:build-page` with no page name.
+
+If it stops halfway, type the same command again. It carries on where it stopped.
+
+---
+
+## All commands
+
+| Type this | What it does | Example |
+|---|---|---|
+| `/flux:setup-project` | Gets a project ready | `/flux:setup-project` |
+| `/flux:setup-design <link>` | Reads the design from Figma | `/flux:setup-design https://figma.com/…` |
+| `/flux:build-page <page>` | Builds a whole page | `/flux:build-page about` |
+| `/flux:build-section <page>: <sections>` | Builds only some sections | `/flux:build-section home: hero, events` |
+| `/flux:fix-section <section> <problem>` | Fixes a section that looks wrong | `/flux:fix-section home hero heading too big on phone` |
+| `/flux:fix-animation <page>` | Makes animations move like the reference | `/flux:fix-animation home` |
+| `/flux:qa <page>` | Checks a page, fixes it, writes a report | `/flux:qa home` |
+
+You can also type the short name, like `/build-page`, if no other command has the same name.
+
+---
+
+## Where your files are
+
+| Folder | What's inside |
+|---|---|
+| `docs/build-guide/` in your project | This client's files: design tokens, page plans, QA reports, reference videos. Stays on your computer (not in git). |
+| `docs/build-guide/pages/qa/` | The QA reports. Read these to see what was checked and fixed. |
+
+---
+
+## Something not working?
+
+| Problem | Fix |
+|---|---|
+| `/flux:` commands don't show up | Open a new chat. Still missing? Run Step 1 again. |
+| "/plugin isn't available" | You typed it in the chat panel. Run it in a terminal instead. |
+| "Figma tools refused" | Type `/mcp` and sign in to Figma again. |
+| "Project is not set up" | Type `/flux:setup-project`. |
+| "Design tokens gate closed" | Type `/flux:setup-design <figma link>` first. |
+
+---
+
+## Getting updates
+
+When the kit gets a new version, run in a terminal:
+
+```sh
+claude plugin marketplace update flux
+claude plugin update flux@flux
+```
+
+Then type `/flux:setup-project` again in each project you work on.
+
+---
+
+## For people who change the kit
+
+- **Change things here only**, in this repo. Never change the kit's files inside a project:
+  those changes get lost.
+- **What's where:**
+  - `skills/`: the commands
+  - `agents/`: the helpers (the section builder and the QA checkers)
+  - `guide/`: the build rules
+  - `tools/`: the screenshot and animation tools
+  - `templates/`: the rules written into each project's `CLAUDE.md`
+- **Before pushing:** run `claude plugin validate .` in this folder.
+- **To release a change:** raise `version` in `.claude-plugin/plugin.json`, then push. Everyone
+  then runs the update steps above.
+- **Testing changes on your computer before pushing:** run
+  `claude plugin marketplace add /path/to/flux-kit` instead of the GitHub name.
