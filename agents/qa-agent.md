@@ -19,7 +19,7 @@ the fixing. Never mark something checked that a checker did not check.
 
 All rules live in COMPONENT-GUIDE.md and `CLAUDE.md`. Fixes follow them exactly as a build does
 (Rules E "Fix visual differences", and the fix rules listed in section 2 of
-`<kit folder>/skills/fix-section/SKILL.md`). You make the fixes yourself, without a section builder: no other agent edits files while you work.
+`<kit folder>/skills/fix-section/SKILL.md`). You make the fixes yourself, without a build agent: no other agent edits files while you work.
 
 **You cannot ask the user anything.** What needs a person goes in "Left for you" (step 4) and the work
 goes on. End with `STATUS: question` only when you cannot check at all (no Figma, no site).

@@ -75,8 +75,8 @@ You  <->  Manager (your chat)
              1. Setup agent        once per project
              |
              |  then for every page:
-             2. Manager            makes the plan, you approve it
-             3. Section builder    one section at a time
+             2. Page plan          the Manager makes it, you approve it
+             3. Build agent        one section at a time
              4. Animation agent    + motion checker
              5. QA agent           + design checker, code checker
              |
@@ -91,7 +91,7 @@ and brings their questions to you.
 | Agent | Its job |
 |---|---|
 | Setup agent | Gets the project ready and reads the design from Figma |
-| Section builder | Builds one section, then a fresh one starts the next |
+| Build agent | Builds one section, then a fresh one starts the next. In the chat it is called `section-builder` |
 | Animation agent | Copies the movement of the reference. Its motion checker measures the result |
 | QA agent | Fixes what its design checker and code checker find, and writes the report |
 
@@ -101,15 +101,28 @@ The checkers can only look, never edit, so no agent approves its own work.
 
 ## Watch it work: the live page
 
-The live page opens in your browser by itself when you start a command. It shows the work as a flow
-of boxes joined by lines:
+The live page opens in your browser by itself when you start a command. It shows the work as a tree:
+the manager, then its agents, then their sections and checkers. An **agent** does work; a **checker**
+only looks.
 
-- **the box that is working** is big and orange, and a card shows what it is doing and for how long;
-- **click any box or section** to see its details: the task, when it started, how long it took, its last steps;
-- **the list on the left** shows how many pages are done, started and pending. Click a page to see its flow;
-- **yellow** means Claude is waiting for **your** answer. The card shows the question.
+- **orange** is working now. The panel on the right shows what it is doing and for how long;
+- **click any box** to see its details: the task, when it started, how long it took, its last steps;
+- **the ring at the top left** counts the setup steps, then the built sections of the page;
+- **the list on the left** shows the setup steps first, then every page. Click a page to see its tree;
+- **the header and footer** are listed with the sections of every page. They are built once, so they do not count in "2 of 6 built";
+- **on a long page** the finished sections fold into one box, such as "9 sections done". Click it to open them;
+- **yellow** means something needs **you**: an answer or a permission, or the work stopped. The panel says which.
 
-You can drag every box and the card. The page remembers where you put them; **Reset layout** puts them back.
+It shows only work on this site:
+
+- it follows **one chat**: the one where you last typed a kit command, such as `/flux:start`. Your other chats never show on it;
+- in that chat, a message counts from the first step that is about the site: a kit command or agent, reading
+  the Figma design or the build plans, changing the project's files, or running its commands (`pnpm …`).
+  Questions and other work leave the page as it is, and a question still waiting for you stays on it.
+
+Drag a box and its branch moves with it. Drag the background or scroll to move around, and pinch to
+zoom. The round button on a box folds its branch. The page remembers your changes; **Tidy up** puts
+everything back. The cross in the right panel hides it, to give the tree more space.
 
 Closed it? Type `/flux:live`. It runs only on your computer, and nothing is sent anywhere.
 
@@ -217,7 +230,7 @@ beside the project, so you can put it back.
   those changes get lost.
 - **What's where:**
   - `skills/`: the commands
-  - `agents/`: the agents (setup, section builder, animation and QA) and their checkers
+  - `agents/`: the agents (setup, build, animation and QA) and their checkers
   - `live/`: the live page, and the script that records what each agent is doing (called by `hooks/`)
   - `guide/`: the build rules
   - `tools/`: the screenshot and animation tools

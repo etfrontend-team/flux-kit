@@ -122,7 +122,7 @@ however long the page. `/flux:build-section` and `/flux:fix-section` use the sam
 ## 2c. Animation and QA go to their agents
 
 Same idea as the sections: a fresh agent does the work, this chat manages. **One agent that edits files
-at a time**, in this order: section builders, then animation, then QA.
+at a time**, in this order: build agents, then animation, then QA.
 
 - **Stage 5:** follow `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 1 to 4, for every
   row still `To do`.

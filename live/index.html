@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flux live</title>
+<title>Flux progress</title>
 <link rel="icon" id="icon" href="data:,">
 <!-- Copied from the Flux kit (live/index.html). Change it there, not here: the copy is refreshed.
      It reloads state.js (written by live/live.mjs) every 1.5 seconds. No network is used. -->
@@ -21,8 +21,11 @@
   --on-work:light-dark(#fff,#111214);
   --done:light-dark(#12784a,#4cc38a);
   --done-bg:light-dark(#e3f3ea,#173226);
+  --done-line:light-dark(#8fc9ab,#2c6a4b);
   --ask:#ffd60a;
   --ask-line:light-dark(#101113,#ffd60a);
+  --ask-ring:light-dark(#b58400,#ffd60a);
+  --track:light-dark(#e2e4e7,#33363b);
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -35,131 +38,157 @@ button{font:inherit;color:inherit;margin:0;cursor:pointer}
 .soft{color:var(--soft)}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
 code{font:500 .92em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
-#app{display:grid;grid-template-columns:272px minmax(0,1fr)}
+#app{display:grid;grid-template-columns:272px minmax(0,1fr) 320px}
+#app.wide{grid-template-columns:272px minmax(0,1fr)}
 
-/* Every page of the site */
-nav{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:8px}
-.live{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--wire);flex:none}
-.dot.on{background:var(--work);animation:pulse 1.6s ease-in-out infinite}
+/* Left: the project, what is done, and every page of the site */
+nav,#side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--card)}
+nav{border-right:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:18px}
 nav>*{flex:none}
-nav h2{font-size:27px;line-height:32px;font-weight:600;letter-spacing:-.025em}
-.meter{display:flex;gap:3px;height:10px;margin-block:4px 2px}
-.meter i{border-radius:5px;min-width:6px;background:var(--line)}
+.hero{display:flex;align-items:center;gap:16px}
+.ring{position:relative;flex:none;width:64px;height:64px;display:grid;place-items:center;font-size:16px;line-height:1;font-weight:600;letter-spacing:-.01em}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:6;transform:rotate(-90deg)}
+.ring .track{stroke:var(--track)}
+.ring .bar{stroke:var(--work);stroke-dasharray:100;transition:stroke-dashoffset .6s ease}
+.hero.done .bar{stroke:var(--done)}.hero.ask .bar{stroke:var(--ask-ring)}
+.ring span svg{position:static;display:block;width:24px;height:24px;stroke-width:1.8;transform:none;color:var(--soft)}
+.hero h2{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.015em;overflow-wrap:anywhere}
+.hero p{font-size:15px;line-height:21px;color:var(--soft)}
+.live{margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--bg)}
+#project{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live p+p{margin-top:2px;display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:20px;color:var(--soft)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--wire);flex:none}
+.live.on .dot{background:var(--work);animation:pulse 1.6s ease-in-out infinite}.live.ask .dot{background:var(--ask);box-shadow:0 0 0 1px var(--ask-line)}
+.block{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:12px}
+.block>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--soft)}
+.block h2{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.015em;color:var(--ink)}
+.meter{display:flex;gap:3px;height:8px}
+.meter i{border-radius:4px;min-width:6px;background:var(--line)}
 .meter .done{background:var(--done)}.meter .work{background:var(--work)}.meter .ask{background:var(--ask)}
-#list>summary{display:none}
-#list h3{font-size:15px;font-weight:600;color:var(--soft);margin:14px 0 8px}
-#list h4{margin:10px 0 6px;font-size:14px;font-weight:400;color:var(--soft)}
-#list ul{display:grid;gap:8px}
-.row{width:100%;min-height:44px;padding:6px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px;text-align:left;border-radius:12px;border:2px solid transparent;background:none}
-.row b{font-size:16px;line-height:21px;font-weight:600}.row span{font-size:14px;line-height:19px}
-.row.done{background:var(--done-bg)}.row.done span{color:var(--done)}
-.row.work{background:var(--work);color:var(--on-work)}
-.row.part{border-color:var(--work)}
-.row.todo,.row.skip{border:2px dashed var(--wire)}.row.todo span,.row.skip span{color:var(--soft)}
-.row.ask{background:var(--ask);color:#101113}
-[aria-pressed=true]{--ring:0 0 0 3px var(--gap,var(--card)),0 0 0 6px var(--ink)}
-.row,.sec{box-shadow:var(--ring,none)}
-nav details.feed{margin-top:14px;border-top:1px solid var(--line)}
-nav summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
-.feed li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding-block:5px;font-size:14px;line-height:20px;overflow-wrap:anywhere}
+#checks li{min-height:34px;display:flex;align-items:center;gap:10px}
+#checks span{flex:1}#checks em{font-style:normal;font-size:14px;color:var(--soft)}
+#checks i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--wire);display:grid;place-items:center}
+#checks .todo span{color:var(--soft)}
+#checks .work i{border:6px solid var(--work)}#checks .work span{font-weight:600}#checks .work em{color:var(--work)}
+#checks .done i{border:0;background:var(--done);color:var(--card)}#checks .done svg{width:14px;height:14px;stroke-width:3}#checks .done em{color:var(--done)}
+#pages{display:flex;flex-direction:column;gap:14px}
+#pages h3{font-size:15px;font-weight:600;color:var(--soft);margin-bottom:6px}
+#pages ul{display:grid;gap:4px}
+summary{min-height:40px;display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;border-radius:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 3px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
+summary span{margin-left:auto;font-size:14px;font-weight:400;color:var(--soft)}
+.row{width:100%;min-height:40px;padding:6px 12px;display:flex;align-items:center;gap:10px;text-align:left;border-radius:10px;border:2px solid transparent;background:none}
+.row:hover{background:var(--bg)}
+.row i{flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--wire)}
+.row b{flex:1;font-weight:500;line-height:20px;overflow-wrap:anywhere}.row span{flex:none;font-size:14px;line-height:19px}
+.row.done i{background:var(--done);border-color:var(--done)}.row.done span{color:var(--done)}
+.row.work,.row.ask{min-height:46px}.row.work b,.row.ask b,.row.part b{font-weight:600}
+.row.work{background:var(--work);color:var(--on-work)}.row.ask{background:var(--ask);color:#101113}
+.row.work i,.row.ask i{background:currentColor;border-color:currentColor}
+.row.part{border-color:var(--work)}.row.part i{border-color:var(--work)}
+.row.skip b{color:var(--soft)}
+[aria-pressed=true]{--ring:0 0 0 2px var(--gap,var(--card)),0 0 0 4px var(--ink)}
+.row,.box{box-shadow:var(--ring,none)}
+#happened{border-top:1px solid var(--line);padding-top:6px}
+#feed li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding-block:5px;font-size:14px;line-height:20px;overflow-wrap:anywhere}
+#feed b{font-weight:600}
 
-/* The flow: boxes you can drag */
-#flow{position:relative;overflow:hidden;min-height:100vh;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:radial-gradient(var(--dots) 1.5px,transparent 1.5px) 0 0/24px 24px}
+/* Middle: the tree */
+#flow{position:relative;overflow:hidden;height:100vh;min-height:420px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(var(--dots) 1.5px,transparent 1.5px) 0 0/24px 24px}
 #flow.drag,#flow.drag *{cursor:grabbing}
-#world,#wires{position:absolute;left:0;top:0}
-#world{width:100%}
-#wires{width:10px;height:10px;overflow:visible;pointer-events:none;fill:none;stroke-width:2;stroke-linecap:round}
-#wires .todo{stroke:var(--wire)}#wires .done{stroke:var(--done)}#wires .work{stroke:var(--work)}#wires .ask{stroke:var(--ask-line)}
-#wires .thin{stroke-dasharray:3 6}#wires .thick{stroke-width:4}
-#wires .flow{stroke-dasharray:6 6;animation:flow .7s linear infinite}
-#wires marker path{stroke:none}
-#head-todo path{fill:var(--wire)}#head-done path{fill:var(--done)}#head-work path{fill:var(--work)}#head-ask path{fill:var(--ask-line)}
-#title{position:absolute;left:28px;top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;pointer-events:none}
-#title>*{pointer-events:auto}
-h1{flex:1 0 100%;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.015em}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#flow.glide:not(.drag) #world{transition:transform .35s ease}
+#wires{position:absolute;left:0;top:0;width:10px;height:10px;overflow:visible;pointer-events:none;fill:none;stroke-width:2;stroke-linecap:round}
+#wires .todo{stroke:var(--wire);opacity:.75}#wires .done{stroke:var(--done)}#wires .work{stroke:var(--work)}#wires .ask{stroke:var(--ask-line)}
+#wires .work,#wires .ask{stroke-width:3;stroke-dasharray:6 6;animation:flow .7s linear infinite}
+#bar{position:absolute;left:28px;right:20px;top:18px;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 20px;pointer-events:none}
+#bar>div{flex:1 1 260px}#bar .acts{flex:none;display:flex;gap:8px;pointer-events:auto}
+h1{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.015em}
 h1.ask span{background:var(--ask);color:#101113;padding:3px 10px;border-radius:8px;margin-left:-4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#title h2{font-size:17px;line-height:24px;font-weight:600}
-.btn{min-height:40px;padding:0 14px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:10px}
-.n{position:absolute;width:140px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;touch-action:none;outline-offset:6px;border-radius:14px;--gap:var(--bg)}
-.n .t{height:112px;display:grid;place-items:center}
-.n .b{position:relative;width:88px;height:88px;display:grid;place-items:center;border-radius:24px;border:2px solid var(--wire);background:var(--card);color:var(--soft);box-shadow:var(--ring,none)}
-.n .b svg{position:relative;width:38px;height:38px;stroke-width:1.7}
-.n b{margin-top:6px;font-weight:600;line-height:20px}.n em{font-style:normal;font-size:14px;line-height:19px;color:var(--soft);text-align:center}
-.n.h{width:90px}.n.h .t{height:64px}.n.h .b{width:64px;height:64px;border-radius:50%}.n.h .b svg{width:26px;height:26px}
-.n.h b{font-weight:400;font-size:14px;line-height:18px;color:var(--soft);text-align:center}.n.h em{display:none}
-.n.todo .b{border-style:dashed;background:var(--bg)}
-.n.done .b{border-color:var(--done);color:var(--done)}.n.done em{color:var(--done)}
-.n.work .b{background:var(--work);border-color:var(--work);color:var(--on-work)}.n.work em{color:var(--work)}
-.n.work:not(.h) .b{width:112px;height:112px}
-.n.work .b::before{content:"";position:absolute;inset:-14px;border-radius:38px;background:var(--work);opacity:.16;animation:halo 2s ease-in-out infinite}
-.n.h.work .b::before{border-radius:50%;inset:-10px}
-.n.ask .b{background:var(--ask);border-color:var(--ask);color:#101113}.n.ask em{color:var(--ink);font-weight:600}
-#group{position:absolute;padding:14px 18px 18px;background:var(--card);border:1px solid var(--line);border-radius:16px;touch-action:none}
-#group h3{font-size:15px;font-weight:600;margin-bottom:10px}
-#secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px}
-.sec{width:100%;min-height:44px;padding:6px 12px;display:flex;align-items:center;gap:10px;text-align:left;line-height:19px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:10px}
-.sec i{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--wire)}
-.sec span{flex:1;overflow-wrap:anywhere}.sec em{font-style:normal;font-size:14px;font-weight:400}
-.sec.todo,.sec.later{color:var(--soft)}
-.sec.built i{background:var(--done);border-color:var(--done)}
-.sec.on{background:var(--work);border-color:var(--work);color:var(--on-work);font-weight:600}.sec.on i{background:currentColor;border-color:currentColor}
-.sec.ask{background:var(--ask);border-color:var(--ask);color:#101113}.sec.ask i{border-color:currentColor}
+#page-name{font-size:16px;line-height:24px;font-weight:400;color:var(--soft)}
+.btn{min-height:40px;padding:0 14px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:10px;white-space:nowrap}
+.n{position:absolute}
+.box{width:100%;height:100%;padding:0 18px 0 9px;display:flex;align-items:center;gap:12px;text-align:left;border-radius:16px;border:2px solid var(--wire);background:var(--card);touch-action:none;cursor:inherit;--gap:var(--bg)}
+.box .t{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--bg);color:var(--soft)}
+.box .t svg{width:22px;height:22px}
+.box .w{flex:1;display:flex;flex-direction:column}
+.box b{font-weight:600;line-height:20px}.box em{font-style:normal;font-size:14px;line-height:19px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.manager .box{flex-direction:column;justify-content:center;gap:4px;padding:0 8px;border-radius:24px}
+.manager .t{background:none;color:var(--ink)}.manager .t svg{width:34px;height:34px}.manager .w{flex:none;align-items:center;max-width:100%}
+.sec .box{padding:0 12px;gap:10px;border-radius:12px}
+.sec .t{width:22px;height:22px;border-radius:50%;font-size:13px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+.sec .t:empty{display:none}
+.sec .w{flex-direction:row;align-items:center;gap:8px}
+.sec b{flex:1;font-weight:500;line-height:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.todo .box{border-style:dashed;background:var(--bg)}.todo .t{background:var(--card)}
+.todo.sec b{color:var(--soft)}
+.done .box{border-color:var(--done-line)}.done .box .t{background:var(--done-bg);color:var(--done)}.done .box em{color:var(--done)}
+.work .box{background:var(--work);border-color:var(--work)}.work .box,.work .box em{color:var(--on-work)}
+.work .box .t{background:light-dark(rgba(255,255,255,.2),rgba(17,18,20,.16));color:inherit}
+.ask .box{background:var(--ask);border-color:var(--ask-line)}.ask .box,.ask .box em{color:#101113}.ask .box .t{background:rgba(17,18,20,.12);color:inherit}
+.fold{position:absolute;right:-22px;top:calc(50% - 22px);width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;touch-action:none}
+.fold span{min-width:24px;height:24px;padding:0 5px;border-radius:12px;display:grid;place-items:center;font-size:13px;line-height:1;font-weight:600;background:var(--card);border:1px solid var(--wire)}
+#tools{position:absolute;right:20px;bottom:16px;display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:default}
+#tools button{min-width:44px;height:44px;padding:0 14px;border:0;background:none;font-weight:500;border-radius:12px}
+#tools span{min-width:42px;text-align:center;font-size:14px;color:var(--soft)}
 
-/* The details of the box you clicked, or of the one that is working */
-#card{position:absolute;z-index:2;padding:12px;background:var(--card);border:2px solid var(--wire);border-radius:22px;touch-action:none;display:flex;flex-wrap:wrap;gap:16px;box-shadow:0 12px 32px light-dark(rgba(16,17,19,.12),rgba(0,0,0,.5))}
-#card.work{border-color:var(--work)}#card.done{border-color:var(--done)}#card.ask{border-color:var(--ask-line)}
-#card .top{position:relative;flex:1 1 100%;padding:16px 20px 18px;border-radius:14px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
-#card.side .top{flex:1 1 250px}#card.side .more{flex:1.1 1 250px;padding:8px 12px 8px 4px;flex-direction:column;gap:14px;flex-wrap:nowrap}
-#card.done .top{background:var(--done-bg)}#card.done .word{color:var(--done)}
-#card.work .top{background:var(--work);color:var(--on-work)}
-#card.ask .top{background:var(--ask);color:#101113}
+/* Right: the details of the box you clicked, or of the one that is working */
+#side{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:18px}
+#side>*{flex:none}
+.top{position:relative;padding:16px 20px 18px;border-radius:14px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.done>.top{background:var(--done-bg)}.done>.top .word{color:var(--done)}
+.work>.top{background:var(--work);color:var(--on-work)}
+.ask>.top{background:var(--ask);color:#101113}
 .word{font-weight:600;padding-right:44px}
-#card h2{font-size:27px;line-height:32px;font-weight:600;letter-spacing:-.025em;overflow-wrap:anywhere}
-#card .now{font-size:19px;line-height:26px;font-weight:600;text-wrap:pretty;overflow-wrap:anywhere}
-#card .clock{font-size:32px;line-height:36px;font-weight:600;letter-spacing:-.03em}
+#side h2{font-size:25px;line-height:31px;font-weight:600;letter-spacing:-.025em;overflow-wrap:anywhere}
+.now{font-size:18px;line-height:25px;font-weight:600;text-wrap:pretty;overflow-wrap:anywhere}
+.clock{font-size:30px;line-height:34px;font-weight:600;letter-spacing:-.03em}
 .x{position:absolute;right:6px;top:6px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:none}
-.more{flex:1 1 100%;padding:0 12px 10px;display:flex;flex-wrap:wrap;gap:16px 28px}
-.more>div{flex:1 1 210px;display:flex;flex-direction:column;gap:10px}.side .more>div{flex:none}
-.more h3{font-size:15px;font-weight:600}
-dl{display:grid;grid-template-columns:86px minmax(0,1fr);gap:5px 12px}dt{color:var(--soft)}dd{overflow-wrap:anywhere}
-.steps{display:grid;gap:6px}.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;overflow-wrap:anywhere}
+.more{padding:0 6px 8px;display:flex;flex-direction:column;gap:18px}
+.more>div{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.more h3{font-size:15px;font-weight:600}.more>div:has(.steps){gap:8px}
+dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px}dt{color:var(--soft)}dd{overflow-wrap:anywhere}
+.steps{display:grid;gap:6px}.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;overflow-wrap:anywhere}
 .steps .on{font-weight:600;color:var(--work)}
-#foot{position:absolute;right:20px;bottom:16px;display:flex;align-items:center;gap:14px;font-size:14px;color:var(--soft)}
-#foot .btn{color:var(--ink)}
 
 @keyframes pulse{50%{opacity:.25}}
-@keyframes halo{50%{transform:scale(1.09);opacity:.07}}
 @keyframes flow{to{stroke-dashoffset:-12}}
-@media(max-width:899px){
-  #app{grid-template-columns:minmax(0,1fr)}
-  nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
-  #list>summary{display:flex}
-  #foot span{display:none}
+@media(max-width:1099px){
+  #app,#app.wide{grid-template-columns:260px minmax(0,1fr);grid-template-rows:minmax(420px,72vh) auto}
+  nav{grid-row:1/3;position:static;height:auto;min-height:100vh}
+  #flow{height:auto}#app.wide #flow{grid-row:1/3;height:100vh}
+  #side{grid-column:2;position:static;height:auto;border-left:0;border-top:1px solid var(--line)}
 }
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+@media(max-width:799px){
+  #app,#app.wide{display:flex;flex-direction:column}
+  nav,#side{position:static;height:auto;min-height:0;border:0;border-bottom:1px solid var(--line)}
+  #side{order:1}#flow,#app.wide #flow{order:2;height:80vh}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
   <nav aria-label="Pages">
-    <div class="live"><i class="dot" id="pulse"></i><span><span id="project">Flux live</span><br><span id="age" class="num">Connecting…</span></span></div>
-    <h2 id="count">Pages</h2>
-    <div class="meter" id="meter" aria-hidden="true"></div>
-    <p class="soft" id="rest"></p>
-    <details id="list" open><summary>All pages</summary><div id="pages"></div></details>
-    <details class="feed"><summary>What happened</summary><ul id="feed"></ul></details>
+    <div>
+      <div class="hero" id="hero" hidden><div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="track" cx="32" cy="32" r="28"/><circle class="bar" id="ring-bar" cx="32" cy="32" r="28" pathLength="100" stroke-dashoffset="100"/></svg><span class="num" id="ring-text"></span></div><div><h2 id="hero-name"></h2><p id="hero-what"></p></div></div>
+      <div class="live" id="live"><p id="project"></p><p><i class="dot"></i><span class="num"><span id="state">Connecting</span><span id="age"></span></span></p></div>
+    </div>
+    <section class="block" id="setup" hidden><header><h2>Setup steps</h2></header><ul id="checks"></ul><p class="soft" id="soon">Your pages appear here after setup.</p></section>
+    <section class="block" id="site" hidden><header><h2>Pages</h2><span class="num" id="count"></span></header><div class="meter" id="meter" aria-hidden="true"></div><p class="soft" id="rest"></p><div id="pages"></div></section>
+    <details id="happened"><summary>Activity</summary><ul id="feed"></ul></details>
   </nav>
   <main id="flow">
     <div id="world">
-      <svg id="wires" role="img" aria-label="The steps in order: manager, setup, plan, section builder, animation agent, QA agent, next page"><defs id="heads"></defs><g id="lines"></g></svg>
-      <section id="group" data-k="group" aria-label="Sections of this page"><h3 id="secs-title"></h3><div id="secs"></div></section>
-      <div id="nodes"></div>
-      <section id="card" data-k="card" aria-label="Details" hidden></section>
+      <svg id="wires" aria-hidden="true"></svg>
+      <div id="nodes" role="group" aria-label="The steps as a tree: the manager, its agents, then their sections and checkers"></div>
     </div>
-    <div id="title"><h1 id="say" aria-live="polite"><span>Starting</span></h1><h2 id="page-name"></h2><button class="btn" data-do="back" id="back" hidden>Back to working now</button><button class="btn" data-do="open" id="open" hidden>Show details</button></div>
-    <div id="foot"><span>Drag any box, or the background</span><button class="btn" data-do="reset">Reset layout</button></div>
+    <div id="bar"><div><h1 id="say" aria-live="polite"><span>Starting</span></h1><h2 id="page-name"></h2></div><div class="acts"><button class="btn" data-do="back" id="back" hidden>Back to current work</button><button class="btn" data-do="open" id="open" hidden>Show details</button></div></div>
+    <div id="tools"><button data-do="out" aria-label="Zoom out">−</button><span class="num" id="zoom">100%</span><button data-do="in" aria-label="Zoom in">+</button><button data-do="fit">Fit</button><button data-do="tidy">Tidy up</button></div>
   </main>
+  <aside id="side" aria-label="Details" hidden></aside>
 </div>
 
 <script>
@@ -184,24 +213,31 @@ const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICO
 // The boxes, in order. A new agent in the kit needs a box here and its type in TYPE.
 const CHAIN = ['manager', 'setup', 'plan', 'build', 'anim', 'qa', 'next']
 const HELPERS = { mcheck: 'anim', dcheck: 'qa', ccheck: 'qa' }
+// The names people read: an "agent" does work, a "checker" only looks. Keep them the same as NAMES in
+// live.mjs and "Who does what" in README.md.
 const BOX = {
-  manager: ['Manager', 'The chat you type in. It starts the agents.'],
-  setup: ['Setup agent', 'Prepares the project and reads the design.'],
-  plan: ['Plan', 'The manager plans the page with you.'],
-  build: ['Section builder', 'Builds one section at a time.'],
-  anim: ['Animation agent', 'Makes things move like the reference.'],
-  qa: ['QA agent', 'Finds and fixes problems.'],
-  next: ['Next page', 'The same steps run again for the next page.'],
-  mcheck: ['Motion checker', 'Helps the Animation agent. Measures the movement.'],
-  dcheck: ['Design checker', 'Helps the QA agent. Compares the page with Figma.'],
-  ccheck: ['Code checker', 'Helps the QA agent. Checks the code.'],
+  manager: ['Manager', 'The chat you type in. Runs the agents and brings you their questions.'],
+  setup: ['Setup agent', 'Prepares the project and reads the design from Figma.'],
+  plan: ['Page plan', 'The Manager plans the sections. You approve the plan.'],
+  build: ['Build agent', 'Builds the sections, one at a time.'],
+  anim: ['Animation agent', 'Adds the animations and matches them to the reference.'],
+  qa: ['QA agent', 'Checks the page and fixes what is wrong.'],
+  next: ['Next page', 'The same steps start again for this page.'],
+  mcheck: ['Motion checker', 'Compares the animations with the reference for the Animation agent.'],
+  dcheck: ['Design checker', 'Compares the page with Figma for the QA agent.'],
+  ccheck: ['Code checker', 'Checks the code against the project rules for the QA agent.'],
 }
+// One word for each state, the same everywhere on the page
+const WORD = { todo: 'Not started', next: 'Next', work: 'Working', done: 'Done', rest: 'Idle', skip: 'Skipped', part: 'In progress' }
+/** What you have to do: answer, allow a step, or start the work again after it stopped. */
+const askWord = () => ({ permission: 'Needs permission', stopped: 'Stopped' })[S.needs?.kind] || 'Needs your answer'
+const nameOf = (a) => BOX[TYPE[a.type]]?.[0] || 'Helper agent'
 const TYPE = { 'setup-agent': 'setup', 'section-builder': 'build', 'animation-agent': 'anim', 'qa-agent': 'qa', 'qa-motion-checker': 'mcheck', 'qa-design-checker': 'dcheck', 'qa-code-checker': 'ccheck' }
 const SAYS = {
   'setup-agent': () => 'is setting up the project',
   'section-builder': (j) => `is building ${j.thing}`,
   'animation-agent': (j) => `is animating ${j.thing}`,
-  'qa-agent': (j) => `is checking ${j.page || 'the page'}`,
+  'qa-agent': (j) => `is checking the ${j.page ? `${j.page} page` : 'page'}`,
 }
 // Commands name their agents "Page: what", e.g. "Home: What's On".
 const job = (a) => { const i = a.job.indexOf(': '); const page = i > 0 ? a.job.slice(0, i) : ''; return { page: page === 'Setup' ? '' : page, thing: i > 0 ? a.job.slice(i + 2) : a.job || 'a part of the page' } }
@@ -209,7 +245,7 @@ const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 
 let S = null, raw = '', tries = 0, version = 0, asked = 0
 // What you look at. page and pick are empty while the page follows the work by itself.
-const view = { page: '', pick: '', closed: false }
+const view = { page: '', pick: '' }
 
 const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
 const since = (t, end = Date.now()) => { const s = Math.max(0, Math.round((end - t) / 1000)), m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : m ? `${m} min ${s % 60} s` : `${s} s` }
@@ -246,15 +282,19 @@ const openPlan = () => Object.entries(S.plans || {}).find(([, p]) => !p.end)?.[0
 function livePage() {
   const all = pages(), last = [...S.agents].sort((a, b) => b.start - a.start).map(pageOf).find((p) => p && stage(p) !== 'done')
   const said = named(S.page)
-  return tops().map(pageOf).find(Boolean) || all.find((p) => p.slug && p.slug === openPlan()) || (said && stage(said) !== 'done' && said) || last || real().find((p) => stage(p) === 'part') || real().find((p) => stage(p) === 'todo') || real()[0] || all[0] || null
+  return tops().map(pageOf).find(Boolean) || all.find((p) => p.slug && p.slug === openPlan()) || (said && stage(said) !== 'done' && said) || last || all.find((p) => shared(p) && stage(p) === 'part') || real().find((p) => stage(p) === 'part') || real().find((p) => stage(p) === 'todo') || real()[0] || all[0] || null
 }
 const shown = () => pages().find((p) => idOf(p) === view.page) || livePage()
 
 // ---------- The state of each box ----------
 
-const setupParts = () => { const d = S.progress.design; return { total: d.total + 1, got: d.done + (S.progress.map ? 1 : 0) } }
+const setupParts = () => { const d = S.progress.design; return { total: d.total + 2, got: d.done + (S.progress.ready ? 1 : 0) + (S.progress.map ? 1 : 0) } }
 const setupDone = () => { const s = setupParts(); return s.got >= s.total }
 const sections = (p) => (p?.plan?.sections ?? []).filter((s) => s.status !== 'later')
+// The header and footer are built once and used on every page, so every page lists them too
+const common = () => pages().find((p) => p.slug === 'header-footer')
+/** The header or footer that the manager builds right now ('' when none). It builds these two itself. */
+const making = () => (S.manager.state === 'working' && !tops().length && !planning() && sections(common()).find((s) => s.n === S.part && s.status !== 'built')?.n) || ''
 const built = (p) => sections(p).filter((s) => s.status === 'built').length
 function planning() {
   if (S.manager.state === 'idle' || running().length) return false
@@ -280,7 +320,7 @@ const agentsAt = (k, p) => S.agents.filter((a) => TYPE[a.type] === k && (k === '
 const isDone = (k, p) => {
   const whole = p && stage(p) === 'done', secs = sections(p), m = p?.plan?.motion
   if (k === 'setup') return setupDone()
-  if (k === 'plan') return Boolean(whole || (p?.plan && (secs.length || shared(p)) && openPlan() !== p.slug))
+  if (k === 'plan') return Boolean(whole || (p?.plan && (shared(p) ? stage(p) !== 'todo' : secs.length) && openPlan() !== p.slug))
   if (k === 'build') return Boolean(whole || (secs.length && built(p) === secs.length))
   if (k === 'anim') return Boolean(whole || (m?.total && m.done === m.total))
   return Boolean(whole) && k !== 'manager'
@@ -290,23 +330,24 @@ function boxes(p) {
   const live = p === livePage(), ask = live ? asker() : '', out = {}, top = tops()
   for (const k of Object.keys(BOX)) {
     const run = agentsAt(k, p).filter((a) => !a.end), m = p?.plan?.motion, secs = sections(p)
-    let st = isDone(k, p) ? 'done' : 'todo', sub = st === 'done' ? 'Done' : 'Not yet'
+    let st = isDone(k, p) ? 'done' : 'todo', sub = WORD[st]
     if (k === 'manager') {
       const alone = S.manager.state === 'working' && !top.some((a) => TYPE[a.type]) && !planning()
-      st = live && alone ? 'work' : 'rest'; sub = alone ? 'Working now' : S.needs ? 'Waiting for you' : top.length ? 'Waiting for agents' : S.manager.state === 'working' ? 'Planning' : 'Resting'
+      st = live && alone ? 'work' : 'rest'; sub = !live ? WORD.rest : alone ? WORD.work : S.needs ? 'Waiting for you' : top.length ? 'Waiting for agents' : S.manager.state === 'working' ? 'Planning' : WORD.rest
     }
-    if (k === 'setup' && st === 'todo') { const s = setupParts(); sub = `${s.got} of ${s.total} parts` }
+    if (k === 'setup' && st === 'todo') { const s = setupParts(); sub = `${s.got} of ${s.total} done` }
     if (k === 'build' && st === 'todo' && secs.length) sub = `${built(p)} of ${secs.length} built`
     if (k === 'anim' && st === 'todo' && m?.total) sub = `${m.done} of ${m.total} done`
-    if (k === 'qa' && st === 'todo' && p?.plan?.qa) sub = 'Needs one more check'
-    if (k === 'next') sub = after(p)?.name || (p ? 'This is the last one' : 'Not yet')
-    if (run.length || (k === 'plan' && live && planning())) { st = 'work'; sub = 'Working now' }
-    if (ask === k) { st = 'ask'; sub = 'Needs your answer' }
+    if (k === 'qa' && st === 'todo' && p?.plan?.qa) sub = 'Needs another check'
+    if (k === 'next') sub = after(p)?.name || (p ? 'This is the last page' : WORD.todo)
+    if (run.length || (k === 'plan' && live && planning())) { st = 'work'; sub = k === 'build' && secs.length ? `${built(p)} of ${secs.length} built` : WORD.work }
+    if (k === 'build' && live && making()) st = 'work'
+    if (ask === k) { st = 'ask'; sub = askWord() }
     out[k] = { st, sub }
   }
   // The first step still to do is the next one, unless something is busy already
   const first = CHAIN.slice(1, 6).find((k) => out[k].st !== 'done')
-  if (first && out[first].st === 'todo' && out[first].sub === 'Not yet') out[first].sub = 'Next'
+  if (first && out[first].st === 'todo' && out[first].sub === WORD.todo) out[first].sub = WORD.next
   return out
 }
 function after(p) { const all = real(), i = all.indexOf(p); return i < 0 ? all.find((x) => stage(x) !== 'done') : all[i + 1] }
@@ -318,294 +359,445 @@ const took = (a) => (a.end ? since(a.start, a.end) : '')
 function ofAgent(a, d) {
   if (!a) return d
   const kids = running().filter((b) => b.by === a.id), steps = a.steps || []
-  d.facts.push(['Task', esc(job(a).thing)], ['Started', clock(a.start)])
+  d.facts.push(['Task', esc(job(a).thing.replace(/^[a-z]/, (c) => c.toUpperCase()))], ['Started', clock(a.start)])
   d.steps = kids.length ? [] : steps
-  if (a.end) d.facts.push(['Took', took(a)])
-  else Object.assign(d, { label: 'Doing now', now: kids.length ? `Waiting for its ${kids.length === 1 ? 'helper' : `${kids.length} helpers`}` : a.doing || 'Thinking', since: a.start })
-  for (const k of kids) d.facts.push([esc(k.name), esc(k.doing || 'Thinking')])
+  if (a.end) d.facts.push(['Duration', took(a)])
+  else Object.assign(d, { label: 'Current step', now: kids.length ? `Waiting for ${kids.length === 1 ? `the ${nameOf(kids[0])}` : `${kids.length} checkers`}` : a.doing || 'Thinking', since: a.start })
+  for (const k of kids) d.facts.push([esc(nameOf(k)), esc(k.doing || 'Thinking')])
   return d
+}
+
+/** Details of the header or the footer. */
+function ofShared(s, d) {
+  const a = agentsAt('build', common()).filter((x) => isSec(x, s)).pop(), on = (a && !a.end) || making() === s.n
+  Object.assign(d, { st: on ? 'work' : { built: 'done', ask: 'ask' }[s.status] || 'todo', word: !on && s.status === 'part' ? WORD.part : '', name: s.name, what: 'Built once, then used on every page.' });
+  [d.label, d.now] = s.status === 'built' ? ['Result', 'Built'] : s.status === 'ask' ? ['Question', 'This part needs your answer. The question is in the chat.'] : s.status === 'part' ? ['Status', 'Started, not finished yet'] : ['Starts when', 'Setup is done. It comes before the first page.']
+  if (!on || a) return ofAgent(a, d)
+  return Object.assign(d, { label: 'Current step', now: S.manager.doing || 'Thinking', since: S.manager.since, steps: S.manager.steps || [], facts: [['Built by', 'Manager']] })
 }
 
 function details(p, key, all) {
   const d = { st: all[key]?.st || 'todo', name: BOX[key]?.[0] || '', what: BOX[key]?.[1] || '', label: '', now: '', facts: [], steps: [] }
   const secs = sections(p), m = p?.plan?.motion, start = p && `<code>/flux:start ${esc(p.name.toLowerCase())}</code>`
-  const pageFacts = () => [['Sections', secs.length ? `${built(p)} of ${secs.length} built` : shared(p) ? 'No list for this part' : 'Not planned yet'], ['Animations', m?.total ? `${m.done} of ${m.total} done` : p.plan ? 'None in the plan' : 'Not planned yet'], ['QA', esc((p.plan?.qa || 'Not yet').replace(/^[^\w]+/, ''))]]
+  const pageFacts = () => [['Sections', secs.length ? `${built(p)} of ${secs.length} built` : shared(p) ? 'Not listed' : 'Not planned yet'], ['Animations', m?.total ? `${m.done} of ${m.total} done` : p.plan ? 'None in the plan' : 'Not planned yet'], ['QA', esc((p.plan?.qa || WORD.todo).replace(/^[^\w]+/, ''))]]
   if (key === 'page') {
-    if (!p) return { ...d, word: 'New project', name: 'No pages yet', label: 'To start', now: 'Type /flux:start in the chat', what: 'The page list shows here after setup.' }
+    if (!p) return { ...d, word: 'New project', name: 'No pages yet', label: 'To start', now: 'Type /flux:start in the chat', what: 'Your pages appear here after setup.' }
     const st = stage(p), idle = p === livePage() && S.manager.state === 'idle' && !running().length
     Object.assign(d, { st: { part: 'todo', skip: 'todo' }[st] || st, name: p.name, what: p.path && p.path !== '—' ? `Web address: ${p.path}` : shared(p) ? 'Used on every page.' : '', facts: shared(p) || st === 'skip' ? [] : pageFacts() })
-    d.word = { done: 'Done', part: idle ? 'Paused' : 'Started', skip: 'Skipped', ask: 'Has a question', todo: 'Pending' }[st];
-    [d.label, d.now] = st === 'done' ? ['Result', shared(p) ? 'Built' : 'Built, animated and checked'] : st === 'ask' || st === 'skip' ? ['Why', p.status.replace(/^\w+\W*/, '').replace(/\)$/, '') || 'No reason is written down'] : ['Status', st === 'part' ? p.status : 'Not started yet']
-    if (st !== 'done' && st !== 'skip') d.facts.push([st === 'part' ? 'Carry on' : 'Start it', start])
+    d.word = { ...WORD, part: idle ? 'Paused' : WORD.part, ask: 'Needs your answer' }[st];
+    [d.label, d.now] = st === 'done' ? ['Result', shared(p) ? 'Built' : 'Built, animated and checked'] : st === 'ask' || st === 'skip' ? ['Reason', p.status.replace(/^\w+\W*/, '').replace(/\)$/, '') || 'No reason given'] : ['Status', st === 'part' ? p.status : 'Work has not started']
+    if (st !== 'done' && st !== 'skip') d.facts.push([st === 'part' ? 'To continue' : 'To start', start])
     return d
   }
   if (key.startsWith('sec:')) {
-    const s = secs.find((x) => x.n === key.slice(4))
+    const own = secs.find((x) => x.n === key.slice(4)), s = own || sections(common()).find((x) => x.n === key.slice(4))
     if (!s) return details(p, 'page', all)
+    if (!own || shared(p)) return ofShared(s, d)
     const a = agentsAt('build', p).filter((x) => isSec(x, s)).pop(), on = a && !a.end, i = secs.indexOf(s)
     Object.assign(d, { st: on ? 'work' : { built: 'done', ask: 'ask' }[s.status] || 'todo', name: s.name, what: `Section ${i + 1} of ${secs.length} on the ${p.name} page.` });
-    [d.label, d.now] = s.status === 'built' ? ['Result', 'Section is built'] : s.status === 'ask' ? ['Question', 'This section waits for an answer. Look at the chat.'] : ['Starts when', i && secs[i - 1].status !== 'built' ? `${secs[i - 1].name} is built` : 'The Section builder gets to it']
+    [d.label, d.now] = s.status === 'built' ? ['Result', 'Built and compared with Figma'] : s.status === 'ask' ? ['Question', 'This section needs your answer. The question is in the chat.'] : ['Starts when', i && secs[i - 1].status !== 'built' ? `${secs[i - 1].name} is built` : 'The Build agent reaches it']
     return ofAgent(a, d)
   }
   if (p && key !== 'manager') d.facts.push(['Page', esc(p.name)])
   const runs = agentsAt(key, p), live = runs.filter((a) => !a.end)
   if (key === 'manager') {
-    Object.assign(d, { label: d.st === 'work' ? 'Doing now' : 'Now', now: d.st === 'work' ? S.manager.doing || 'Thinking' : tops().length ? 'Waiting for the agents to finish' : S.manager.state === 'working' ? 'Planning a page' : 'Nothing is running', since: d.st === 'work' ? S.manager.since : 0, steps: d.st === 'work' ? S.manager.steps || [] : [] })
+    Object.assign(d, { label: d.st === 'work' ? 'Current step' : 'Status', now: d.st === 'work' ? S.manager.doing || 'Thinking' : tops().length ? 'Waiting for the agents to finish' : S.manager.state === 'working' ? 'Planning a page' : S.needs ? 'Waiting for you' : 'Nothing is running', since: d.st === 'work' ? S.manager.since : 0, steps: d.st === 'work' ? S.manager.steps || [] : [] })
     if (S.command) d.facts.push(['Command', `<code>/flux:${esc(`${S.command.name} ${S.command.args || ''}`.trim())}</code>`], ['Started', clock(S.command.start)])
-    for (const a of tops()) d.facts.push([esc(a.name), esc(a.doing || 'Thinking')])
-    if (d.st === 'rest' && S.manager.state === 'idle') d.facts.push(['Carry on', '<code>/flux:start</code>'])
+    for (const a of tops()) d.facts.push([esc(nameOf(a)), esc(a.doing || 'Thinking')])
+    if (d.st === 'rest' && S.manager.state === 'idle') d.facts.push(['To continue', '<code>/flux:start</code>'])
   } else if (key === 'next') {
     const n = after(p)
-    Object.assign(d, { name: n?.name || 'The end', label: n ? 'Starts when' : 'Result', now: n ? `${p?.name || 'The first page'} is complete` : 'This is the last page', go: n && idOf(n) })
+    Object.assign(d, { name: n?.name || 'No more pages', label: n ? 'Starts when' : 'Result', now: n ? `${p?.name || 'The first page'} is done` : 'This is the last page', go: n && idOf(n) })
   } else if (key === 'plan' && d.st !== 'todo') {
     const rec = S.plans?.[p?.slug], on = d.st !== 'done'
-    Object.assign(d, { label: on ? 'Doing now' : 'Result', now: on ? S.manager.doing || 'Thinking' : secs.length ? `${secs.length} sections planned` : 'The plan is ready', since: on && d.st === 'work' ? rec?.start || S.manager.since : 0, steps: on ? S.manager.steps || [] : rec?.steps || [] })
-    if (rec) { d.facts.push(['Started', clock(rec.start)]); if (rec.end) d.facts.push(['Took', since(rec.start, rec.end)]) }
+    Object.assign(d, { label: on ? 'Current step' : 'Result', now: on ? S.manager.doing || 'Thinking' : secs.length ? `${secs.length} sections planned` : 'The plan is ready', since: on && d.st === 'work' ? rec?.start || S.manager.since : 0, steps: on ? S.manager.steps || [] : rec?.steps || [] })
+    if (rec) { d.facts.push(['Started', clock(rec.start)]); if (rec.end) d.facts.push(['Duration', since(rec.start, rec.end)]) }
   } else if (live.length > 1) {
-    Object.assign(d, { label: 'Doing now', now: `${live.length} of them are working`, since: Math.min(...live.map((a) => a.start)) })
+    Object.assign(d, { label: 'Current step', now: `${live.length} tasks at the same time`, since: Math.min(...live.map((a) => a.start)) })
     for (const a of live) d.facts.push([esc(job(a).thing), esc(a.doing || 'Thinking')])
   } else {
     const left = secs.find((s) => s.status !== 'built')
     const wait = {
       setup: ['Starts when', 'You type /flux:setup with the Figma link'],
       plan: ['Starts when', 'The pages before it are done'],
-      build: secs.length ? ['Still to do', left ? `${left.name} is next` : 'Nothing'] : ['Starts when', 'You approve the page plan'],
-      anim: ['Starts when', isDone('build', p) ? 'The manager starts it' : 'All sections are built'],
-      qa: ['Starts when', isDone('build', p) && (isDone('anim', p) || !m?.total) ? 'The manager starts it' : 'The animations are done'],
+      build: secs.length ? ['Next section', left ? left.name : 'None'] : ['Starts when', 'You approve the page plan'],
+      anim: ['Starts when', isDone('build', p) ? 'The Manager starts it' : 'All sections are built'],
+      qa: ['Starts when', isDone('build', p) && (isDone('anim', p) || !m?.total) ? 'The Manager starts it' : 'The animations are done'],
     }
-    const done = { setup: `${setupParts().got} of ${setupParts().total} parts are ready`, build: secs.length ? `${built(p)} of ${secs.length} sections built` : 'Built', anim: m?.total ? `${m.done} of ${m.total} animations done` : 'No animations in the plan', qa: 'The page passed' };
+    const done = { setup: `${setupParts().got} of ${setupParts().total} steps are done`, build: secs.length ? `${built(p)} of ${secs.length} sections built` : 'Built', anim: m?.total ? `${m.done} of ${m.total} animations done` : 'No animations in the plan', qa: 'The page passed all checks' };
     [d.label, d.now] = d.st === 'done' ? ['Result', done[key] || 'Nothing left to fix'] : wait[key] || ['Starts when', `The ${BOX[HELPERS[key]][0]} asks for a check`]
-    if (key === 'plan') d.facts.push(['Start it', start])
+    if (key === 'plan') d.facts.push(['To start', start])
     ofAgent(live[0] || runs[runs.length - 1], d)
   }
-  if (d.st === 'ask') Object.assign(d, { label: 'Question', now: S.needs.text, since: 0 }), d.facts.unshift(['To do', 'Answer in the chat'])
+  if (d.st === 'ask') Object.assign(d, { label: { permission: 'Permission', stopped: 'Reason' }[S.needs.kind] || 'Question', now: S.needs.text, since: 0, steps: S.needs.kind ? d.steps : [] }), S.needs.kind || d.facts.unshift(['To answer', 'Reply in the chat'])
   return d
 }
 
 function card(p, key, all) {
-  const d = details(p, key, all), word = d.word || { done: 'Done', work: 'Working now', ask: 'Your turn', rest: 'Resting', todo: all[key]?.sub === 'Next' ? 'Next' : 'Not yet' }[d.st]
+  const d = details(p, key, all), word = d.word || (d.st === 'ask' ? askWord() : d.st === 'todo' && all[key]?.sub === WORD.next ? WORD.next : WORD[d.st])
   const last = d.steps.length - 1
-  $('card').className = d.st
-  set('card', `<div class="top"><button class="x" data-do="close" data-id="x" aria-label="Close the details">${icon('close')}</button><div><p class="word">${word}</p><h2>${esc(d.name)}</h2></div>
+  $('side').className = d.st
+  set('side', `<div class="top"><button class="x" data-do="close" data-id="x" aria-label="Close the details">${icon('close')}</button><div><p class="word">${word}</p><h2>${esc(d.name)}</h2></div>
     <div><p>${d.label}</p><p class="now">${esc(d.now)}</p></div>${d.since ? `<p class="clock">${timer(d.since)}</p>` : ''}</div>
     <div class="more"><div>${d.what ? `<p class="soft">${esc(d.what)}</p>` : ''}<dl class="num">${d.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${d.go ? `<button class="btn" data-page="${esc(d.go)}" data-id="go">Show this page</button>` : ''}</div>
-    ${d.steps.length ? `<div><h3>Last steps</h3><ol class="steps">${d.steps.map((s, i) => `<li${d.since && i === last ? ' class="on"' : ''}><span class="num">${clock(s.t)}</span><span>${esc(s.text)}</span></li>`).join('')}</ol></div>` : ''}</div>`)
+    ${d.steps.length ? `<div><h3>Recent steps</h3><ol class="steps">${d.steps.map((s, i) => `<li${d.since && i === last ? ' class="on"' : ''}><span class="num">${clock(s.t)}</span><span>${esc(s.text)}</span></li>`).join('')}</ol></div>` : ''}</div>`)
 }
 
 // ---------- Drawing ----------
 
 function headline() {
   const top = tops()
-  if (S.needs) return 'Claude is waiting for you'
-  if (top.length === 1) { const a = top[0]; return `${a.name} ${(SAYS[a.type] || (() => 'is working'))(job(a))}` }
+  if (S.needs) { const who = BOX[asker()][0]; return S.needs.kind === 'stopped' ? 'Work has stopped' : asker() === 'plan' ? `The page plan ${askWord().toLowerCase()}` : `${who} ${askWord().toLowerCase()}` }
+  if (top.length === 1) { const a = top[0]; return `${nameOf(a)} ${(SAYS[a.type] || (() => 'is working'))(job(a))}` }
   if (top.length) return `${top.length} agents are working`
-  if (planning()) return `The manager is planning ${livePage()?.name || 'the next page'}`
-  if (S.manager.state === 'working') return 'The manager is working in the chat'
-  return real().length && real().every((p) => stage(p) === 'done') ? 'Every page is complete' : 'Nothing is running'
+  if (planning()) { const p = livePage(); return !p ? 'Manager is planning the next page' : shared(p) ? `Manager is working on the ${p.name.toLowerCase()}` : `Manager is planning the ${p.name} page` }
+  if (making()) return `Manager is building the ${making()}`
+  if (S.manager.state === 'working') return 'Manager is working on the site'
+  return real().length && real().every((p) => stage(p) === 'done') ? 'All pages are done' : 'Nothing is running'
 }
 
 const isSec = (a, s) => { const j = squash(job(a).thing), n = squash(s.name); return Boolean(j && n) && (j.includes(n) || n.includes(j)) }
+const bars = (parts) => parts.map(([c, k]) => (k ? `<i class="${c}" style="flex:${k} 1 0"></i>` : '')).join('')
+const TICK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7"/></svg>'
+
+/** The ring at the top: the setup first, then the sections of the page you look at. */
+function hero(p) {
+  const secs = sections(p), s = setupParts(), setup = !setupDone() && !view.page, st = p ? stage(p) : 'todo'
+  const [got, all] = setup ? [s.got, s.total] : [built(p), secs.length], whole = !setup && st === 'done'
+  const asks = S.needs ? p === livePage() : !setup && st === 'ask'
+  $('hero').hidden = false
+  $('hero').className = `hero ${asks ? 'ask' : whole ? 'done' : ''}`
+  // A page without a section list has nothing to count: an icon, and a full ring once it is done
+  set('ring-text', all ? `${got}/${all}` : icon(whole ? 'qa' : 'next'))
+  const full = whole ? 1 : all ? got / all : 0
+  $('ring-bar').style.strokeDashoffset = 100 - full * 100
+  $('ring-bar').style.strokeLinecap = full && full < 1 ? 'round' : 'butt' // a round end would show a dot at zero
+  $('hero-name').textContent = setup ? 'Setup' : !p ? 'No pages yet' : shared(p) ? p.name : `${p.name} page`
+  $('hero-what').textContent = setup ? 'Steps done' : all ? 'Sections built' : { ...WORD, ask: 'Needs your answer' }[st]
+}
+
+/** The setup checklist. It goes away when setup is done, and comes back if a new design has to be read. */
+function checklist() {
+  const g = S.progress, busy = agentsAt('setup').some((a) => !a.end), d = g.design
+  const items = [['Project prepared', g.ready, ''], ['Colours and fonts', d.done >= d.total, `${d.done} of ${d.total}`], ['Page list', g.map, '']]
+  const at = items.findIndex((x) => !x[1])
+  $('setup').hidden = setupDone()
+  set('checks', items.map(([name, ok, part], i) => `<li class="${ok ? 'done' : busy && i === at ? 'work' : 'todo'}"><i>${ok ? TICK : ''}</i><span>${name}</span><em>${ok ? WORD.done : part || (busy && i === at ? WORD.work : WORD.todo)}</em></li>`).join(''))
+  $('soon').hidden = Boolean(pages().length)
+}
+
+/** A group of pages you can fold. It starts open or closed, then stays how you left it. */
+const group = (id, title, n, open, body) => `<details data-group="${esc(id)}"${(saved.groups[id] ?? open) ? ' open' : ''}><summary data-id="group:${esc(id)}">${esc(title)}<span>${n}</span></summary>${body}</details>`
 
 function list(p) {
   const live = livePage(), busy = live && (running().length || S.manager.state === 'working' || S.needs), all = real(), by = { work: [], part: [], todo: [], done: [] }
   for (const x of all) { const s = stage(x); by[x === live && busy && s !== 'done' ? 'work' : s === 'ask' ? 'todo' : s].push(x) }
-  const n = (k) => by[k].length
-  $('count').textContent = all.length ? `${n('done')} of ${all.length} pages done` : 'No pages yet'
-  $('rest').textContent = all.length ? [n('work') && (S.needs ? `${n('work')} waits for you` : `${n('work')} working now`), n('part') && `${n('part')} started`, n('todo') && `${n('todo')} pending`].filter(Boolean).join(', ') : 'The page list shows here after setup.'
-  const asks = all.filter((x) => stage(x) === 'ask').length
-  $('meter').hidden = !all.length
-  set('meter', [['done', n('done')], ['work', n('work') + n('part')], ['ask', asks], ['todo', n('todo') - asks]].map(([c, k]) => (k ? `<i class="${c}" style="flex:${k} 1 0"></i>` : '')).join(''))
-  const row = (x, cls, word) => `<li><button class="row ${cls}" data-page="${esc(idOf(x))}" data-id="${esc(idOf(x))}" aria-pressed="${x === p}"><b>${esc(x.name)}</b>${word ? `<span>${word}</span>` : ''}</button></li>`
-  const word = (x) => { const s = sections(x); return /^built/i.test(x.status) ? 'Sections built' : s.length ? `${built(x)} of ${s.length} built` : 'Planned' }
-  const part = (title, xs, f) => (xs.length ? `<h3>${title}</h3><ul>${xs.map(f).join('')}</ul>` : '')
-  // Pending pages keep the groups they have in the page map
-  const groups = [...new Set(by.todo.map((x) => x.group))]
-  const pending = n('todo') ? `<h3>Pending, ${n('todo')}</h3>${groups.map((g) => `${groups.length > 1 ? `<h4>${esc(g)}</h4>` : ''}<ul>${by.todo.filter((x) => x.group === g).map((x) => (stage(x) === 'ask' ? row(x, 'ask', 'Has a question') : row(x, 'todo', ''))).join('')}</ul>`).join('')}` : ''
-  set('pages', part(S.needs ? 'Waiting for you' : 'Working now', by.work, (x) => row(x, S.needs ? 'ask' : 'work', S.needs ? 'Your turn' : word(x))) + part(`Started, ${n('part')}`, by.part, (x) => row(x, 'part', word(x))) + pending + part(`Done, ${n('done')}`, by.done, (x) => row(x, 'done', 'Done'))
-    + part('On every page', pages().filter(shared), (x) => row(x, { done: 'done', part: 'part' }[stage(x)] || 'todo', stage(x) === 'done' ? 'Done' : 'To do')) + part('Skipped', pages().filter((x) => stage(x) === 'skip'), (x) => row(x, 'skip', '')))
-  set('feed', S.feed.slice(-12).reverse().map((f) => `<li><time class="num soft">${clock(f.t)}</time><span><b>${esc(f.who)}</b> ${esc(f.text.charAt(0).toLowerCase() + f.text.slice(1))}</span></li>`).join('') || '<li class="soft" style="display:block">Nothing yet.</li>')
+  const n = (k) => by[k].length, asks = all.filter((x) => stage(x) === 'ask' && !by.work.includes(x)).length
+  $('site').hidden = !pages().length
+  $('count').textContent = `${n('done')} of ${all.length} done`
+  $('rest').textContent = [n('work') && (S.needs ? `${n('work')} waiting for you` : `${n('work')} working`), n('part') && `${n('part')} in progress`, n('todo') && `${n('todo')} not started`].filter(Boolean).join(', ')
+  set('meter', bars([['done', n('done')], ['work', (S.needs ? 0 : n('work')) + n('part')], ['ask', asks + (S.needs ? n('work') : 0)], ['todo', n('todo') - asks]]))
+  const row = (x, cls, word) => `<li><button class="row ${cls}" data-page="${esc(idOf(x))}" data-id="${esc(idOf(x))}" aria-pressed="${x === p}"><i></i><b>${esc(x.name)}</b>${word ? `<span>${word}</span>` : ''}</button></li>`
+  const word = (x) => { const s = sections(x); return /^built/i.test(x.status) ? 'All built' : s.length ? `${built(x)} of ${s.length} built` : x.plan ? 'Planned' : '' }
+  const rows = (xs, f) => `<ul>${xs.map(f).join('')}</ul>`
+  const part = (title, xs, f) => (xs.length ? `<section><h3>${title}</h3>${rows(xs, f)}</section>` : '')
+  // Pending pages keep the groups they have in the page map. On a big site only the first group starts open.
+  const names = [...new Set(by.todo.map((x) => x.group))], big = n('todo') > 12
+  const pending = names.map((g, i) => { const xs = by.todo.filter((x) => x.group === g); return group(`todo:${g}`, names.length > 1 ? g : WORD.todo, xs.length, !big || !i || xs.some((x) => x === p || stage(x) === 'ask'), rows(xs, (x) => (stage(x) === 'ask' ? row(x, 'ask', 'Needs your answer') : row(x, 'todo', '')))) }).join('')
+  const common = pages().filter(shared), skipped = pages().filter((x) => stage(x) === 'skip')
+  set('pages', part(S.needs ? 'Waiting for you' : WORD.work, by.work, (x) => row(x, S.needs ? 'ask' : 'work', word(x)))
+    + part(WORD.part, by.part, (x) => row(x, 'part', word(x)))
+    + part('On every page', common, (x) => row(x, x === live && busy && stage(x) !== 'done' ? (S.needs ? 'ask' : 'work') : { done: 'done', part: 'part' }[stage(x)] || 'todo', stage(x) === 'done' ? WORD.done : x === live && busy ? (S.needs ? 'Waiting' : WORD.work) : stage(x) === 'part' ? WORD.part : ''))
+    + (n('todo') && names.length > 1 ? `<section><h3>${WORD.todo}</h3>${pending}</section>` : pending)
+    + (n('done') ? group('done', WORD.done, n('done'), n('done') <= 5 || by.done.includes(p), rows(by.done, (x) => row(x, 'done', ''))) : '')
+    + (skipped.length ? group('skip', WORD.skip, skipped.length, false, rows(skipped, (x) => row(x, 'skip', ''))) : ''))
+  set('feed', S.feed.slice(-12).reverse().map((f) => `<li><time class="num soft">${clock(f.t)}</time><span><b>${esc(f.who)}</b> ${esc(f.text.charAt(0).toLowerCase() + f.text.slice(1))}</span></li>`).join('') || '<li class="soft" style="display:block">No activity yet.</li>')
 }
 
-let now = { key: '', box: {} }
+let now = { key: '', tree: [], page: null }, early = null
 function draw() {
   // A new question always comes to the front
-  if (S.needs && S.needs.t !== asked) { asked = S.needs.t; Object.assign(view, { page: '', pick: '', closed: false }) }
+  if (S.needs && S.needs.t !== asked) { asked = S.needs.t; Object.assign(view, { page: '', pick: '' }); saved.closed = false; free = false }
   const p = shown(), live = p === livePage(), all = boxes(p), key = view.pick || (live ? focus() : 'page'), title = headline(), busy = running().length || S.manager.state === 'working'
-  now = { key, box: all }
-  $('project').textContent = `Flux live, ${S.project}`
+  now = { key, tree: tree(p, all), page: p }
+  $('project').textContent = $('project').title = S.project
   $('say').className = S.needs ? 'ask' : ''
   if ($('say').textContent !== title) $('say').innerHTML = `<span>${esc(title)}</span>`
   $('page-name').textContent = p ? (shared(p) ? p.name : `${p.name} page`) : ''
   $('back').hidden = live && !view.pick
-  $('back').textContent = busy || S.needs ? 'Back to working now' : 'Back to the last page'
-  $('open').hidden = !view.closed
+  $('back').textContent = busy || S.needs ? 'Back to current work' : 'Back to the last page'
+  $('open').hidden = !saved.closed
+  // Activity starts open during setup, when there is room for it, and closed after that
+  if (early !== !setupDone()) { early = !setupDone(); $('happened').open = early }
+  hero(p)
+  checklist()
   list(p)
-  for (const k of Object.keys(BOX)) {
-    const el = NODE[k], b = all[k]
-    el.className = `n ${HELPERS[k] ? 'h ' : ''}${b.st}`
-    el.setAttribute('aria-pressed', !view.closed && key === k)
-    const em = el.querySelector('em')
-    if (em.textContent !== b.sub) em.textContent = b.sub
-  }
-  const secs = sections(p), building = agentsAt('build', p).filter((a) => !a.end)
-  $('secs-title').textContent = secs.length ? `Sections, ${built(p)} of ${secs.length} built` : 'Sections'
-  set('secs', secs.map((s) => { const c = building.some((a) => isSec(a, s)) ? 'on' : s.status; return `<button class="sec ${c}" data-pick="sec:${esc(s.n)}" data-id="${esc(s.n)}" aria-pressed="${!view.closed && key === `sec:${s.n}`}"><i></i><span>${esc(s.name)}</span><em>${{ on: 'Now', built: 'Done', ask: 'Question' }[c] || ''}</em></button>` }).join('') || `<p class="soft">${p && shared(p) ? 'This part has no section list.' : 'The sections show here when this page is planned.'}</p>`)
-  $('card').hidden = view.closed
-  if (!view.closed) card(p, key, all)
+  drawNodes(saved.closed ? '' : key)
+  $('side').hidden = saved.closed
+  $('app').classList.toggle('wide', saved.closed)
+  if (!saved.closed) card(p, key, all)
   place()
   const href = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='${S.needs ? '%23ffd60a' : busy ? '%23ff5a1f' : '%2385898f'}'/></svg>`
   if ($('icon').getAttribute('href') !== href) $('icon').setAttribute('href', href)
-  document.title = S.needs ? 'Your turn' : title
+  document.title = S.needs ? `● ${title}` : title
 }
 
-// ---------- Places: the start layout, plus how far you dragged each box ----------
+// ---------- The tree: which boxes it has ----------
 
-const flow = $('flow'), NODE = {}
-$('nodes').innerHTML = [...CHAIN, ...Object.keys(HELPERS)].map((k) => `<button class="n" data-k="${k}" data-pick="${k}"><span class="t"><span class="b">${icon(k)}</span></span><b>${HELPERS[k] ? BOX[k][0].replace(' ', '<br>') : BOX[k][0]}</b><em></em></button>`).join('')
-for (const el of $('nodes').children) NODE[el.dataset.k] = el
-$('heads').innerHTML = ['todo', 'done', 'work', 'ask'].map((s) => `<marker id="head-${s}" orient="auto" markerWidth="5" markerHeight="5" refX="4" refY="2" overflow="visible"><path d="M0 0L4 2L0 4Z"/></marker>`).join('')
+const SIZE = { manager: [166, 124], agent: [214, 60], help: [204, 56], sec: [236, 44] }
+const LONG = 8, AHEAD = 3 // a page with more sections than LONG shows only the next AHEAD, and folds the rest
+const foldKey = (k) => (/^(built|later)$/.test(k) ? `${idOf(now.page)}|${k}` : k)
 
-let moved = {}, pan = [0, 0], at = {}, cols = 0
-const store = () => `flux-live:${S?.root}:${cols}` // each window width has its own layout
-const recall = () => { try { moved = JSON.parse(localStorage.getItem(store())) || {} } catch { moved = {} } }
-const keep = () => { try { localStorage.setItem(store(), JSON.stringify(moved)) } catch {} }
+function tree(p, all) {
+  const out = [], add = (k, by, kind, st, name, sub, more) => out.push({ k, by, kind, st, name, sub, ...more })
+  add('manager', '', 'manager', all.manager.st === 'rest' ? 'rest' : all.manager.st, 'Manager', all.manager.sub)
+  for (const k of CHAIN.slice(1)) {
+    add(k, 'manager', 'agent', all[k].st, BOX[k][0], all[k].sub)
+    if (k === 'build') leaves(p, add)
+    for (const h of Object.keys(HELPERS)) if (HELPERS[h] === k) add(h, k, 'help', all[h].st, BOX[h][0], all[h].sub)
+  }
+  return out
+}
+/** What the Build agent makes: the header, the sections of the page, and the footer, as on the page itself. */
+function leaves(p, add) {
+  const crew = agentsAt('build', common()).filter((a) => !a.end)
+  const edge = (n) => {
+    const s = sections(common()).find((x) => x.n === n)
+    if (!s) return
+    const st = making() === n || crew.some((a) => isSec(a, s)) ? 'work' : { built: 'done', ask: 'ask' }[s.status] || 'todo'
+    add(`sec:${n}`, 'build', 'sec', st, s.name, SECTION[st] || (s.status === 'part' ? WORD.part : ''))
+  }
+  edge('header')
+  if (!p || !shared(p)) middle(p, add)
+  edge('footer')
+}
+const SECTION = { work: WORD.work, done: WORD.done, ask: 'Question' }
+/** The sections of the page. On a long page the built ones and the far ones are one box each. */
+function middle(p, add) {
+  const secs = sections(p), crew = agentsAt('build', p).filter((a) => !a.end), long = secs.length > LONG
+  const st = (s) => (crew.some((a) => isSec(a, s)) ? 'work' : { built: 'done', ask: 'ask' }[s.status] || 'todo')
+  if (!secs.length) return add('none', 'build', 'sec', 'todo', 'Sections appear here', '', { pick: 'build' })
+  const done = long ? secs.filter((s) => st(s) === 'done') : [], far = long ? secs.filter((s) => st(s) === 'todo').slice(AHEAD) : []
+  const box = (s) => add(`sec:${s.n}`, 'build', 'sec', st(s), s.name, SECTION[st(s)] || '', { n: secs.indexOf(s) + 1 })
+  const pack = (k, xs, state, name) => {
+    if (xs.length < 2) return xs.forEach(box)
+    const open = Boolean(saved.folds[`${idOf(p)}|${k}`])
+    add(k, 'build', 'sec', state, name, open ? 'Hide' : 'Show', { n: open ? '−' : '+', toggles: true, open })
+    if (open) xs.forEach(box)
+  }
+  pack('built', done, 'done', `${done.length} sections done`)
+  secs.filter((s) => !done.includes(s) && !far.includes(s)).forEach(box)
+  pack('later', far, 'todo', `${far.length} more sections`)
+}
+
+const flow = $('flow'), NODE = new Map()
+/** One element for each box, kept between redraws so focus and dragging never break. */
+function drawNodes(key) {
+  const tree = now.tree, seen = new Set(), kids = (k) => tree.filter((x) => x.by === k).length
+  for (const x of tree) {
+    if (hiddenBy(x)) continue
+    seen.add(x.k)
+    let el = NODE.get(x.k)
+    if (!el) {
+      el = document.createElement('div'); el.dataset.k = x.k
+      el.innerHTML = '<button class="box"><span class="t"></span><span class="w"><b></b><em></em></span></button>'
+      el.querySelector('.t').innerHTML = ICON[x.k] ? icon(x.k) : ''
+      NODE.set(x.k, el); $('nodes').append(el)
+    }
+    const box = el.firstChild, text = (q, v) => { const t = box.querySelector(q); if (t.textContent !== v) t.textContent = v }
+    el.className = `n ${x.kind} ${x.st}`
+    el.style.width = `${SIZE[x.kind][0]}px`; el.style.height = `${SIZE[x.kind][1]}px`
+    if (x.kind === 'sec') text('.t', String(x.n ?? ''))
+    text('b', x.name); text('em', x.sub || '')
+    box.title = x.kind === 'sec' ? x.name : ''
+    if (x.toggles) { box.dataset.fold = x.k; box.setAttribute('aria-expanded', x.open) }
+    else { box.dataset.pick = x.pick || x.k; box.setAttribute('aria-pressed', key === x.k) }
+    // Round button on the edge of a box that has a branch
+    const n = x.kind === 'agent' ? kids(x.k) : 0, shut = saved.folds[x.k]
+    let f = el.querySelector('.fold')
+    if (!n) f?.remove()
+    else {
+      if (!f) { f = document.createElement('button'); f.className = 'fold'; f.innerHTML = '<span></span>'; f.dataset.fold = x.k; el.append(f) }
+      f.firstChild.textContent = shut ? `+${n}` : '−'
+      f.setAttribute('aria-label', `${shut ? 'Open' : 'Fold'} the ${x.name} branch`); f.setAttribute('aria-expanded', !shut)
+    }
+  }
+  for (const [k, el] of NODE) if (!seen.has(k)) { el.remove(); NODE.delete(k) }
+}
+const hiddenBy = (x) => Boolean(x.by && saved.folds[x.by])
+
+// ---------- The tree: where each box goes, plus how far you dragged it ----------
+
+// What you changed by hand. It is remembered for each project.
+let saved = { moved: {}, folds: {}, groups: {}, closed: false }
+const store = () => `flux-live-tree:${S?.root}`
+const recall = () => { try { saved = { ...saved, ...JSON.parse(localStorage.getItem(store())) } } catch {} }
+const keep = () => { try { localStorage.setItem(store(), JSON.stringify(saved)) } catch {} }
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n))
 
-function layout() {
-  const W = flow.clientWidth, c = clamp(Math.floor((W - 24) / 146), 2, CHAIN.length), wide = c === CHAIN.length, p = {}
-  if (c !== cols) { cols = c; recall() }
-  const pitch = Math.min(176, (W - 180) / (c - 1)), slack = wide ? clamp((innerHeight - 690) / 5, 0, 60) : 0
-  $('title').style.maxWidth = `${wide ? pitch * 4 - 20 : W - 56}px`
-  // Widths first: the heights below depend on them
-  const gw = Math.min(432, W - 40), room = W - gw - 84, beside = room >= 480, side = beside && room >= 600 && innerHeight < 860
-  const cw = beside ? Math.min(side ? 680 : 560, room) : Math.min(560, W - 40)
-  $('group').style.width = `${gw}px`; $('card').style.width = `${cw}px`; $('card').classList.toggle('side', side)
-  const top = wide ? 134 + slack : $('title').offsetHeight + 28
-  CHAIN.forEach((k, i) => { p[k] = [20 + (i % c) * pitch, top + Math.floor(i / c) * 186] })
-  let y = top + Math.ceil(CHAIN.length / c) * 186 + slack * 0.7
-  const first = c < 4 && !view.closed // in a very narrow window the details come before the boxes
-  if (first) { const down = $('card').offsetHeight + 28; for (const k of CHAIN) p[k][1] += down; y += down }
-  if (wide) { const h = 12 + slack * 0.45; p.mcheck = [p.anim[0] + 25, h]; p.dcheck = [p.qa[0] - 26, h]; p.ccheck = [p.qa[0] + 76, h] }
-  if (beside) { p.group = [28, y]; p.card = [28 + gw + 36, y] } else if (first) p.card = [20, top]
-  else { p.card = [20, y]; y += view.closed ? 0 : $('card').offsetHeight + 28 }
-  if (!wide) { Object.keys(HELPERS).forEach((k, i) => { p[k] = [20 + i * 110, y] }); y += 136 }
-  if (!beside) p.group = [20, y]
-  return p
+const GAP = 12, STEP = 46, SMALLEST = 0.8 // by itself the tree never gets smaller than this, so its text stays readable
+let pan = [0, 0], zoom = 1, free = false, at = {} // free: you moved the view, so it no longer follows the work
+// Sections of different pages can have the same number, so their places are kept for each page
+const moveKey = (k) => (/^(sec:|built$|later$|none$)/.test(k) ? `${idOf(now.page || { path: '', name: '' })}|${k}` : k)
+
+/**
+ * Packs the branches of one box as close together as they fit, with the box in their middle.
+ * lo and hi hold, for each column, how far up and down this branch reaches.
+ */
+function branch(x, shownNodes, depth = 0) {
+  const h = SIZE[x.kind][1], out = { items: [], lo: [], hi: [], mid: h / 2 }, mids = []
+  for (const kid of shownNodes.filter((n) => n.by === x.k)) {
+    const b = branch(kid, shownNodes, depth + 1)
+    const down = mids.length ? Math.max(...Object.keys(b.lo).filter((d) => d in out.hi).map((d) => out.hi[d] + GAP - b.lo[d])) : 0
+    for (const i of b.items) out.items.push({ ...i, y: i.y + down })
+    for (const d of Object.keys(b.lo)) {
+      out.lo[d] = Math.min(out.lo[d] ?? Infinity, b.lo[d] + down)
+      out.hi[d] = Math.max(out.hi[d] ?? -Infinity, b.hi[d] + down)
+    }
+    mids.push(b.mid + down)
+  }
+  if (mids.length) out.mid = (mids[0] + mids[mids.length - 1]) / 2
+  out.items.push({ x, depth, y: out.mid - h / 2 })
+  out.lo[depth] = out.mid - h / 2; out.hi[depth] = out.mid + h / 2
+  return out
 }
 
-const size = (k) => (k === 'card' || k === 'group' ? [$(k).offsetWidth, $(k).offsetHeight] : HELPERS[k] ? [90, 110] : [140, 160])
-const hit = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
-/** The card opens where it covers no box. Once you drag it, it stays where you put it. */
-function freeSpot(start) {
-  const [w, h] = size('card'), others = Object.keys(at).filter((k) => k !== 'card').map((k) => { const s = size(k); return [at[k][0], at[k][1], at[k][0] + s[0], at[k][1] + s[1]] })
-  const cover = (x, y) => others.reduce((n, o) => n + hit([x - 8, y - 8, x + w + 8, y + h + 8], o), 0)
-  if (!cover(...start)) return start
-  let best = start, cost = Infinity
-  for (let x = 20; x <= Math.max(20, flow.clientWidth - w - 20); x += 30) for (let y = 110; y <= start[1] + 400; y += 30) {
-    const c = cover(x, y) * 10 + Math.hypot(x - start[0], y - start[1])
-    if (c < cost) { cost = c; best = [x, y] }
+const COLUMN = [0, SIZE.manager[0] + STEP, SIZE.manager[0] + SIZE.agent[0] + STEP * 2]
+/** The tidy place of every box, and the place after your drags. A dragged box takes its branch along. */
+function arrange() {
+  const list = now.tree.filter((x) => !hiddenBy(x)), home = {}, real = {}, parent = Object.fromEntries(list.map((x) => [x.k, x.by]))
+  for (const i of branch(list[0], list).items) home[i.x.k] = [COLUMN[i.depth], i.y, ...SIZE[i.x.kind]]
+  for (const k of Object.keys(home)) {
+    real[k] = [...home[k]]
+    for (let up = k; up; up = parent[up]) { const m = saved.moved[moveKey(up)]; if (m) { real[k][0] += m[0]; real[k][1] += m[1] } }
   }
-  return best
+  return { home, real }
+}
+const bounds = (o) => { const v = Object.values(o); return [Math.min(...v.map((b) => b[0])), Math.min(...v.map((b) => b[1])), Math.max(...v.map((b) => b[0] + b[2])), Math.max(...v.map((b) => b[1] + b[3]))] }
+/** The part of the window that is free for the tree: under the title, above the zoom buttons. */
+const room = () => { const t = $('bar').offsetHeight + 40; return [28, t, flow.clientWidth - 56, flow.clientHeight - t - 76] }
+
+/** Puts the tree in the middle. If it does not fit, the working box stays on screen. */
+function follow(home) {
+  const [l, t, r, b] = bounds(home), [x, y, w, h] = room()
+  zoom = clamp(Math.min(w / (r - l), h / (b - t)), SMALLEST, 1)
+  const busy = now.tree.find((n) => n.kind === 'sec' && /work|ask/.test(n.st) && at[n.k]), target = at[view.pick] || (busy && at[busy.k]) || at[now.key] || at.manager
+  const axis = (from, size, lo, hi, centre) => {
+    const len = (hi - lo) * zoom
+    return len <= size ? from + (size - len) / 2 - lo * zoom : clamp(from + size / 2 - centre * zoom, from + size - hi * zoom, from - lo * zoom)
+  }
+  pan = [axis(x, w, l, r, target[0] + target[2] / 2), axis(y, h, t, b, target[1] + target[3] / 2)]
+}
+function fit() {
+  const [l, t, r, b] = bounds(at), [x, y, w, h] = room()
+  zoom = clamp(Math.min(w / (r - l), h / (b - t)), 0.3, 1)
+  pan = [x + (w - (r - l) * zoom) / 2 - l * zoom, y + (h - (b - t) * zoom) / 2 - t * zoom]
+}
+function zoomBy(by, cx = flow.clientWidth / 2, cy = flow.clientHeight / 2) {
+  const to = clamp(zoom * by, 0.3, 2)
+  pan = [cx - ((cx - pan[0]) * to) / zoom, cy - ((cy - pan[1]) * to) / zoom]
+  zoom = to; free = true
 }
 
-// The visible part of a box (its picture) and its lowest edge (under its name)
-function edges(k) {
-  const [x, y] = at[k], [w, h] = size(k)
-  if (k === 'card' || k === 'group') return { l: x, r: x + w, t: y, b: y + h, m: y + Math.min(h / 2, 60), wide: true }
-  const s = HELPERS[k] ? 64 : now.box[k]?.st === 'work' ? 112 : 88, mid = y + (HELPERS[k] ? 32 : 56)
-  return { l: x + w / 2 - s / 2, r: x + w / 2 + s / 2, t: mid - s / 2, b: y + h, m: mid }
-}
-/** A curve between the sides of two boxes that face each other. */
-function wire(a, b, sideways, gap = 3) {
-  const A = edges(a), B = edges(b), dx = B.l - A.r, left = A.l - B.r, dy = B.t - A.b, up = A.t - B.b
-  // Back to the start of the next row: go between the rows, not behind the boxes
-  const across = sideways ? Math.max(dx, left) > 12 && !(left > dx && dy > 8) : Math.max(dx, left) > 12 && Math.max(dy, up) < 8
-  if (across) {
-    const d = dx > left ? 1 : -1, x1 = d > 0 ? A.r : A.l, x2 = d > 0 ? B.l - gap : B.r + gap, m = d * Math.max(14, Math.abs(x2 - x1) / 2)
-    return `M${x1} ${A.m}C${x1 + m} ${A.m} ${x2 - m} ${B.m} ${x2} ${B.m}`
-  }
-  const d = dy >= up ? 1 : -1, mid = (e) => (e.l + e.r) / 2, into = (e, x) => (e.wide ? clamp(x, e.l + 36, e.r - 36) : mid(e))
-  const x1 = into(A, mid(B)), x2 = into(B, x1), y1 = d > 0 ? A.b : A.t, y2 = d > 0 ? B.t - gap : B.b + gap, m = d * Math.max(8, Math.abs(y2 - y1) / 2)
-  return `M${x1} ${y1}C${x1} ${y1 + m} ${x2} ${y2 - m} ${x2} ${y2}`
+/** A curve from the side of a box to the facing side of its child. */
+function wire(a, b) {
+  const right = b[0] + b[2] / 2 >= a[0] + a[2] / 2, x1 = right ? a[0] + a[2] : a[0], x2 = right ? b[0] : b[0] + b[2], y1 = a[1] + a[3] / 2, y2 = b[1] + b[3] / 2
+  const m = (right ? 1 : -1) * Math.max(22, Math.abs(x2 - x1) / 2)
+  return `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`
 }
 
 function place() {
-  const home = layout(), shift = (k) => [home[k][0] + (moved[k]?.[0] || 0), home[k][1] + (moved[k]?.[1] || 0)]
-  at = {}
-  for (const k of Object.keys(home)) if (k !== 'card') at[k] = shift(k)
-  if (!view.closed) at.card = moved.card ? shift('card') : freeSpot(home.card)
-  for (const k of Object.keys(at)) { const el = NODE[k] || $(k); el.style.left = `${at[k][0]}px`; el.style.top = `${at[k][1]}px` }
-  const box = now.box, lines = [], add = (a, b, st, cls = '', head = true) => lines.push(`<path class="${st} ${cls}${st === 'work' && !/thick/.test(cls) ? ' flow' : ''}" d="${wire(a, b, head)}"${head ? ` marker-end="url(#head-${st})"` : ''}/>`)
-  CHAIN.forEach((k, i) => { if (i) add(CHAIN[i - 1], k, box[k].st) })
-  if (cols === CHAIN.length) { // in a narrow window these would run behind the details
-    for (const [k, by] of Object.entries(HELPERS)) add(by, k, box[k].st, 'thin', false)
-    add('build', 'group', box.build.st, 'thin', false)
-  }
-  const from = now.key.startsWith('sec:') ? 'group' : NODE[now.key] ? now.key : ''
-  if (from && !view.closed) add(from, 'card', { rest: 'todo' }[$('card').classList[0]] || $('card').classList[0], 'thick', false)
-  $('lines').innerHTML = lines.join('')
-  $('world').style.transform = `translate(${pan[0]}px,${pan[1]}px)`
+  const { home, real } = arrange()
+  at = real
+  if (!free && !grab && flow.clientWidth) follow(home)
+  for (const [k, el] of NODE) { el.style.left = `${at[k][0]}px`; el.style.top = `${at[k][1]}px` }
+  const lines = now.tree.filter((x) => x.by && at[x.k]).map((x) => `<path class="${x.st}" d="${wire(at[x.by], at[x.k])}"/>`).join('')
+  if ($('wires').dataset.key !== lines) { $('wires').innerHTML = lines; $('wires').dataset.key = lines } // unchanged lines keep moving smoothly
+  $('world').style.transform = `translate(${pan[0]}px,${pan[1]}px) scale(${zoom})`
   flow.style.backgroundPosition = `${pan[0]}px ${pan[1]}px`
-  flow.style.minHeight = `max(100vh, ${Math.max(...Object.keys(at).map((k) => at[k][1] + size(k)[1])) + 76}px)`
+  $('zoom').textContent = `${Math.round(zoom * 100)}%`
 }
 
-// ---------- Dragging and clicking ----------
+// ---------- Dragging, zooming and clicking ----------
 
 let grab = null, dragged = false
 flow.addEventListener('pointerdown', (e) => {
   if (e.button || !S) return
-  const box = e.target.closest('[data-k]'), btn = e.target.closest('button')
-  if (btn && (!box || box.id === 'card')) return
-  const k = box?.dataset.k || ''
-  grab = { k, x: e.clientX, y: e.clientY, from: k ? (k === 'card' ? cardShift() : moved[k] || [0, 0]) : pan }
+  const k = e.target.closest('[data-k]')?.dataset.k || ''
+  if (!k && e.target.closest('button,#tools')) return
+  grab = { k, x: e.clientX, y: e.clientY, from: k ? saved.moved[moveKey(k)] || [0, 0] : pan }
 })
-// The card may sit in a free spot the page chose, so a drag starts from there
-const cardShift = () => { const h = layout().card; return [at.card[0] - h[0], at.card[1] - h[1]] }
 flow.addEventListener('pointermove', (e) => {
   if (!grab) return
   const dx = e.clientX - grab.x, dy = e.clientY - grab.y
   if (!dragged && Math.hypot(dx, dy) < 5) return // a shaky click is still a click
   if (!dragged) { dragged = true; flow.setPointerCapture(e.pointerId); flow.classList.add('drag') }
-  const to = [Math.round(grab.from[0] + dx), Math.round(grab.from[1] + dy)]
-  if (grab.k) moved[grab.k] = to; else pan = to
+  if (grab.k) saved.moved[moveKey(grab.k)] = [Math.round(grab.from[0] + dx / zoom), Math.round(grab.from[1] + dy / zoom)]
+  else { pan = [grab.from[0] + dx, grab.from[1] + dy]; free = true }
   place()
 })
 const drop = () => { if (dragged) { keep(); flow.classList.remove('drag'); setTimeout(() => { dragged = false }) } grab = null }
 flow.addEventListener('pointerup', drop)
 flow.addEventListener('pointercancel', drop)
+// Scrolling moves the tree; pinching, or Ctrl and scrolling, zooms. In a narrow window the page itself scrolls.
+flow.addEventListener('wheel', (e) => {
+  if (!S || (!e.ctrlKey && !matchMedia('(min-width:800px)').matches)) return
+  e.preventDefault()
+  const r = flow.getBoundingClientRect()
+  if (e.ctrlKey) zoomBy(Math.exp(-clamp(e.deltaY, -50, 50) / 100), e.clientX - r.left, e.clientY - r.top)
+  else { pan = [pan[0] - e.deltaX, pan[1] - e.deltaY]; free = true }
+  flow.classList.remove('glide')
+  place()
+}, { passive: false })
 // The same with the arrow keys
 flow.addEventListener('keydown', (e) => {
-  const k = e.target.dataset?.k, d = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key]
+  const k = e.target.closest('[data-k]')?.dataset.k, d = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key]
   if (!k || !d) return
   e.preventDefault()
-  moved[k] = [(moved[k]?.[0] || 0) + d[0], (moved[k]?.[1] || 0) + d[1]]
+  const m = saved.moved[moveKey(k)] || [0, 0]
+  saved.moved[moveKey(k)] = [m[0] + d[0], m[1] + d[1]]
   keep(); place()
 })
+// A box you reach with the Tab key comes into view
+flow.addEventListener('focusin', (e) => {
+  flow.scrollLeft = flow.scrollTop = 0
+  const b = e.target.matches(':focus-visible') && at[e.target.closest('[data-k]')?.dataset.k]
+  if (!b) return
+  const [x, y, w, h] = room(), inside = (from, size, lo, len, p) => p + Math.max(0, from - (lo * zoom + p)) - Math.max(0, (lo + len) * zoom + p - from - size)
+  const to = [inside(x, w, b[0], b[2], pan[0]), inside(y, h, b[1], b[3], pan[1])]
+  if (to[0] !== pan[0] || to[1] !== pan[1]) { pan = to; free = true; place() }
+})
 document.addEventListener('click', (e) => {
+  const sum = e.target.closest('summary'), part = sum?.parentElement.dataset.group
+  if (part) { saved.groups[part] = !sum.parentElement.open; keep(); return }
   const b = e.target.closest('button')
   if (!b || dragged || !S) return
-  const { pick, page } = b.dataset, act = b.dataset.do
-  if (page) Object.assign(view, { page: page === (livePage() && idOf(livePage())) ? '' : page, pick: '', closed: false })
-  else if (pick) Object.assign(view, { pick: !view.page && pick === focus() ? '' : pick, closed: false })
-  else if (act === 'back') Object.assign(view, { page: '', pick: '', closed: false })
-  else if (act === 'open') view.closed = false
-  else if (act === 'close') view.closed = true
-  else if (act === 'reset') { moved = {}; pan = [0, 0]; keep() }
+  const { pick, page, fold } = b.dataset, act = b.dataset.do
+  flow.classList.add('glide')
+  if (page) { Object.assign(view, { page: page === (livePage() && idOf(livePage())) ? '' : page, pick: '' }); saved.closed = free = false }
+  else if (fold) saved.folds[foldKey(fold)] = !saved.folds[foldKey(fold)]
+  else if (pick) { view.pick = !view.page && pick === focus() ? '' : pick; saved.closed = false }
+  else if (act === 'back') { Object.assign(view, { page: '', pick: '' }); free = false }
+  else if (act === 'open') saved.closed = false
+  else if (act === 'close') saved.closed = true
+  else if (act === 'tidy') { saved.moved = {}; saved.folds = {}; free = false }
+  else if (act === 'fit') { free = true; fit() }
+  else if (act === 'in' || act === 'out') zoomBy(act === 'in' ? 1.2 : 1 / 1.2)
   else return
-  draw()
+  keep(); draw()
   if (act === 'close') $('open').focus({ preventScroll: true })
 })
-addEventListener('resize', () => S && place())
-if (matchMedia('(max-width:899px)').matches) $('list').open = false
+new ResizeObserver(() => S && place()).observe(flow)
 
 // ---------- New data ----------
 
 function tick() {
   document.querySelectorAll('[data-since]').forEach((e) => { e.textContent = since(+e.dataset.since) })
-  if (!S) { if (tries > 2) { $('age').textContent = 'No data yet'; $('say').innerHTML = '<span>Nothing has started yet. Type <code>/flux:start</code> in the chat.</span>' } return }
+  if (!S) { if (tries > 2) { $('state').textContent = 'Idle'; $('say').innerHTML = '<span>Nothing has started. Type <code>/flux:start</code> in the chat.</span>' } return }
   const busy = !S.needs && (running().length || S.manager.state === 'working'), quiet = Date.now() - S.updated > 600000
-  $('pulse').className = `dot${busy && !quiet ? ' on' : ''}`
-  $('age').textContent = busy && quiet ? `No news for ${since(S.updated)}` : `Updated ${ago(S.updated)}`
+  $('live').className = `live${S.needs ? ' ask' : busy && !quiet ? ' on' : ''}`
+  $('state').textContent = S.needs ? 'Waiting' : busy ? (quiet ? 'No activity' : 'Live') : WORD.rest
+  $('age').textContent = busy && quiet ? `, last update ${since(S.updated).replace(/ \d+ s$/, '')} ago` : `, updated ${ago(S.updated)}`
 }
 
 // A script tag, not fetch(): browsers block fetch() for a page opened from a file.
@@ -619,7 +811,7 @@ function poll() {
       raw = text; const first = !S
       S = window.FLUX_STATE.progress ? window.FLUX_STATE : null
       if (S && version && S.page_version !== version) return location.reload() // the kit has a newer page
-      if (S) { version = S.page_version; if (first) { cols = 0; $('world').hidden = false } draw() }
+      if (S) { version = S.page_version; if (first) { recall(); $('world').hidden = false } draw() }
     }
     tick()
     setTimeout(poll, 1500)

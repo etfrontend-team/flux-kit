@@ -19,11 +19,14 @@ const LIVE = path.join(GUIDE, 'live')
 const STATE = path.join(LIVE, 'state.js')
 const LOCK = path.join(LIVE, '.lock')
 const PREFIX = 'window.FLUX_STATE='
-const KIT_COMMANDS = /^(start|setup|setup-project|setup-design|build-page|build-section|fix-section|fix-animation|qa)$/
+// Only the kit's own commands: another plugin can have a "setup" or "qa" too.
+const KIT_COMMANDS = /^\/?(?:flux:)?(start|setup|setup-project|setup-design|build-page|build-section|fix-section|fix-animation|qa)$/
 
+// The names people read. Who does work is an "agent", who only looks is a "checker".
+// Keep them the same as BOX in index.html and "Who does what" in README.md.
 const NAMES = {
   'setup-agent': 'Setup agent',
-  'section-builder': 'Section builder',
+  'section-builder': 'Build agent',
   'animation-agent': 'Animation agent',
   'qa-agent': 'QA agent',
   'qa-motion-checker': 'Motion checker',
@@ -47,7 +50,12 @@ const plain = (md) =>
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[*_`#>]/g, '')
 const bare = (type) => String(type ?? '').replace(/^.*:/, '') // flux:section-builder -> section-builder
-const nameOf = (type) => NAMES[bare(type)] || 'Helper'
+const nameOf = (type) => NAMES[bare(type)] || 'Helper agent'
+/** "Home: What's on" -> "What's on (Home)", for the activity list. */
+const taskOf = (a) => {
+  const [, page, what] = a.job?.match(/^([^:]+): (.+)$/) || []
+  return !a.job ? '' : `: ${!what ? a.job : page === 'Setup' ? what : `${what} (${page})`}`
+}
 
 // ---------- What is built: read from the kit's own files, never from what an agent says ----------
 
@@ -78,6 +86,24 @@ function tables(text) {
 }
 
 const col = (row, start) => row[Object.keys(row).find((k) => k.startsWith(start))] ?? ''
+
+/**
+ * The header and the footer as two sections. Their plan lists smaller parts (top bar, menu, newsletter…),
+ * top to bottom: those from the first one that names the footer belong to the footer.
+ */
+function headerAndFooter(text) {
+  const whole = /^[*\s]*Status:\W*(built|complete)/im.test(text), begun = /^[*\s]*Status:\W*in progress/im.test(text)
+  const rows = tables(text).find((t) => t.head.includes('status') && !t.head.includes('phase') && t.head.some((h) => /part|section/.test(h)))?.rows ?? []
+  const cut = rows.findIndex((r) => /footer/i.test(Object.values(r).join(' ')))
+  const status = (part) => {
+    if (whole || (part.length && part.every((r) => /^(built|done)/i.test(r.status)))) return 'built'
+    return part.some((r) => /^(ask|block)/i.test(r.status)) ? 'ask' : begun ? 'part' : 'todo'
+  }
+  return [
+    { n: 'header', name: 'Header', status: status(cut > 0 ? rows.slice(0, cut) : []) },
+    { n: 'footer', name: 'Footer', status: status(cut > 0 ? rows.slice(cut) : []) },
+  ]
+}
 
 function readPlan(slug) {
   const text = read(path.join(GUIDE, 'pages', `${slug}.md`))
@@ -115,6 +141,13 @@ function readProgress() {
       pages.push({ name, path: col(r, 'web address'), group: t.group, status: clip(r.status, 60), slug, plan: slug ? readPlan(slug) : null })
     }
   }
+  // The page map has no row for the header and footer: the page (index.html) shows them on every page.
+  if (index) {
+    const slug = 'header-footer', text = read(path.join(GUIDE, `pages/${slug}.md`))
+    const status = text ? clip(plain(text.match(/^[*\s]*Status:(.+)$/im)?.[1]), 60) || 'In progress' : 'Not started'
+    const plan = readPlan(slug) ?? { motion: { total: 0, done: 0 }, qa: '', complete: false }
+    pages.push({ name: 'Header and footer', path: '', group: 'Site-wide', status, slug, plan: { ...plan, sections: headerAndFooter(text) } })
+  }
   return {
     ready: /^## Starter build conventions$/m.test(read(path.join(ROOT, 'CLAUDE.md'))),
     design: { done: (tokens.match(/^- \[x\]/gim) || []).length, total: (tokens.match(/^- \[[ x]\]/gim) || []).length || 5 },
@@ -125,7 +158,7 @@ function readProgress() {
 
 // ---------- State file ----------
 
-const fresh = () => ({ root: ROOT, project: path.basename(ROOT), manager: { state: 'idle', doing: '', since: NOW }, command: null, needs: null, agents: [], pending: [], feed: [], plans: {}, page: '', openedAt: 0 })
+const fresh = () => ({ root: ROOT, project: path.basename(ROOT), owner: '', manager: { state: 'idle', doing: '', since: NOW }, command: null, needs: null, agents: [], pending: [], feed: [], plans: {}, page: '', openedAt: 0 })
 
 function load() {
   try {
@@ -153,13 +186,13 @@ async function update(change) {
   try {
     const s = load()
     const before = s.progress
-    change(s)
+    const ours = change(s) !== false
     s.progress = readProgress()
     if (before) noteProgress(s, before)
     const ended = s.agents.filter((a) => a.end).slice(-40)
     s.agents = s.agents.filter((a) => !a.end || ended.includes(a)) // a running agent is never dropped
     s.feed = s.feed.slice(-80)
-    s.updated = Math.max(NOW, s.updated || 0)
+    if (ours) s.updated = Math.max(NOW, s.updated || 0)
     s.page_version = refreshPage()
     fs.writeFileSync(`${STATE}.tmp`, PREFIX + JSON.stringify(s))
     fs.renameSync(`${STATE}.tmp`, STATE)
@@ -184,6 +217,11 @@ function notePlan(s, tool, input) {
   s.plans ??= {} // a state file from an older kit has none
   const open = Object.values(s.plans).find((p) => !p.end)
   if (open) {
+    // The manager builds the header and footer itself, so no agent start ends that plan: its first code edit does.
+    if (open === s.plans['header-footer'] && /^(Edit|Write)$/.test(tool) && /\/src\//.test(input.file_path ?? '')) {
+      open.end = NOW
+      return
+    }
     if (tool !== 'Agent') step(open, s.manager.doing)
     return
   }
@@ -212,15 +250,40 @@ function noteProgress(s, before) {
 
 // ---------- Plain words for what a tool call does ----------
 
+const VERBS = 'add|apply|ask|build|change|check|clean|clear|collect|compare|compile|confirm|convert|copy|correct|count|create|delete|download|edit|export|extract|fetch|find|fix|format|generate|get|give|inspect|install|list|load|look|make|measure|move|open|photograph|prepare|print|put|query|read|record|remove|rename|render|replace|replay|restart|restore|retest|review|run|save|scan|search|see|seed|set|shorten|show|start|stop|take|test|try|update|validate|verify|view|wait|write'
+const VERB = new RegExp(`^(${VERBS})\\b`, 'i')
+const NEXT_VERB = new RegExp(`(, (and |then )?| and then | then | and (?!(build|change|copy|list|look|query|record|set|shorten|show|start|test|update|view)\\b))(${VERBS})\\b.*$`, 'i')
+/** "Read the plan and check the types" -> "Reading the plan": every step reads the same way. */
+function ongoing(text) {
+  const verb = text.match(VERB)?.[0]
+  if (!verb) return text
+  const stem = /^(format|get|put|run|set|stop|scan)$/i.test(verb) ? verb + verb.slice(-1) : /[^e]e$/i.test(verb) ? verb.slice(0, -1) : verb
+  return `${stem.charAt(0).toUpperCase()}${stem.slice(1)}ing${text.slice(verb.length).replace(NEXT_VERB, '')}`
+}
+
+/** What a file is to the reader: the kit's own files by what they hold, code files by name. */
+function fileName(full) {
+  const file = path.basename(full)
+  if (/\/pages\/INDEX\.md$/.test(full)) return 'the page list'
+  if (/\/pages\/BLOCKS\.md$/.test(full)) return 'the block list'
+  if (/\/pages\/[\w-]+\.md$/.test(full)) return `the ${file.slice(0, -3).replace('header-footer', 'header and footer').replace(/-/g, ' ')} plan`
+  if (file === 'DESIGN-TOKENS.md') return 'the design settings'
+  if (file === 'SKILL.md' || /\/guide\/[\w-]+\.md$/.test(full)) return 'the build guide'
+  return file
+}
+
 function doing(tool, input = {}) {
-  const file = path.basename(String(input.file_path ?? ''))
+  const file = String(input.file_path ?? '')
+  if (/^(Edit|Write|Read)$/.test(tool) && !inProject(file) && fileName(file) !== 'the build guide') return ''
   if (/figma/i.test(tool)) return /screenshot/.test(tool) ? 'Taking pictures of the Figma design' : 'Reading the Figma design'
   if (/claude-in-chrome|Browser/.test(tool)) return 'Looking at the site in the browser'
-  if (tool === 'Edit' || tool === 'Write') return `Editing ${file}`
-  if (tool === 'Read') return `Reading ${file}`
-  if (tool === 'Agent') return `Starting: ${clip(input.description, 70)}`
-  if (tool === 'SendMessage') return 'Passing on an answer'
-  if (tool === 'Skill') return `Loading ${bare(input.skill)}`
+  if (tool === 'Edit' || tool === 'Write') return `Editing ${fileName(file)}`
+  if (tool === 'Read') return /\.(png|jpe?g|webp|gif)$/i.test(file) ? 'Looking at a screenshot' : `Reading ${fileName(file)}`
+  if (tool === 'Agent') return `Starting the ${nameOf(input.subagent_type)}`.replace('the Helper', 'a helper')
+  if (tool === 'SendMessage') return 'Sending an answer to an agent'
+  if (tool === 'Skill') return 'Reading the instructions'
+  if (/^Web(Search|Fetch)$/.test(tool)) return 'Looking something up online'
+  if (/^(Grep|Glob)$/.test(tool)) return 'Searching the code'
   if (tool === 'Bash') {
     const c = String(input.command ?? '')
     if (/visual:shoot/.test(c)) return 'Taking screenshots of the site'
@@ -229,14 +292,49 @@ function doing(tool, input = {}) {
     if (/migrate/.test(c)) return 'Updating the database'
     if (/\bseed\b/.test(c)) return 'Adding content to the page'
     if (/\b(lint|tsc|check:|pnpm fix)/.test(c)) return 'Checking the code'
-    return clip(input.description, 90) || 'Running a command' // the description, never the command
+    return clip(ongoing(clip(input.description, 200)), 90) || 'Running a command' // the description, never the command
   }
   return ''
 }
 
 // ---------- Hook events ----------
 
+/** The kit command this event starts, if it does. */
+function commandOf(e) {
+  const name = e.hook_event_name === 'UserPromptExpansion' ? e.command_name : e.hook_event_name === 'PreToolUse' && e.tool_name === 'Skill' ? e.tool_input?.skill : ''
+  return String(name ?? '').match(KIT_COMMANDS)?.[1] || ''
+}
+
+/** A file of this site. The live page's own files and Claude's settings are not. */
+function inProject(file) {
+  const rel = path.relative(ROOT, String(file ?? ''))
+  return Boolean(file) && !rel.startsWith('..') && !path.isAbsolute(rel) && !/^(\.claude|docs\/build-guide\/live)(\/|$)/.test(rel)
+}
+
+/**
+ * Does this step show that the message is about building the site? Only changes to the site, its design,
+ * its plans, its agents and its own commands count. A question, or work on something else, does not.
+ */
+function isSiteWork(s, e) {
+  const { tool_name: tool, tool_input: input = {} } = e
+  if (commandOf(e) || /figma/i.test(tool)) return true
+  if (tool === 'Agent') return Boolean(NAMES[bare(input.subagent_type)])
+  if (tool === 'SendMessage') return s.agents.some((a) => NAMES[a.type] && a.id === input.to)
+  if (tool === 'Edit' || tool === 'Write') return inProject(input.file_path)
+  if (tool === 'Read') return inProject(input.file_path) && !path.relative(GUIDE, input.file_path).startsWith('..')
+  // The project's own commands (site, screenshots, database, checks), not a text that only mentions one
+  return tool === 'Bash' && /(^|[;&|\n(])\s*pnpm\s/.test(String(input.command ?? '').split('<<')[0])
+}
+
+/** Returns false for an event that is not about building the site. */
 function handle(s, e) {
+  // The hooks run in every chat of this project. Only the chat that typed a kit command last is the
+  // manager; without this, a question in any other chat would show here as the manager's.
+  // A state file from an older kit has no owner yet: take the chat of the last kit agent.
+  s.owner ??= s.agents.filter((a) => NAMES[a.type]).pop()?.session || ''
+  if (commandOf(e)) s.owner = e.session_id
+  if (s.owner !== e.session_id) return false
+
   const main = !e.agent_id
   const agent = e.agent_id && s.agents.find((a) => a.id === e.agent_id)
   const mine = (a) => a.session === e.session_id && !a.end
@@ -246,9 +344,9 @@ function handle(s, e) {
     if (text) step(s.manager, text)
     else s.manager.doing = ''
   }
-  const command = (name, args) => {
-    const cmd = bare(name)
-    if (!KIT_COMMANDS.test(cmd)) return
+  const command = (args) => {
+    const cmd = commandOf(e)
+    if (!cmd) return
     // Only a page or section name is kept; a Figma link stays out of the file.
     const target = /https?:/.test(args ?? '') ? '' : clip(args, 60)
     s.command = { name: cmd, args: target, start: NOW }
@@ -259,25 +357,57 @@ function handle(s, e) {
   }
   const finish = (a, result) => {
     a.end = NOW
+    if (s.needs?.agent === a.id) s.needs = null // its permission question is over too
     a.doing = ''
     a.result = a.result || result
-    say(s, a.name, `${a.result === 'question' ? 'Stopped with a question' : 'Finished'}${a.job ? ` (${a.job})` : ''}`, a.result === 'question' ? 'ask' : 'done')
+    if (!a.by && NAMES[a.type]) s.report = true // the manager tells you about it next
+    say(s, a.name, `${a.result === 'question' ? 'Has a question' : 'Finished'}${taskOf(a)}`, a.result === 'question' ? 'ask' : 'done')
   }
   // Any new step by the one who asked means the question was answered.
   const answered = () => {
     if (s.needs && (s.needs.agent || '') === (e.agent_id || '')) s.needs = null
   }
 
+  // The same chat is also used for other things, so each message counts only from its first step that is
+  // about the site (s.turn). Until then nothing changes here, and an open question stays open.
+  const begin = () => {
+    s.turn = true
+    s.part = ''
+    if (!s.needs?.agent) s.needs = null
+    s.manager = { ...s.manager, steps: [], since: NOW }
+  }
+  const rest = () => {
+    if (s.manager.state === 'working') manager('idle') // also after you interrupted a message: that sends no event
+    return false
+  }
+  const event = e.hook_event_name
+  if (event === 'UserPromptExpansion') {
+    if (!commandOf(e)) return false
+    begin()
+  } else if (event === 'UserPromptSubmit') {
+    // A typed command sends both events, in any order. An agent's report is not a message from you.
+    if ((s.command && NOW - s.command.start < 3000) || /<task-notification/.test(e.prompt ?? '')) return false
+    s.turn = false
+    s.talking = true
+    return rest()
+  } else if (event === 'PreToolUse' || event === 'PostToolUse' || event === 'Notification') {
+    if (main && !s.turn && event === 'PreToolUse' && isSiteWork(s, e)) begin()
+    if (main ? !s.turn : !agent) return false
+  } else if (event === 'SubagentStart') {
+    const type = bare(e.agent_type)
+    if (!s.turn && !agent && !NAMES[type] && !s.pending.some((p) => p.type === type)) return false
+  }
+  /** At the end of a message: was it about the site? Passing on an agent's report is, even without any step. */
+  const ours = () => {
+    const yes = s.turn || (s.report && !s.talking)
+    s.turn = s.talking = false
+    if (yes) s.report = false
+    return yes
+  }
+
   switch (e.hook_event_name) {
-    case 'UserPromptSubmit':
-      s.needs = null
-      s.manager.steps = []
-      manager('working', 'Reading your message')
-      break
     case 'UserPromptExpansion':
-      s.needs = null
-      s.manager.steps = []
-      command(e.command_name, e.command_args)
+      command(e.command_args)
       manager('working', 'Starting')
       break
     case 'PreToolUse': {
@@ -291,7 +421,7 @@ function handle(s, e) {
         else s.pending.push(ask)
         s.pending = s.pending.filter((p) => NOW - p.t < 120000)
       }
-      if (e.tool_name === 'Skill') command(input.skill, input.args)
+      if (e.tool_name === 'Skill') command(input.args)
       if (e.tool_name === 'AskUserQuestion') {
         s.needs = { t: NOW, agent: '', text: clip((input.questions ?? []).map((q) => q.question).join(' '), 320) }
         say(s, 'Manager', 'Asked you a question', 'ask')
@@ -304,6 +434,9 @@ function handle(s, e) {
       }
       const text = doing(e.tool_name, input)
       if (main) {
+        // Which of the two it builds now. Files that name neither belong to the one before.
+        const code = /^(Edit|Write)$/.test(e.tool_name) && /\/src\//.test(input.file_path ?? '') ? path.basename(input.file_path) : ''
+        if (code) s.part = /footer|newsletter/i.test(code) ? 'footer' : /header|nav|menu/i.test(code) ? 'header' : s.part || ''
         manager('working', text || s.manager.doing)
         notePlan(s, e.tool_name, input)
       }
@@ -319,8 +452,8 @@ function handle(s, e) {
       const type = bare(e.agent_type)
       if (agent) {
         // Continued with an answer: same agent, same job.
-        if (agent.end) say(s, agent.name, `Carries on${agent.job ? ` (${agent.job})` : ''}`, 'start')
-        Object.assign(agent, { start: agent.end ? NOW : agent.start, end: 0, result: '', doing: 'Carrying on' })
+        if (agent.end) say(s, agent.name, `Continued${taskOf(agent)}`, 'start')
+        Object.assign(agent, { start: agent.end ? NOW : agent.start, end: 0, result: '', doing: 'Continuing with your answer' })
         break
       }
       const i = s.pending.findIndex((p) => p.type === type || !p.type)
@@ -328,21 +461,23 @@ function handle(s, e) {
       const a = { id: e.agent_id, type, name: nameOf(type), job: from.job || '', by: from.by || '', session: e.session_id, start: NOW, end: 0, doing: 'Getting ready', result: '' }
       s.agents.push(a)
       if (NAMES[type]) for (const p of Object.values(s.plans ?? {})) if (!p.end) p.end = NOW
-      say(s, a.name, `Started${a.job ? ` (${a.job})` : ''}`, 'start')
+      say(s, a.name, `Started${taskOf(a)}`, 'start')
       break
     }
     case 'SubagentStop':
+      if (!agent) return false // a helper of other work
       // An agent that pauses while its own checkers run is not finished yet.
       if (agent && s.agents.some((a) => a.by === agent.id && !a.end)) agent.doing = 'Waiting for its checkers'
       else if (agent && !agent.end) finish(agent, /^STATUS:\s*(blocked|question)/im.test(e.last_assistant_message ?? '') ? 'question' : 'done')
       break
     case 'Notification':
-      s.needs = { t: NOW, agent: e.agent_id || '', text: 'Claude needs your permission for a step. Look at the chat.' }
+      s.needs = { t: NOW, agent: e.agent_id || '', kind: 'permission', text: 'A step needs your permission. Allow or refuse it in the chat.' }
       say(s, 'Manager', 'Needs your permission', 'ask')
       break
     case 'Stop': {
       // Agents still running in the background are listed; any other one ended with this turn.
       if (!(e.background_tasks ?? []).some((b) => b.type === 'subagent')) s.agents.filter(mine).forEach((a) => finish(a, 'done'))
+      if (!ours()) return rest()
       // The question is not always the very last line, so look through the last few paragraphs.
       const last = plain(e.last_assistant_message).trim().split(/\n\s*\n/).slice(-4).filter((p) => p.includes('?')).pop() || ''
       const busy = s.agents.some(mine)
@@ -350,12 +485,13 @@ function handle(s, e) {
       if (!busy) s.command = null
       s.needs = last.includes('?') && !busy ? { t: NOW, agent: '', text: clip(last, 320) } : null
       if (s.needs) say(s, 'Manager', 'Asked you a question', 'ask')
-      manager(s.needs ? 'waiting' : busy ? 'working' : 'idle', busy ? 'Waiting for the agents' : '')
+      manager(s.needs ? 'waiting' : busy ? 'working' : 'idle', busy ? 'Waiting for agents' : '')
       break
     }
     case 'StopFailure':
-      s.needs = { t: NOW, agent: '', text: e.error === 'rate_limit' ? 'Claude reached its usage limit and stopped.' : 'Claude stopped because of an error. Look at the chat.' }
-      say(s, 'Manager', 'Stopped by an error', 'ask')
+      if (!ours()) return rest()
+      s.needs = { t: NOW, agent: '', kind: 'stopped', text: e.error === 'rate_limit' ? 'The usage limit is reached. Type “continue” in the chat when it resets.' : 'An error stopped the work. Type “continue” in the chat to try again.' }
+      say(s, 'Manager', e.error === 'rate_limit' ? 'Stopped: usage limit reached' : 'Stopped by an error', 'ask')
       manager('waiting')
       break
     case 'SessionEnd':

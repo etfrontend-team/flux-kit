@@ -1,6 +1,6 @@
 ---
 name: start
-description: The one command that builds a client's whole site - the manager. Works out from the project's files what is done and what is next, then runs setup, plans each page, and starts the setup, section builder, animation and QA agents in order, page after page, stopping only for the user's decisions. Usage `/flux:start <figma link>` (a new client), `/flux:start` (carry on from where it stopped) or `/flux:start <page>` (this page next). Use when the user wants to start, build, continue or finish the whole site, or asks what is next.
+description: The one command that builds a client's whole site - the manager. Works out from the project's files what is done and what is next, then runs setup, plans each page, and starts the setup, build, animation and QA agents in order, page after page, stopping only for the user's decisions. Usage `/flux:start <figma link>` (a new client), `/flux:start` (carry on from where it stopped) or `/flux:start <page>` (this page next). Use when the user wants to start, build, continue or finish the whole site, or asks what is next.
 ---
 
 # /flux:start
@@ -37,7 +37,7 @@ Follow `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md` for the page, from its
 
 1. header and footer, the first time only;
 2. the plan, which the user approves;
-3. a **section builder** for each section, one after the other;
+3. a **build agent** (`flux:section-builder`) for each section, one after the other;
 4. the **animation agent**;
 5. the **QA agent**.
 
