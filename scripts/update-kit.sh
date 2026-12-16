@@ -20,7 +20,7 @@ kit() {
       try { p = JSON.parse(s).find((x) => x.id === process.argv[1]) } catch {}
       if (!p) return
       const out = {
-        version: p.folderVersion || p.version, scope: p.scope,
+        version: p.folderVersion || p.version, record: p.version, scope: p.scope,
         local: p.readFromFolder, folder: p.readFromFolder || p.installPath,
       }
       console.log(out[process.argv[2]] || "")
@@ -37,6 +37,16 @@ fi
 LOCAL="$(kit local)"
 if [ -n "$LOCAL" ]; then
   echo "LOCAL: the kit $BEFORE is read straight from $LOCAL, so nothing was downloaded."
+  # Claude reads the folder, but the install record keeps its old version until it is updated too.
+  # Only the record is at stake, so a failure here must not stop the project's refresh.
+  if [ "$(kit record)" != "$BEFORE" ]; then
+    claude plugin marketplace update flux && claude plugin update "$ID" --scope "$(kit scope)"
+    if [ "$(kit record)" = "$BEFORE" ]; then
+      echo "RECORD: the installed copy is now $BEFORE too."
+    else
+      echo "RECORD-OLD: the installed copy still says $(kit record). The kit in use is $BEFORE."
+    fi
+  fi
 else
   claude plugin marketplace update flux && claude plugin update "$ID" --scope "$(kit scope)" || {
     echo "STOP: the update failed, so the kit is still $BEFORE and this project was not changed."

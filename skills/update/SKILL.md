@@ -22,6 +22,9 @@ client's files in `docs/build-kit/` (page plans, colours, QA reports).
 - **`LOCAL`**: this computer reads the kit from a folder, so there is nothing to download. If that
   folder is a copy of the team's repo, its newest changes come with `git pull` there; say so, but
   never pull, commit or change anything in that folder yourself.
+- **`RECORD`**: the installed copy was behind the folder and now has the same version.
+- **`RECORD-OLD`**: the installed copy could not be updated. Say why, from the lines above it, and that
+  the kit in use is still the newest one, so nothing is broken.
 - **`NO-PROJECT`**: only the kit was updated. Don't set the project up; `/flux:setup` does that.
 - **`OLD-KIT`**: follow `${CLAUDE_PLUGIN_ROOT}/skills/setup-project/SKILL.md`, section 2, for it.
 - **`moved`**: this client's files are now in `docs/build-kit/` (it was `docs/build-guide/`). Say so, and that a
