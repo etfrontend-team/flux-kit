@@ -29,7 +29,7 @@ kit() {
 
 BEFORE="$(kit version)"
 if [ -z "$BEFORE" ]; then
-  echo "STOP: the Flux kit ($ID) is not installed on this computer. See the kit's README, Step 1."
+  echo "STOP: the Flux kit ($ID) is not installed on this computer. See 'Install' in the kit's README."
   exit 1
 fi
 

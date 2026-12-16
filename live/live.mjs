@@ -23,7 +23,7 @@ const PREFIX = 'window.FLUX_STATE='
 const KIT_COMMANDS = /^\/?(?:flux:)?(start|setup|setup-project|setup-design|build-page|build-section|fix-section|fix-animation|qa)$/
 
 // The names people read. Who does work is an "agent", who only looks is a "checker".
-// Keep them the same as BOX in index.html and "Who does what" in README.md.
+// Keep them the same as BOX in index.html and "Who does the work" in README.md.
 const NAMES = {
   'setup-agent': 'Setup agent',
   'plan-agent': 'Plan agent',
@@ -60,11 +60,8 @@ const taskOf = (a) => {
 
 // ---------- What is built: read from the kit's own files, never from what an agent says ----------
 
-const cells = (line) =>
-  line
-    .split(/(?<!\\)\|/)
-    .slice(1, -1)
-    .map((c) => plain(c).trim())
+const rawCells = (line) => line.split(/(?<!\\)\|/).slice(1, -1)
+const cells = (line) => rawCells(line).map((c) => plain(c).trim())
 
 /** Every Markdown table in the text, as rows keyed by lower-case column name. */
 function tables(text) {
@@ -80,7 +77,9 @@ function tables(text) {
       found.push(table)
     } else if (!/^\|[\s:|-]+$/.test(line)) {
       const c = cells(line)
-      table.rows.push(Object.fromEntries(table.head.map((h, i) => [h, c[i] ?? ''])))
+      // The plan column keeps its link: in "[home](home.md)" only the address names the file.
+      const value = (h, i) => (h === 'plan' ? rawCells(line)[i] : c[i]) ?? ''
+      table.rows.push(Object.fromEntries(table.head.map((h, i) => [h, value(h, i)])))
     }
   }
   return found

@@ -37,6 +37,9 @@ Follow `<kit folder>/skills/setup-design/SKILL.md`, sections 0 to 3, and the ste
 
 - No Figma link, and no `docs/build-kit/DESIGN-TOKENS.md` yet: report a question asking for it.
 - The Figma tools are refused: report a question asking the user to sign in (`/mcp`, then figma).
+- Smooth scroll (Lenis): write the manager's answer in DESIGN-TOKENS.md → "Project choices" as soon as that
+  file exists. Only record it; the plan agent installs it. No answer given and no line there yet: write
+  `yes` if `package.json` already has `lenis`, else add it to your next question.
 - Everything is already done: change nothing and report `STATUS: done`.
 - Save to the files as you go, exactly as the steps say. If you are replaced by a new agent, the
   files are all it has.

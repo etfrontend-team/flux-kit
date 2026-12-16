@@ -32,7 +32,7 @@ direct `payload.find` (reads go through `src/lib/read.ts`); images through `Site
 
 **Markup and CSS:** `<section>` has the pattern class, `pt`/`pb`, `bg-*` and `cn(…, className)`;
 headings through `<Heading>`, paragraphs through `<Prose>`; exactly one `h1` on the page; no `[]`
-arbitrary values, fixed `w-*`/`h-*`, `@media`, `:root` vars or `@layer`; breakpoints only from
+arbitrary values except the two Rules B 6 allows (overlays, exact motion timing), fixed `w-*`/`h-*`, `@media`, `:root` vars or `@layer`; breakpoints only from
 `@theme`; every text element sets a line height; links, buttons and images carry their required
 attributes (Rules A); every closed toggle panel is `inert` or `invisible`.
 

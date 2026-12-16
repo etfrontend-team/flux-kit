@@ -28,11 +28,13 @@ live in `docs/build-kit/`.
   Figma's screenshots at every Figma width (Step 8b) and checks every other width (§3c).
 - A page is Complete only after `/flux:qa <page>` passes: fresh checker agents find problems, the
   QA agent fixes them and reports to `docs/build-kit/pages/qa/`.
-  Never QA twice what passed and has not changed: the header and footer only when the user asks
-  or their code changed; a section only if it, or a shared file it uses, changed since its last QA.
+  Never QA twice what passed and has not changed: the header and footer once, with the first page, then
+  only when the user asks or their code changed; a section only if it, or a shared file it uses, changed since its last QA.
 - Animations copy their reference (video or website) through `/flux:fix-animation` (the animation agent): measure it with
   `pnpm motion:probe`, rebuild it in the project's own animation library whatever the reference
   uses (never ask, never add its library or copy its code), and prove it with `--compare`.
+- Never run `pnpm test` or `pnpm test:int` while building: they delete the local users and overwrite the Site
+  settings. COMPONENT-GUIDE Step 8 has the safe code-rules test.
 - Clean up when a task is done: delete the temporary output it made and no longer needs
   (`.visual/` screenshot and motion-probe folders, scratch scripts, test runs), after saving any
   numbers worth keeping in the page plan. Keep reference videos (`ref-videos/`) and QA reports.

@@ -91,6 +91,9 @@ frame rate). Note what moves, which way, in what sequence, and roughly how long.
   `javascript_tool`, then `__mp.watch('<css>', 0)`, `__mp.start()`, trigger it with the computer
   tool, `JSON.stringify(__mp.stop())`; save the text as `.visual/motion/ref-<page>-<row>/probe.json`
   and run `pnpm motion:probe --analyze` on it.
+- **The smooth-scroll row (Lenis) has no reference:** nothing to measure. Build it as §3b says and check it
+  in the browser: the wheel glides, the open menu holds the page still and scrolls itself, an anchor link
+  lands right, and with reduced motion scrolling is native. It needs no motion checker.
 - No website, only a video: take the timing from the frames (at 60 fps one frame is 16.7ms) and
   the curve from how the distance changes frame by frame; write `from video` in the row.
 
@@ -158,7 +161,8 @@ different and why in the row).
 Then the reduced-motion check: the same probe with `--reduced` must report nothing moving (an
 instant state change for toggles is fine).
 
-Then `pnpm lint` and `pnpm test:int` (the discipline gate), and the section's Step 8b screenshots
+Then `pnpm lint` and the code-rules test (COMPONENT-GUIDE Step 8; never the full `pnpm test:int`, which
+deletes the local users), and the section's Step 8b screenshots
 (`visual:shoot` with and without `--motion`): the settled end state must still match Figma.
 
 ## 5. Fresh eyes

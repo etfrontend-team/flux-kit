@@ -49,7 +49,7 @@ pick the **first** that applies:
 
 | State | Run | Stop for the user? |
 |---|---|---|
-| No DESIGN-TOKENS.md | T1, T2 (Script A on every file); create DESIGN-TOKENS.md from the template with the Sources table; box 1 when the user confirms the files | **Yes:** ask which pages are the real design (skip Cover, Archive, Old, WIP) |
+| No DESIGN-TOKENS.md | T1, T2 (Script A on every file); create DESIGN-TOKENS.md from the template with the Sources table; box 1 when the user confirms the files | **Yes:** ask which pages are the real design (skip Cover, Archive, Old, WIP), and whether the site gets smooth scrolling (Lenis), unless already answered. Write the answer under "Project choices" |
 | Box 2 not ticked | T3 (Script B on every chosen page), T4 report, T5 H1–H6 proposal; tick box 2 | **Yes:** show the report and the flags; ask for each decision (keep or merge) and to confirm H1–H6 |
 | Box 3 or 4 not ticked | T6: write the decisions (box 3), then the CSS (box 4) | No |
 | Box 5 not ticked | T7: complete DESIGN-TOKENS.md, tick box 5; the gate is open | No |

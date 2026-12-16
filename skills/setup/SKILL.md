@@ -21,13 +21,20 @@ on: setup does not need it.
 
 ## 2. Start the setup agent
 
-Start **one** `flux:setup-agent`, in the foreground, with the description `Setup: project and
+**First, the smooth-scroll question.** Skip it when the user already answered it in this chat, when
+`docs/build-kit/DESIGN-TOKENS.md` has a `Smooth scroll (Lenis):` line with yes or no, when `package.json`
+has `lenis`, or with `refresh`. Otherwise ask, before any agent starts: *"Do you want smooth scrolling
+(Lenis) on this site? Yes or no."* No Figma link given and no `DESIGN-TOKENS.md` yet: ask for the link in
+the same message. End your turn there and go on with the answer.
+
+Then start **one** `flux:setup-agent`, in the foreground, with the description `Setup: project and
 design`. It cannot see this chat, so write out:
 
 - **Kit folder:** `${CLAUDE_PLUGIN_ROOT}`
 - **Figma:** every link the user gave, or "none given"
 - **Mode:** `start` with a link, `continue` with no argument, `refresh` (and the pages named)
-- **Answers:** anything the user already decided in this chat
+- **Answers:** anything the user already decided in this chat, always with smooth scroll (Lenis) yes or no
+  when it was asked
 
 ## 3. Pass questions on
 

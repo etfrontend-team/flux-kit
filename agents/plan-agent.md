@@ -43,9 +43,10 @@ what is missing and report it again. Never plan an approved row a second time.
    that frame in INDEX.md. Nothing selected, no match, or a frame that is not in the map: report a question.
    Sections from several pages: one plan file for each page.
 3. **Step 0** of COMPONENT-GUIDE. Write the results in the plan under `## Project facts` (section folder,
-   CSS files, container classes, text utility, Biome setting, Lenis yes / no). The plan of an earlier page
-   has them already: check that they still hold and copy them. Lenis not decided yet (item 9): one of
-   your questions.
+   CSS files, container classes, text utility, Biome setting, Lenis yes / no,
+   section base there or missing). The plan of an earlier page
+   has them already: check that they still hold and copy them. Lenis was decided during
+   setup (item 9): it is one of your questions only when item 9 finds no answer.
 4. **P1, P1b, P2 and P2b**, exactly as the guide says, with no step shortened.
    - **Page:** every section. Rows still `Later` are planned too, unless the user limited the scope.
    - **Sections:** P1 for the whole page when it has no plan yet (the split only), then P1b, P2 and P2b for
@@ -59,7 +60,8 @@ what is missing and report it again. Never plan an approved row a second time.
      `In progress`), and every approved row is `To do`;
    - INDEX.md (Plan link, status `Planned`) and BLOCKS.md, as P3 says. The header and footer have no row in
      INDEX.md;
-   - Lenis on a yes: `pnpm add lenis`, as Step 0 item 9 says;
+   - Lenis on a yes, as Step 0 item 9 says: `pnpm add lenis` if it is not installed, and its notes row in
+     `header-footer.md` (Phase `animation`, `To do`) if it is not switched on yet;
    - **P4**, the shared styles, then `pnpm lint`.
 
    Report `STATUS: done`.

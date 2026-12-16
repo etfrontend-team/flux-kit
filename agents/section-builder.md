@@ -35,7 +35,7 @@ Something you need is missing: read it from the plan file. Still missing: report
 ## Read first
 
 From `<guide folder>/COMPONENT-GUIDE.md` read only what one section needs: the two gates at the
-top, **§0**, **§2**, **§2b**, **Step 1 to Step 8b**, **Rules A, B, C and D**. Skip §1, §3 (page
+top, **§0**, **§2**, **§2b**, **Step 0b to Step 8b**, **Rules A, B, C and D**. Skip §1, §3 (page
 mode), §3b and Rules E (except "Fix visual differences" when you are fixing), and read §3c for the
 widths only: other agents handle the rest. If no guide folder was given, it is `${CLAUDE_PLUGIN_ROOT}/guide`. Also read `CLAUDE.md` and
 `docs/build-kit/DESIGN-TOKENS.md`, and `docs/build-kit/RULES-ADJUSTMENTS.md` if it exists.
@@ -45,7 +45,8 @@ widths only: other agents handle the rest. If no guide folder was given, it is `
 1. **Figma:** load the `figma:figma-design-to-code` skill before the first `get_design_context`.
    Reuse the session ID from your input; only if none was given, call `create_session` with the
    file key. Fetch every node fresh; never build from memory.
-2. **Build:** Steps 1–8b for this section, exactly as the guide says. **A fix**: find it first
+2. **Build:** `src/blocks/pageBlocks.ts` or `RenderBlocks.tsx` missing: this is the site's first section, so
+   make the section base first (Step 0b), in this same job. Then Steps 1–8b for this section, exactly as the guide says. **A fix**: find it first
    (below), then follow Rules E → "Fix visual differences" instead, and the fix rules in your input;
    then Step 8b on this section and on the block on every page in **Used on**; then a dated line
    on the section's row in the plan (what was wrong, what changed). A **Reuse** row needs no
@@ -94,8 +95,10 @@ half, as one job, and leave the other half alone.
 ## Finish the page
 
 The page's sections are all `Built`. Do COMPONENT-GUIDE §3 **P6** (migrations and the drift gate), **P7**
-(write the list into the plan under `## Real content`) and **P8** up to its full-page comparison. Fix what
-it shows (spacing between sections, a second `h1`, sideways scroll) and shoot those widths again. Don't run
+(write the list into the plan under `## Real content`, with every notes row of Phase `content`, and set those
+rows `Done (in the real-content list)`) and **P8** up to its full-page comparison. Fix what
+it shows (spacing between sections, a second `h1`, sideways scroll) and shoot those widths again. No notes row may stay `To do`
+except Phase `animation`: do a forgotten `section` row now, and set one that needs a person `Asked`. Don't run
 `/flux:qa` and don't mark the page Complete: the QA agent does both.
 
 ## Never
@@ -106,7 +109,8 @@ it shows (spacing between sections, a second `h1`, sideways scroll) and shoot th
   footer, and no animations (Phase `animation` rows wait for the
   page's animation phase; leave them `To do`).
 - Install a package, change a version, `wrangler.jsonc` or `site.config.ts`, or run any deploy,
-  `migrate:staging`, `migrate:production`, `promote`, `db:reset:local` or `test:int:ci` command.
+  `migrate:staging`, `migrate:production`, `promote`, `db:reset:local`, `test`, `test:int` or `test:int:ci` command
+  (the tests delete the local users; Step 8 has the safe one).
 
 ## What you return (exactly this format, nothing else)
 

@@ -26,6 +26,9 @@ Always from the files, never from memory. Take the **first** row that applies:
 | A page is `Not started` | **The first one**, top to bottom in INDEX.md (3) |
 | Only `Complete`, `Skip` and `Ask` rows are left | **The end** (4) |
 
+A page this run already worked on and that now only waits for the user, or whose QA failed, does not count
+again in this run: take the next one.
+
 Tell the user in one or two lines: what is done, and what you start now. Then start; don't ask whether to.
 
 ## 2. Setup
@@ -60,6 +63,9 @@ everything that is waiting together, the next time you stop.
 Tell the user the site's pages are built, and list in plain words:
 
 - `Ask` rows in INDEX.md: what is unclear, one question for each;
+- every notes row still `Asked` in the page plans and `header-footer.md`, as a question, also on `Complete`
+  pages. With an answer, the agent that owns it does it (a movement: `/flux:fix-animation <page> <row>`; a
+  look: `/flux:fix-section`);
 - what each QA report left for a person;
 - content and videos still missing (each plan's list of real content).
 

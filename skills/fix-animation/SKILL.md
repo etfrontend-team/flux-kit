@@ -24,7 +24,8 @@ if it prints `STOP`, do what that says instead.
 1. Match the page in `docs/build-kit/pages/INDEX.md` (no match, or two: list the closest and ask) and
    read its plan file (`docs/build-kit/pages/<slug>.md`). "Header", "footer" or "menu": the plan file is
    `pages/header-footer.md`, and the page is `Header and footer`.
-2. Take the notes rows with Phase `animation` that are still `To do`, or the row or section the user
+2. Take the notes rows with Phase `animation` that are still `To do`, or `Asked` and now
+   answered by the user, or the row or section the user
    named (a section with several rows takes them all, `Done` ones too). Nothing to do: say so and stop.
 3. No notes table, or an animation the user asks for that has no row: the animation agent adds it first.
    Pass on the user's words and every reference in full.

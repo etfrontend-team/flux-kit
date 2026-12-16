@@ -46,7 +46,7 @@ src/
 │
 ├── components/
 │   ├── blocks/RenderBlocks.tsx     ← the ONLY file that knows the CMS shape: one `case` per block
-│   ├── <client>/sections/          ← section components go here (this project: pres/sections/)
+│   ├── <client>/sections/          ← section components go here (made with the first section)
 │   ├── site/                         SiteHeader, SiteFooter, SocialLinks, Welcome … (unstyled)
 │   └── ui/                           Heading, Prose, SiteImage, Button, Container, Stack
 │
@@ -113,9 +113,6 @@ Before any section: `docs/build-kit/DESIGN-TOKENS.md` must exist with its Checkl
 **Kept:** the Payload + Next + OpenNext + Cloudflare setup, roles and access, the
 `read.ts` / `SiteImage` / platform seams, SEO, redirects, Form Builder, caching, integrations and
 the CI gates. `wrangler.jsonc` and `src/config/site.config.ts` hold **placeholder** names and IDs.
-
-**Not for deploying.** This is a local copy with no Git history and no Cloudflare resources.
-A real client clone comes from Flux.
 
 **Rule adjustments.** `docs/build-kit/RULES-ADJUSTMENTS.md` lists every place this client's site breaks a
 rule in COMPONENT-GUIDE.md to match Figma: the rule, what was done instead, why, and the files.

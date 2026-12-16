@@ -246,6 +246,9 @@ from Figma again.
 |---|---|---|---|---|---|---|
 | <name> | <link> | <key> | <pages> | <pages> | scanning / complete | YYYY-MM-DD |
 
+## Project choices
+- Smooth scroll (Lenis): <yes / no / not asked yet>
+
 ## Colours
 | Token | Value | Used for | From file(s) |
 
@@ -267,7 +270,7 @@ from Figma again.
 
 ### Page map and block list templates
 
-**`pages/INDEX.md`** (one table per Figma page or Section; header text as in this template's copy)
+**`pages/INDEX.md`** (one table per Figma page or Section; header text as below)
 
 ```markdown
 # Page map
@@ -277,6 +280,9 @@ Mapped on <date>. Widths: desktop <w>, phone <w>.
 
 Status values: `Not started` · `Planned` · `In progress (n of m built)` · `Built` · `Complete` ·
 `Skip` (with the reason) · `Ask` (unclear: ask before planning).
+
+Names, addresses and `Skip` belong to the user. The build commands update Plan (`[home.md](home.md)`) and
+Status. Never delete a row.
 
 ## <Figma page or Section> (`<id>`)
 
@@ -295,12 +301,15 @@ Status values: `Not started` · `Planned` · `In progress (n of m built)` · `Bu
 ```markdown
 # Block list
 
+Every page section (block) of the site, so a layout is built once and reused. Check it before deciding any
+section. Page plans add rows (`Planned`); section builds set them to `Built`. A ✓ after a page in "Used on"
+means the block is built and checked on that page.
+
 | Block (slug) | Looks like | Options (variants · custom classes) | Used on | Figma reference | Code | Status |
 |---|---|---|---|---|---|---|
 ```
 
-Keep the explanatory header of each file (who updates it, status values, what ✓ means) as it is
-in the template repo's own `pages/INDEX.md` and `pages/BLOCKS.md`.
+Keep the explanatory header of each file (who updates it, status values, what ✓ means) as it is here.
 
 ---
 

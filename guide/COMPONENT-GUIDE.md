@@ -120,14 +120,14 @@ the most precise fix.
 | **Migration** | A generated file that changes the database to match your fields. **Required for every schema change**, or CI fails. | `src/migrations/` |
 | **`payload-types.ts`** | TypeScript types generated from your fields. Gives you autocomplete for `block.heading` etc. | `src/payload-types.ts` (generated, never hand-edit) |
 | **Upload field** | A field that points at a file in the `media` collection. Arrives as `{ url, alt, width, height, focalX, focalY }`. | `type: 'upload', relationTo: 'media'` |
-| **Depth** | How far Payload "expands" related documents. At depth 0 an image is just an ID; at depth 1+ it is the full object. Pages load at depth 2. | `src/app/(frontend)/[[...slug]]/page.tsx` |
+| **Depth** | How far Payload "expands" related documents. At depth 0 an image is just an ID; at depth 1+ it is the full object. Pages load at depth 1 (raise it only when a block needs more). | `src/app/(frontend)/[[...slug]]/page.tsx` |
 | **Drafts / Live preview** | Pages autosave drafts; the admin preview iframe re-renders as editors type. Publishing purges the edge cache. | Already wired. Nothing to add per block. |
 
 **How a section reaches the screen:**
 
 ```
 Editor adds block in admin → saved in Pages.layout (D1 database)
-  → page route reads the page (src/lib/read.ts, depth 2)
+  → page route reads the page (src/lib/read.ts, depth 1)
   → <RenderBlocks> switches on block.blockType
   → maps CMS fields to props
   → <YourSection {...props} /> renders <section> markup + CSS classes
@@ -223,7 +223,7 @@ wrong. For every section and card:
    ```
 
    - **Never** `bg-black/20` and never a `--background-image-*` token for an overlay: the
-     arbitrary gradient is the one place `[]` is allowed (Rules B 6).
+     arbitrary gradient is one of the two places `[]` is allowed (Rules B 6).
    - A **flat** fill is still written as a gradient with the same colour at 0% and 100%, exactly as
      Dev Mode prints it.
    - Spaces inside `[]` become `_`; keep Figma's stop positions to the last decimal (`28.765%`).
@@ -589,6 +589,9 @@ the admin on the environment where the client works:
 4. Fill the **SEO** tab — the boilerplate refuses to publish a page without it.
 5. Save draft → check **Live preview** → **Publish**.
 
+**Close the notes rows here.** Every row with Phase `content` goes on this list, and its Status becomes
+`Done (in the real-content list)`. A page with a notes row still `To do` can never be Complete.
+
 Claude lists, per block, exactly what to type and upload (text copied from Figma), so this is
 copy-paste. How local content reaches staging is the clone's process (README → "Content & media",
 e.g. `pnpm promote:staging`); ask Flux before running it.
@@ -601,8 +604,8 @@ so gaps come from those, never from margins). Run Step 8b's full-page pass: `pnp
 /<slug> --all` (every §3c width, no sideways scroll at any of them), and compare the full-page
 1440 and 393 shots with Figma's full frames. Then `/flux:qa <page>` checks it (the user does not).
 
-**Do not QA twice what already passed.** The header and footer are checked only when the user asks
-or their code changed since their last QA, not on every page. A section (or a block reused from
+**Do not QA twice what already passed.** The header and footer are checked with the first page
+(they never had a QA yet), and after that only when the user asks or their code changed since their last QA. A section (or a block reused from
 another page) that passed an earlier `/flux:qa` is skipped unless its files, or a shared file it uses
 (shared CSS, tokens, shared components), changed since. Skipped items go in the QA report's
 "Not checked" with the date they passed (the QA agent, step 0.4).
@@ -648,7 +651,7 @@ the row; a row whose reference could not be opened is `Asked`, not an assumption
 
 | Kind | Build it with | Rules |
 |---|---|---|
-| Smooth scroll | The clone's smooth-scroll component (e.g. `src/components/site/SmoothScroll.tsx`, Lenis; Step 0 item 9). | One instance, mounted once in the front-end layout. Never a second scroll library. |
+| Smooth scroll | The clone's smooth-scroll component (e.g. `src/components/site/SmoothScroll.tsx`, Lenis; Step 0 item 9). | One instance, mounted once in the front-end layout. Never a second scroll library. With no reference: Lenis's own defaults, touch screens keep their own scrolling. It stops while the menu is open, and the menu itself still scrolls (`data-lenis-prevent`). Not started under reduced motion. |
 | Scroll reveal (fade/rise, staggered items) | The clone's reveal component (`FadeIn` / `TextReveal`, `motion` + `LazyMotion`). | Extend it with props (distance, delay, stagger) rather than writing a new one. |
 | Page loader / preloader | A small client component in the front-end layout: an overlay **above** the server-rendered page. | Never gates rendering: the page and its LCP image load underneath. The overlay finishes on its own with CSS (stuck loaders are impossible, even with JS off), keeps the Figma timing but no longer than ~1.5s, shows once per session (`sessionStorage` in `try/catch`), is skipped under reduced motion, and is `aria-hidden`. Tell the client it delays what visitors see first. |
 | Marquee / auto-scrolling strip | CSS `@keyframes` on `transform`, content duplicated once for a seamless loop. | Pauses on hover/focus; static under reduced motion. |
@@ -661,7 +664,7 @@ For every kind: animate `transform` and `opacity` only (Rules B 18); under
 (hero heading/image) is never wrapped in a reveal; `'use client'` stays in the smallest wrapper,
 never on a whole section.
 
-**A4 — Verify and record.** `pnpm lint`, `pnpm test:int`, then `pnpm preview` (real caching).
+**A4 — Verify and record.** `pnpm lint`, the code-rules test (Step 8), then `pnpm preview` (real caching).
 Mark each row `Done` (with the file that does it), or `Asked` / `Won't do` with the reason.
 Re-run Step 8b on the sections that gained motion: `visual:shoot` uses reduced motion by default,
 which must show the same final layout as Figma; `--motion` shoots with the animations on, to
@@ -696,7 +699,7 @@ breakpoint to `@theme` first (Rules B 10).
 | **Mobile (320–767: 320, 375, 393, 430)** | The Figma mobile frame at 393. At 320 nothing overflows or clips: long words wrap (`break-words` on headings when a single word is wider than 320), buttons may go full width, and the side padding stays. |
 
 **At every width:**
-- No sideways scroll (`visual:shoot` reports it, and `tests/e2e/responsive.e2e.spec.ts` fails on it).
+- No sideways scroll (`visual:shoot` reports it and fails).
 - No text overflowing, clipped or hidden behind another element; no orphan buttons on their own row unless Figma has them.
 - Images keep their aspect ratio and focal point; no stretched or letterboxed images.
 - Tap targets at least 44 × 44px below 1024; the nav, menus and dropdowns work at every width.
@@ -709,7 +712,7 @@ breakpoint to `@theme` first (Rules B 10).
 Each client boilerplate is near-identical, but confirm before writing code:
 
 1. **Section folder:** `ls src/components/*/sections` → use the existing one
-   (e.g. `src/components/elewana/sections/`; in the starter, `src/components/starter/sections/`). If none exists, create `src/components/<client>/sections/`.
+   (e.g. `src/components/elewana/sections/`). If none exists, create `src/components/<client>/sections/`.
 2. **Theme file:** open `src/app/(frontend)/styles.css`. Find the `@theme {}` that holds the
    breakpoints, colours and `--spacing: 1px`. (On some clones it is imported from
    `css/styles.css`.) That is "style.css" in the CSS rules below.
@@ -727,13 +730,49 @@ Each client boilerplate is near-identical, but confirm before writing code:
    site's header and footer components render this client's Figma design? The starter's plain
    `SiteFooter` and a missing header both count as **not built**. If not built, stop: the
    header-and-footer gate at the top applies, and no section starts until they are done.
-9. **Lenis smooth scroll (before the first section only):** before the site's
-   first section is built (with the commands: while its page is planned), `grep -n '"lenis"' package.json`. If it is missing, **ask the user**
-   whether to add it, and only on a yes run `pnpm add lenis` (exact pin via `.npmrc`) and commit
-   `package.json` + `pnpm-lock.yaml` with the section. Never install it without that yes; on a no,
-   carry on without it and do not ask again. Lenis is browser-only, so it does not count toward the
-   Worker bundle. Wire it in a client component and leave native scrolling under
-   `prefers-reduced-motion: reduce`.
+9. **Lenis smooth scroll:** the user decides this once, during setup. Read the answer in
+   `docs/build-kit/DESIGN-TOKENS.md` → "Project choices", and don't ask again.
+   - **Yes:** if `grep -n '"lenis"' package.json` finds nothing, run `pnpm add lenis` (exact pin via
+     `.npmrc`) before the site's first section is built (with the commands: once its plan is approved),
+     and commit `package.json` + `pnpm-lock.yaml` with the section.
+   - **No:** carry on without it.
+   - **No answer there** (a project set up before setup asked this): `lenis` already in `package.json`
+     counts as yes. Otherwise **ask the user**. Write the answer there either way. Never install it
+     without a yes.
+
+   Lenis is browser-only, so it does not count toward the Worker bundle. Wire it in a client component
+   and leave native scrolling under `prefers-reduced-motion: reduce`. Installing it changes nothing by
+   itself: on a yes, the plan gets a notes row for it in `pages/header-footer.md` (Phase `animation`,
+   applies to the whole site), unless `SmoothScroll` is already in the front-end layout. §3b builds it.
+10. **Section base:** `ls src/blocks/pageBlocks.ts src/components/blocks/RenderBlocks.tsx`. A fresh
+   starter has neither: write "Section base: missing" in the project facts. The first section's build
+   makes it (Step 0b).
+
+---
+
+## Step 0b — The section base (once per site, with the first section)
+
+A fresh starter has no block system. The steps below use these files as if they exist, so whoever builds
+the **first section** makes the missing ones first, in the same job, with that section as the first block.
+(An empty block list gives no usable types, so it is never made on its own.) Make only what is missing. A
+file that exists keeps its names and props, and the examples in this guide adapt to it: if `CtaButton`
+takes `look` here instead of `fill` / `line`, use `look`.
+
+| File | What it holds |
+|---|---|
+| `src/fields/link.ts` | `linkFields()`: label, page or address, new tab. The address is validated: only `/`, `#`, `https://`, `mailto:`, `tel:` |
+| `src/fields/media.ts` | `mediaFields({ types, required, imageHint })`: image, optional phone image, and a video with the image as its poster |
+| `src/fields/cta.ts` | `ctasField({ name, maxRows })`: an array of `linkFields()` plus Style (Outline / Filled) |
+| `src/fields/customClass.ts` | `withCustomClass(block)`: adds the `customClass` text field as the block's last field |
+| `src/blocks/pageBlocks.ts` | `pageBlocks: Block[] = [ …blocks ].map(withCustomClass)` |
+| `src/lib/links.ts` | `resolveCtas()` and the `CtaLink` type; it uses the `resolveLink()` that is already there (often `src/lib/navigation.ts`). Client components import only types from a file that loads Payload |
+| `src/lib/mediaField.ts` | `resolveMedia()`: `{ type, desktop, mobile, alt }` or the video with its poster; `null` when the image is missing |
+| `src/components/blocks/RenderBlocks.tsx` | The `switch (block.blockType)`, one `case` per block, `default: return null`, and the `file()` helper |
+| `src/collections/Pages.ts` | A `layout` field: `type: 'blocks'`, `label: 'Sections'`, `blocks: pageBlocks`. Keep `content`: legal pages use it |
+| `src/app/(frontend)/[[...slug]]/page.tsx` | `layout: true` in the `select`; a page with sections renders `<RenderBlocks blocks={page.layout} />` full width without the title heading (the hero has the `h1`). A page without sections stays as it is. Keep the JSON-LD and the `Welcome` fallback |
+
+Then Step 7: one migration for the base and the first block together. Check that a page without sections
+still answers 200.
 
 ---
 
@@ -1175,9 +1214,13 @@ Rules for the script:
 ```bash
 pnpm lint            # Biome (CI runs the same check)
 pnpm dev             # http://localhost:3000/<slug> shows the seeded page (Step 7b)
-pnpm test:int        # includes the discipline gate (read / image / platform seams)
+pnpm exec vitest run --config ./vitest.config.mts tests/int/discipline.int.spec.ts   # code-rules test (read / image / platform seams)
 pnpm preview         # real Workers runtime + caching (next dev forces no-store)
 ```
+
+**Never run `pnpm test:int` or `pnpm test` while building.** They use the local database: they delete every
+local user (the admin login too) and overwrite the Site settings. The code-rules test above reads only the
+source files. CI runs the full set on the pull request, with a database of its own.
 
 The page is already seeded and published (Step 7b); the user opens it and checks the admin
 fields and Live preview there. Claude checks the section against the checklist in Rules D, then
@@ -1329,11 +1372,12 @@ Every call-to-action button is defined once and drawn once:
 4. Breakpoints only from `@theme` (`max-*` / `min-*` prefixes). No `@media`.
 5. All responsive variants on the same `@apply` line:
    `h1,.h1{ @apply text-heading-1 max-768:text-20 }`
-6. No `[]` arbitrary values. Missing value → add a token. **One exception:** image/video overlays
+6. No `[]` arbitrary values. Missing value → add a token. **First exception:** image/video overlays
    are written as Figma Dev Mode prints them, `bg-[linear-gradient(…)]` (+ `bg-[lightgray]` on the
-   image wrapper), see §2b → "Overlays".
+   image wrapper), see §2b → "Overlays". **Second exception:** exact motion timing measured from a
+   reference (§3b): `duration-[735ms]`, `delay-[120ms]`, `ease-[cubic-bezier(…)]`. Nothing else.
 7. No fixed `h-*` / `min-h-*` (`h-full` OK). Layouts are content-driven. A height Figma fixes on
-   purpose (e.g. the hero band) is a site exception, logged in `docs/RULES-ADJUSTMENTS.md`.
+   purpose (e.g. the hero band) is a site exception, logged in `docs/build-kit/RULES-ADJUSTMENTS.md`.
 8. No fixed `w-*` / `min-w-*` (`w-full` OK).
 9. Tailwind in markup: see HTML rule 12 and §2b.
 10. `@theme` holds: breakpoints (keep the clone's existing set; add, never rename), `--spacing: 1px`,
@@ -1446,7 +1490,7 @@ Figma node), and the files. Mention new entries in the hand-over. Never delete o
 - [ ] Headings via `<Heading>`, paragraphs via `<Prose>`, lists in `.list`; one `h1` per page.
 - [ ] Section styles inline in the JSX; nothing new added to `utilities.css`.
 - [ ] All links/buttons/images carry their required attributes.
-- [ ] No `[]` values, no fixed `w-*`/`h-*`, no `@media`, no `:root` vars, no `@layer`.
+- [ ] No `[]` values (except overlays and motion timing, Rules B 6), no fixed `w-*`/`h-*`, no `@media`, no `:root` vars, no `@layer`.
 - [ ] Every new token added to `@theme` first, exact Figma value.
 - [ ] Every Figma overlay built (desktop + mobile), exact colour/opacity/stops, in Tailwind (§2b).
 
@@ -1465,7 +1509,7 @@ Figma node), and the files. Mention new entries in the hand-over. Never delete o
 - [ ] No page-width cap (P4): at 1920 and 2560 the section spans the screen with Figma's side padding; only elements Figma draws narrower (text columns) keep their own `max-w-*`.
 
 **Checks**
-- [ ] `pnpm lint` and `pnpm test:int` pass.
+- [ ] `pnpm lint` and the code-rules test (Step 8) pass. Never the full `pnpm test:int`: it wipes local users.
 
 ---
 

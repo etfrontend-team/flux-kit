@@ -83,7 +83,7 @@ that is not:
 | 3 | **Sections:** every row with status `To do`, top to bottom | **`flux:section-builder`**, a new one for each row (2b) | Every row `Built` |
 | 4 | **Finish the page:** migration check, list of real content, whole-page check (P6 to P8) | **`flux:section-builder`**, job `finish` (2b) | The list of real content is in the plan |
 | 5 | **Animation & behaviour:** every notes row with Phase `animation` that is `To do`, in the page's plan **and in header-footer.md** | **`flux:animation-agent`** (2c) | Every such row `Done`, `Asked` or `Won't do` |
-| 6 | **QA:** it checks, fixes and reports by itself, and marks the page Complete. The user does not check. The header, footer and sections that passed QA and have not changed are skipped | **`flux:qa-agent`** (2c) | QA result ✅ or ⚠ (nothing broken left), plan and INDEX.md say `Complete` |
+| 6 | **QA:** it checks, fixes and reports by itself, and marks the page Complete. The user does not check. The header and footer are checked with the first page. What passed QA and has not changed is skipped | **`flux:qa-agent`** (2c) | QA result ✅ or ⚠ (nothing broken left), plan and INDEX.md say `Complete` |
 
 **The only reasons to stop before the page is Complete:**
 
@@ -185,5 +185,5 @@ and ask it to write it.
 ## 4. Hand over
 
 End with what was done, the `/flux:qa` summary (what it fixed, what is left, the report path), anything waiting on the user (approvals, private links, missing content
-videos, conflicts), and the next command, e.g. *"Next: `/flux:build-page stay`"*. Never tell the user to start a new chat; the
+videos, conflicts, every notes row marked `Asked`), and the next command, e.g. *"Next: `/flux:build-page stay`"*. Never tell the user to start a new chat; the
 next run resumes from the files, in this chat or any other.

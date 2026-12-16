@@ -40,8 +40,8 @@ goes on. End with `STATUS: question` only when you cannot check at all (no Figma
 3. Check only sections whose Status is `Built…`. Sections not built yet go in the report as
    "not built yet, not checked".
 4. **Never check twice what already passed and has not changed** (user rule, 2026-12-14):
-   - **Header and footer:** not checked on every page. Check them only when the user asks, or
-     when their code (`docs/build-kit/pages/header-footer.md` lists the files) changed after
+   - **Header and footer:** not checked on every page. Check them when they never had a QA (no `QA:` line
+     in `docs/build-kit/pages/header-footer.md`), when the user asks, or when their code (`docs/build-kit/pages/header-footer.md` lists the files) changed after
      their last QA. Otherwise the report says "Header and footer: passed QA on <date>, not
      changed, not checked again".
    - **Sections:** skip a section that passed an earlier `/flux:qa` (the latest report in
@@ -79,7 +79,7 @@ design can only be matched pixel for pixel at the width it was drawn. Pass both 
 checker agent.
 
 Fix what fails before going on (`pnpm fix` for formatting). **Never run** `db:reset:local`,
-`test:int:ci` (it wipes the local database), any deploy, migrate or promote command against
+`test`, `test:int` or `test:int:ci` (they delete the local users or the whole local database), any deploy, migrate or promote command against
 staging or production, or anything that changes versions.
 
 ## 3. Check (agents, all in one message so they run at the same time)
@@ -89,7 +89,7 @@ staging or production, or anything that changes versions.
   "Widths:"), the QA widths (step 2), and for each section: name, pattern class (and `--nth` if it repeats), block,
   desktop and phone node IDs, and its designer-notes rows copied in full.
 - **`flux:qa-code-checker`:** one agent for the whole page. Give it: page name and path, and each
-  section's block with its code files from BLOCKS.md.
+  section's block with its code files from BLOCKS.md (plus the header's and footer's files when they are checked).
 
 Give every checker a description of the form `<Page>: <what>` (e.g. `Home: sections 1 to 4`,
 `Home: code`): the user's live page shows those words. **Wait for every checker's report** before you
@@ -177,7 +177,7 @@ nothing is broken; ❌ when any blocker is still open.
 Then record it:
 
 - In the plan file, under the title, one line: `QA: <result> (<YYYY-MM-DD>), report: qa/<file>`
-  (replace an older `QA:` line).
+  (replace an older `QA:` line). Header and footer checked too: the same line in `header-footer.md`.
 - Add a dated line to each fixed section's row, as `/flux:fix-section` does.
 - **Finish the page: yes**, the result is ✅ or ⚠, every section row is `Built` and every notes row is `Done`,
   `Asked` or `Won't do`: mark the page complete as COMPONENT-GUIDE P8 says (`Status: Complete (<date>)` in the
