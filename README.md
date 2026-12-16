@@ -141,27 +141,3 @@ claude plugin update flux@flux
 | Figma is refused | Type `/mcp` and sign in to Figma again |
 | "Project is not set up" or "Design tokens gate closed" | Type `/flux:setup <figma link>` |
 | The live page is empty | Open a new chat and type `/flux:live` |
-
----
-
-## For people who change the kit
-
-Change the kit only in this repo, never inside a client project. Those changes get lost.
-
-| Folder | What's inside |
-|---|---|
-| `skills/` | The commands |
-| `agents/` | The agents and their checkers. The `model:` line sets which Claude model each one uses |
-| `guide/` | The build rules |
-| `live/`, `hooks/` | The live page and what feeds it |
-| `tools/` | The screenshot and animation tools |
-| `scripts/` | Setup, update and remove |
-| `templates/` | The rules added to each project's `CLAUDE.md` |
-
-**Test on your computer:** `claude plugin marketplace add /path/to/flux-kit`
-
-**Share a new version:**
-
-1. Run `claude plugin validate .` in this folder.
-2. Raise `version` in `.claude-plugin/plugin.json`.
-3. Push. Everyone then types `/flux:update`.
