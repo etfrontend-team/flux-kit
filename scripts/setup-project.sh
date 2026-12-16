@@ -9,6 +9,7 @@
 # 4. Keeps docs/build-guide/ (this client's build files) and screenshots out of git
 # 5. Makes docs/build-guide/ for this client's files, and clears a previous client's files
 #    (--new-client clears them anyway, --keep keeps them; only needed when it prints CHECK)
+# 6. Adds the live page that shows what each agent is doing -> /flux:live
 set -e
 
 MODE=""
@@ -193,6 +194,11 @@ else
   echo "  This project's work:  add --keep         (keeps them; won't ask again)"
 fi
 mkdir -p "$GUIDE/pages" "$GUIDE/ref-videos"
+
+# 6. The live page (docs/build-guide/live/): the kit's hooks only record activity when it exists.
+if CLAUDE_PROJECT_DIR="$ROOT" node "$KIT/live/live.mjs" init; then
+  echo "live     docs/build-guide/live/index.html ready (/flux:live opens it)"
+fi
 
 echo
 [ -d "$HOME/Library/Caches/ms-playwright" ] || [ -d "$HOME/.cache/ms-playwright" ] || \

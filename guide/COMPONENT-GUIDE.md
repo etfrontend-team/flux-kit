@@ -386,7 +386,7 @@ For each one:
 - **Website**: open it in the browser (Claude in Chrome), find the element, trigger the
   behaviour, and measure it with `pnpm motion:probe <url> --selector "<css>" --trigger <t>`
   (frame-by-frame timing, curve, distances and the site's own CSS / GSAP values, whatever library
-  it uses; `/flux:fix-animation` → step 1).
+  it uses; `agents/animation-agent.md` in the kit → step 1).
 - **Can't open it** (private file, the site blocks automation, no browser tool): say so to the user
   **straight away**, name the link, and ask for access or a screen recording. Never fall back to
   a guessed timing silently.
@@ -597,7 +597,7 @@ so gaps come from those, never from margins). Run Step 8b's full-page pass: `pnp
 or their code changed since their last QA, not on every page. A section (or a block reused from
 another page) that passed an earlier `/flux:qa` is skipped unless its files, or a shared file it uses
 (shared CSS, tokens, shared components), changed since. Skipped items go in the QA report's
-"Not checked" with the date they passed (the `/flux:qa` command, step 0.4).
+"Not checked" with the date they passed (the QA agent, step 0.4).
 
 **Then mark the plan complete. Never delete it.** When every row is Built, every notes row is
 `Done`, `Asked` or `Won't do`, the migration is committed and the page is published, add one line
@@ -646,7 +646,7 @@ the row; a row whose reference could not be opened is `Asked`, not an assumption
 | Marquee / auto-scrolling strip | CSS `@keyframes` on `transform`, content duplicated once for a seamless loop. | Pauses on hover/focus; static under reduced motion. |
 | Header on scroll (solid, shrink, hide/show) | One small client hook that sets a `data-*` attribute; CSS does the styling. | Passive scroll listener or IntersectionObserver; no layout shift. |
 | Hover / press / open-close states | CSS transitions in the component (`group-hover`, `data-state`). | From the state frames; every button keeps its `.btn-*` hover (Rules B 12). Toggles were already made smooth in the section chat (Step 5); here, match their timing to Figma's motion. |
-| Anything else (parallax, pinning, text splits, cursor, page transitions) | Motion (`useScroll` / `useTransform`, `layout`) + CSS (`position: sticky` for pinning), translated from the reference with the table in `/flux:fix-animation` → step 2. | Never ask because the reference uses another library (GSAP, Webflow, Framer…), and never add its library: rebuild the motion in ours from its values. |
+| Anything else (parallax, pinning, text splits, cursor, page transitions) | Motion (`useScroll` / `useTransform`, `layout`) + CSS (`position: sticky` for pinning), translated from the reference with the table in the kit's `agents/animation-agent.md` → step 2. | Never ask because the reference uses another library (GSAP, Webflow, Framer…), and never add its library: rebuild the motion in ours from its values. |
 
 For every kind: animate `transform` and `opacity` only (Rules B 18); under
 `prefers-reduced-motion: reduce`, content is shown at once and does not move; the LCP element
@@ -660,7 +660,7 @@ which must show the same final layout as Figma; `--motion` shoots with the anima
 check the settled end state. Motion was added on top of verified layouts, so any difference now is
 a motion bug. Screenshots do not check motion: for every row with a reference, measure ours and
 the reference the same way and compare them (`pnpm motion:probe` on both, then
-`pnpm motion:probe --compare <ref> <ours>`; `/flux:fix-animation` → step 4), and write the comparison in
+`pnpm motion:probe --compare <ref> <ours>`; `agents/animation-agent.md` in the kit → step 4), and write the comparison in
 the row. The user judges the motion itself (timing, feel) in the browser. Then P8's "mark the
 plan complete" applies.
 
@@ -1467,7 +1467,7 @@ Figma node), and the files. Mention new entries in the hand-over. Never delete o
 
 | You want | Type | What happens |
 |---|---|---|
-| Set up a new client's design (tokens, CSS, page map) | `/flux:setup-design <figma link>` | FIGMA-TOKENS.md T1–T8, stopping for your decisions; `/flux:setup-design` continues, `/flux:setup-design refresh` rescans |
+| Set up a new client's design (tokens, CSS, page map) | `/flux:setup <figma link>` | The setup agent prepares the project, then runs FIGMA-TOKENS.md T1–T8, stopping for your decisions; `/flux:setup` continues, `/flux:setup refresh` rescans |
 | A whole page | `/flux:build-page <page>` | Finds the page in `pages/INDEX.md`, reads its plan and builds **everything not done yet in one run**: header/footer if missing → plan (stops once for P3 approval) → every section → P6/P7 → animation → P8. Stops early only for a closed gate, P3 approval or a question that blocks the next step |
 | See where things stand | `/flux:build-page` | Summary of `pages/INDEX.md` and the suggested next page |
 | Pick up new or changed Figma pages | `/flux:build-page refresh-map` | FIGMA-TOKENS.md → T8 "Refresh" |

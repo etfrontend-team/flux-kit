@@ -10,17 +10,21 @@ description: Build only some sections of a page from Figma, not the whole page. 
 > there. This client's own files are in `docs/build-guide/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no
 > `## Starter build conventions` section, the project is not set up: tell the user to run
-> `/flux:setup-project` first, and stop.
+> `/flux:setup` first, and stop.
 
 Builds the chosen sections only. **All the rules live in
 COMPONENT-GUIDE.md**; this skill
 finds the sections and their page, then follows the guide for them. Never skip a guide step.
 
+**Live page:** start with `node "${CLAUDE_PLUGIN_ROOT}/live/live.mjs" open --once` from the project's
+root. It shows the user who is doing what. Give every agent you start the description
+`<Page>: <what>` (a section by its name in the plan, e.g. `Home: What's On`), because the page shows those words. If it fails, go on without it.
+
 ## 1. Gates
 
 Same as `/flux:build-page` step 1: tokens gate, page map (`docs/build-guide/pages/INDEX.md`), Figma
 connector + `create_session`. If the tokens or the page map are missing, point the user to
-`/flux:setup-design` and stop. **Header and footer must be `Built`**
+`/flux:setup` and stop. **Header and footer must be `Built`**
 (`docs/build-guide/pages/header-footer.md`). If they are not, **stop: build nothing**, not even
 the chosen sections. Tell the user the header and footer must be built first, and that
 `/flux:build-page <page>` builds them (then carries on with the page).

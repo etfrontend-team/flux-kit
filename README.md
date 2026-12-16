@@ -11,11 +11,12 @@ You install it **once** on your computer. Then you can use it in **every** proje
 | Step | When | What to do |
 |---|---|---|
 | 1 | Once per computer | Install the kit (below) |
-| 2 | Once per project | Type `/flux:setup-project` |
-| 3 | Once per client | Type `/flux:setup-design <figma link>` |
-| 4 | For each page | Type `/flux:build-page <page name>` |
+| 2 | In each project | Type `/flux:start <figma link>` |
 
-That's it. The rest of this page explains each step.
+That's it. `/flux:start` sets up the project, then plans, builds, animates and checks page after page.
+It stops only to ask you something or to show you a page plan. Stopped halfway? Type `/flux:start` again.
+
+The rest of this page explains each step, and the commands for doing just one part.
 
 ---
 
@@ -44,41 +45,77 @@ These are needed for screenshots, videos and Figma:
 
 ---
 
-## Step 2: Set up a project (once per project)
+## Step 2: Set up the project and its design (once per project)
 
-Open the project in Claude Code and type:
+Open the project in Claude Code and type the command with the client's Figma link:
 
 ```
-/flux:setup-project
+/flux:setup https://www.figma.com/design/...
 ```
 
-It gets the project ready:
+The **setup agent** does two things, one after the other:
 
-- adds the screenshot and animation tools;
-- adds the build rules to the project's `CLAUDE.md`;
-- makes a `docs/build-guide/` folder for this client's files (kept out of git);
-- removes the old copied kit, if the project has one (it asks first).
+1. **Gets the project ready:** adds the screenshot and animation tools, the build rules in `CLAUDE.md`
+   and a `docs/build-guide/` folder for this client's files (kept out of git). If the project has
+   the old copied kit, it asks before removing it.
+2. **Reads the design:** the colours, fonts, headings and buttons from Figma, and a list of every page.
 
-When it's done, **open a new chat**.
+It stops a few times to ask you something. Just answer in the chat.
+
+You only share the Figma link **once**. If setup stops halfway, type `/flux:setup` again: it carries
+on where it stopped. Only need one half? `/flux:setup-project` and `/flux:setup-design` still work.
 
 ---
 
-## Step 3: Set up the design (once per client)
-
-Type the command with the client's Figma link:
+## How it works together
 
 ```
-/flux:setup-design https://www.figma.com/design/...
+You  <->  Manager (your chat)
+             |
+             1. Setup agent        once per project
+             |
+             |  then for every page:
+             2. Manager            makes the plan, you approve it
+             3. Section builder    one section at a time
+             4. Animation agent    + motion checker
+             5. QA agent           + design checker, code checker
+             |
+             next page
 ```
 
-It reads the colours, fonts, headings and buttons from Figma, and makes a list of every page.
-It may stop to ask you a few questions. Just answer in the chat.
+## Who does what
 
-You only share the Figma link **once**. After this, the kit finds every page by itself.
+You talk only to the **manager**: the chat you type in. It starts the agents, one after the other,
+and brings their questions to you.
+
+| Agent | Its job |
+|---|---|
+| Setup agent | Gets the project ready and reads the design from Figma |
+| Section builder | Builds one section, then a fresh one starts the next |
+| Animation agent | Copies the movement of the reference. Its motion checker measures the result |
+| QA agent | Fixes what its design checker and code checker find, and writes the report |
+
+The checkers can only look, never edit, so no agent approves its own work.
 
 ---
 
-## Step 4: Build a page
+## Watch it work: the live page
+
+The live page opens in your browser by itself when you start a command. It shows the work as a flow
+of boxes joined by lines:
+
+- **the box that is working** is big and orange, and a card shows what it is doing and for how long;
+- **click any box or section** to see its details: the task, when it started, how long it took, its last steps;
+- **the list on the left** shows how many pages are done, started and pending. Click a page to see its flow;
+- **yellow** means Claude is waiting for **your** answer. The card shows the question.
+
+You can drag every box and the card. The page remembers where you put them; **Reset layout** puts them back.
+
+Closed it? Type `/flux:live`. It runs only on your computer, and nothing is sent anywhere.
+
+---
+
+## Step 3: Build a page
 
 ```
 /flux:build-page home
@@ -89,8 +126,8 @@ What happens:
 1. It builds the **header and footer** first (only the first time).
 2. It shows you a **plan** of the page. You approve it.
 3. It builds each **section**, one by one, and checks each one against Figma.
-4. It adds the **animations**.
-5. It **checks the whole page**, fixes problems, and writes a short report.
+4. The **animation agent** adds the animations, and a checker measures them against the reference.
+5. The **QA agent** checks the whole page with two checkers, fixes the problems, and writes a short report.
 
 Not sure which page is next? Type `/flux:build-page` with no page name.
 
@@ -102,13 +139,18 @@ If it stops halfway, type the same command again. It carries on where it stopped
 
 | Type this | What it does | Example |
 |---|---|---|
-| `/flux:setup-project` | Gets a project ready | `/flux:setup-project` |
-| `/flux:setup-design <link>` | Reads the design from Figma | `/flux:setup-design https://figma.com/…` |
+| `/flux:start <link>` | Builds the whole site: runs everything below in the right order | `/flux:start` |
+| `/flux:setup <link>` | Gets the project ready and reads the design | `/flux:setup https://figma.com/…` |
+| `/flux:live` | Opens the live page | `/flux:live` |
+| `/flux:setup-project` | Only gets the project ready | `/flux:setup-project` |
+| `/flux:setup-design <link>` | Only reads the design from Figma | `/flux:setup-design https://figma.com/…` |
 | `/flux:build-page <page>` | Builds a whole page | `/flux:build-page about` |
 | `/flux:build-section <page>: <sections>` | Builds only some sections | `/flux:build-section home: hero, events` |
 | `/flux:fix-section <section> <problem>` | Fixes a section that looks wrong | `/flux:fix-section home hero heading too big on phone` |
 | `/flux:fix-animation <page>` | Makes animations move like the reference | `/flux:fix-animation home` |
 | `/flux:qa <page>` | Checks a page, fixes it, writes a report | `/flux:qa home` |
+| `/flux:update` | Gets the newest kit and refreshes this project | `/flux:update` |
+| `/flux:delete` | Takes the kit out of this project (asks first) | `/flux:delete` |
 
 You can also type the short name, like `/build-page`, if no other command has the same name.
 
@@ -130,21 +172,42 @@ You can also type the short name, like `/build-page`, if no other command has th
 | `/flux:` commands don't show up | Open a new chat. Still missing? Run Step 1 again. |
 | "/plugin isn't available" | You typed it in the chat panel. Run it in a terminal instead. |
 | "Figma tools refused" | Type `/mcp` and sign in to Figma again. |
-| "Project is not set up" | Type `/flux:setup-project`. |
-| "Design tokens gate closed" | Type `/flux:setup-design <figma link>` first. |
+| "Project is not set up" | Type `/flux:setup <figma link>`. |
+| The live page shows nothing | Open a new chat, then type `/flux:live`. It needs Node.js, which every project here already uses. |
+| "Design tokens gate closed" | Type `/flux:setup <figma link>` first. |
 
 ---
 
 ## Getting updates
 
-When the kit gets a new version, run in a terminal:
+Type this in each project you work on:
+
+```
+/flux:update
+```
+
+Then reload the window and open a new chat. Your page plans, colours and QA reports stay as they are.
+
+Have a version older than 1.4.0? It has no `/flux:update` yet. Run this once in a terminal, reload the
+window, then type `/flux:update`:
 
 ```sh
 claude plugin marketplace update flux
 claude plugin update flux@flux
 ```
 
-Then type `/flux:setup-project` again in each project you work on.
+---
+
+## Removing the kit
+
+| Type this | What goes | What stays |
+|---|---|---|
+| `/flux:delete` | The kit's tools, rules and live page in this project | The website, and this client's notes |
+| `/flux:delete notes` | The same, and the notes in `docs/build-guide/` | The website |
+| `/flux:delete computer` | The kit itself, for every project on this computer | All files inside your projects |
+
+It always shows you the list and asks first. What it takes out of a project is moved to a folder
+beside the project, so you can put it back.
 
 ---
 
@@ -154,7 +217,8 @@ Then type `/flux:setup-project` again in each project you work on.
   those changes get lost.
 - **What's where:**
   - `skills/`: the commands
-  - `agents/`: the helpers (the section builder and the QA checkers)
+  - `agents/`: the agents (setup, section builder, animation and QA) and their checkers
+  - `live/`: the live page, and the script that records what each agent is doing (called by `hooks/`)
   - `guide/`: the build rules
   - `tools/`: the screenshot and animation tools
   - `templates/`: the rules written into each project's `CLAUDE.md`

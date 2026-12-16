@@ -10,168 +10,46 @@ description: Check a built page by itself, fix every problem it can, and write a
 > there. This client's own files are in `docs/build-guide/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no
 > `## Starter build conventions` section, the project is not set up: tell the user to run
-> `/flux:setup-project` first, and stop.
+> `/flux:setup` first, and stop.
 
-Check → fix → re-check → report, with no help from the user. The user does **not** check the
-page; this command does. It ends with a report they can read in one minute.
+You are the **manager**: the agent does the work, you talk to the user. It cannot ask them anything.
 
-**Fresh eyes:** the checking is done by the `flux:qa-design-checker` and `flux:qa-code-checker` agents,
-which start with no memory of how the page was built and can only look, never edit. This command
-does the fixing. Never mark something checked that an agent did not check.
+**Live page:** start with `node "${CLAUDE_PLUGIN_ROOT}/live/live.mjs" open --once` from the project's
+root. If it fails, go on without it.
 
-All rules live in COMPONENT-GUIDE.md and `CLAUDE.md`. Fixes follow them
-exactly as a build does (Rules E "Fix visual differences" and the `/flux:fix-section` rules).
+## 1. Find the page
 
-## 0. Find the page
+Match the argument against `docs/build-guide/pages/INDEX.md` (Page or Web address; case and dashes
+ignored). No match, or two: list the closest rows and ask. No argument: the page marked `Built` or
+`In progress`; if there are several, ask which. A page with no section `Built`: say so and stop.
 
-1. Match the argument against `docs/build-guide/pages/INDEX.md` (as `/flux:build-page` does). No match:
-   list the closest rows and ask.
-2. Read the page's plan file (`docs/build-guide/pages/<slug>.md`): the section rows (pattern
-   class, block, desktop and phone node IDs, Status) and the designer-notes table. Read
-   `docs/build-guide/pages/BLOCKS.md` for each block's code files and **Used on** pages.
-3. Check only sections whose Status is `Built…`. Sections not built yet go in the report as
-   "not built yet, not checked".
-4. **Never check twice what already passed and has not changed** (user rule, 2026-12-14):
-   - **Header and footer:** not checked on every page. Check them only when the user asks, or
-     when their code (`docs/build-guide/pages/header-footer.md` lists the files) changed after
-     their last QA. Otherwise the report says "Header and footer: passed QA on <date>, not
-     changed, not checked again".
-   - **Sections:** skip a section that passed an earlier `/flux:qa` (the latest report in
-     `docs/build-guide/pages/qa/`, or a dated QA line on its row) when nothing it uses changed
-     since that date: its own block files, and any shared file it relies on (shared CSS such as
-     `component.css`, `.btn-*` classes, tokens in `styles.css`, shared components). Changed
-     after the QA, or a fix touched it: check it again.
-   - The same holds for a block used on several pages: one that passed QA on one page and is
-     unchanged is not re-checked on the next page; only its page-specific content and spacing.
-   - Every skipped item goes in "Not checked" with the reason and the date of the QA it passed.
-   - `/flux:qa <page>: <sections>`, or the user saying "check everything", always checks what is named.
+## 2. Get ready
 
-## 1. Get ready (fix it yourself; stop only if you can't)
+`curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/`. If it does not answer, start `pnpm dev`
+in the background, wait for 200, and stop it at the end (only the one you started).
 
-- **Site running:** `curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/`. If it does
-  not answer, start `pnpm dev` in the background, wait for 200, and stop it at the end (only the
-  one you started).
-- **Screenshot tool:** `pnpm visual:shoot --help` works. Chromium missing: run
-  `pnpm exec playwright install chromium`.
-- **Figma:** load the Figma tools and call `create_session` with INDEX.md's file key. If they are
-  refused, tell the user to sign in (`/mcp`) and stop.
+## 3. Start the QA agent
 
-## 2. Automatic checks
+Never while another agent is editing files. Start **one** `flux:qa-agent` with the description
+`<Page>: full check` (or `<Page>: <sections>`) and wait for it. It cannot see this chat, so write out:
 
-```
-pnpm lint
-pnpm exec tsc --noEmit
-pnpm check:migrations
-pnpm visual:shoot <path> --widths <QA widths> --a11y
-```
+- **Kit folder:** `${CLAUDE_PLUGIN_ROOT}`
+- **Page:** name, web address, plan file path
+- **Sections:** "all", or the ones the user named
+- **Check everything:** yes only if the user said so, else no (what already passed and has not changed
+  is skipped)
+- **Answers:** decisions the user made about the last report's "Left for you"
 
-**QA widths** (used everywhere in /flux:qa, instead of all 14 §3c widths, to keep the run fast):
-**`320,425,768,1024,1440,1920`**: small phone, large phone, tablet, small laptop, desktop, big
-screen. The comparison with Figma still happens at the Figma widths (INDEX.md "Widths:"), since a
-design can only be matched pixel for pixel at the width it was drawn. Pass both lists to every
-checker agent.
+## 4. Read its report
 
-Fix what fails before going on (`pnpm fix` for formatting). **Never run** `db:reset:local`,
-`test:int:ci` (it wipes the local database), any deploy, migrate or promote command against
-staging or production, or anything that changes versions.
+- `STATUS: question`: ask the user in plain words, then continue the **same** agent (`SendMessage`)
+  with the answer.
+- `STATUS: done`: check that the report file exists and the plan has its `QA:` line. If either is
+  missing, continue the same agent once and ask it to finish.
 
-## 3. Check (agents, all in one message so they run at the same time)
+## 5. Tell the user
 
-- **`flux:qa-design-checker`:** one agent per group of **up to 4 sections** that step 0.4 did
-  not skip (header and footer together as one group, only when step 0.4 says to check them). Give it: page name and path, Figma file key, Figma widths (INDEX.md
-  "Widths:"), the QA widths (step 2), and for each section: name, pattern class (and `--nth` if it repeats), block,
-  desktop and phone node IDs, and its designer-notes rows copied in full.
-- **`flux:qa-code-checker`:** one agent for the whole page. Give it: page name and path, and each
-  section's block with its code files from BLOCKS.md.
-
-Collect every FINDINGS, CHECKED-OK and COULD-NOT-CHECK entry. Merge duplicates (the same problem
-found by both).
-
-## 4. Fix
-
-Fix every finding, blockers first, then must-fix, then nits. For each one:
-
-1. Fetch the Figma node fresh (`get_design_context` on the smallest node that shows it; load
-   `figma:figma-design-to-code` first). Never fix from memory.
-2. Fix it the way COMPONENT-GUIDE says (§2b for line heights and gaps, Rules B for CSS). A shared
-   block (**Used on** lists other pages): prefer a custom class or variant when only this page
-   should change; if the block itself changes, those pages are re-checked in step 5.
-3. A changed field is a schema change: migration (Step 7) and seed (Step 7b), as in a build.
-4. Write down: where, what was wrong (Figma value vs site value), what you changed, which file.
-
-**Do not fix; put it in "Left for you" instead** when a finding needs a person:
-
-- it would change the design itself: a brand colour, font or spacing that Figma uses but that
-  fails a check (e.g. colour contrast). Say what Figma uses, what passes, and who decides (the
-  designer);
-- two references disagree, or a designer note is unclear;
-- it needs something only the client has (an image, a font file, a private link, real content);
-- the browser cannot match Figma (a font drawn 1px taller): say why;
-- it is outside this page's sections (another page, versions, `wrangler.jsonc`, deploy, secrets,
-  staging or production data).
-
-## 5. Re-check
-
-After the fixes: run step 2's commands again, then start **new** checker agents (never reuse the
-ones from step 3), kept small so the run stays fast:
-
-- **Only the fixes.** Give each agent the list of what you fixed (where, Figma value, what you
-  changed, which file) and ask it to verify each item with a measurement, plus a quick look at
-  the area right around each fix for anything the fix broke. It does not re-check whole sections.
-  Include every other page in **Used on** of a block whose own look changed.
-- **Cheaper model.** Start these agents with `model: "sonnet"`: re-checking is measuring, not
-  judging.
-- **One design checker and one code checker** in all, each covering every fix of its kind (a
-  code checker only if code-rule fixes were made).
-
-Fix what they find, and measure each of those fixes yourself (no third round of agents). **At most
-2 rounds** (step 3's check, then this one re-check): anything still failing goes in "Left for
-you" with what was tried.
-
-## 6. Report
-
-Write `docs/build-guide/pages/qa/<slug>-<YYYY-MM-DD>.md` (if one exists for today, add `-2`,
-`-3`). Write it for someone who did not watch: short sentences, plain words, numbers instead of
-adjectives. Use this shape:
-
-```markdown
-# QA report: <Page> (<path>), <YYYY-MM-DD>
-
-**Result:** ✅ Passed | ⚠ Passed, with things left for you | ❌ Not passed
-
-Checked <n> sections at <n> screen sizes, and the code. Found <n> problems: fixed <n>, left <n> for you.
-
-## What I fixed
-| # | Where | What was wrong | What I changed |
-|---|---|---|---|
-| 1 | Hero, phone (440) | Heading was 4px too low (Figma 120px, site 124px) | Line height 44px → 40px in `Hero.tsx` |
-
-## Left for you
-| # | Where | Problem | Why I did not fix it | What to do |
-|---|---|---|---|---|
-
-## Checked and fine
-- <section>: <what was checked>
-
-## Not checked
-- <section or check>: <why>
-
-## Files changed
-- `<path>`
-```
-
-**Result:** ✅ when nothing is left; ⚠ when everything left needs a person's decision and
-nothing is broken; ❌ when any blocker is still open.
-
-Then record it:
-
-- In the plan file, under the title, one line: `QA: <result> (<YYYY-MM-DD>), report: qa/<file>`
-  (replace an older `QA:` line).
-- Add a dated line to each fixed section's row, as `/flux:fix-section` does.
-
-## 7. Tell the user
-
-In the chat, keep it short and simple:
+Keep it short and simple:
 
 ```
 QA of <Page>: <✅/⚠/❌ result>
@@ -182,4 +60,4 @@ Left for you: <n>
 Full report: docs/build-guide/pages/qa/<file>
 ```
 
-Do not paste the whole report into the chat.
+Do not paste the whole report into the chat, and never ask the user to check the page themselves.

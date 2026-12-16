@@ -10,10 +10,14 @@ description: Fix a built section so it matches Figma again. Usage `/flux:fix-sec
 > there. This client's own files are in `docs/build-guide/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no
 > `## Starter build conventions` section, the project is not set up: tell the user to run
-> `/flux:setup-project` first, and stop.
+> `/flux:setup` first, and stop.
 
 Follows COMPONENT-GUIDE → Rules E "Fix visual differences" and Step 8b. This skill only finds what
 to fix and what else the fix touches.
+
+**Live page:** start with `node "${CLAUDE_PLUGIN_ROOT}/live/live.mjs" open --once` from the project's
+root. It shows the user who is doing what. Give every agent you start the description
+`<Page>: <what>` (a section by its name in the plan, e.g. `Home: What's On`), because the page shows those words. If it fails, go on without it.
 
 ## 1. Find it
 

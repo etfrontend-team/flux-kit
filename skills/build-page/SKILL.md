@@ -10,12 +10,16 @@ description: Build a whole page of the client site from Figma, start to finish i
 > there. This client's own files are in `docs/build-guide/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no
 > `## Starter build conventions` section, the project is not set up: tell the user to run
-> `/flux:setup-project` first, and stop.
+> `/flux:setup` first, and stop.
 
 A thin driver over the build guide. **All the rules live in
 COMPONENT-GUIDE.md**: this skill only
 works out *what to do next* and *which Figma frame to use*, then follows the guide for that phase.
 Never skip or shorten a guide step because this skill was used.
+
+**Live page:** start with `node "${CLAUDE_PLUGIN_ROOT}/live/live.mjs" open --once` from the project's
+root. It shows the user who is doing what. Give every agent you start the description
+`<Page>: <what>` (a section by its name in the plan, e.g. `Home: What's On`), because the page shows those words. If it fails, go on without it.
 
 ## 0. Arguments
 
@@ -32,9 +36,9 @@ Never skip or shorten a guide step because this skill was used.
 
 1. **Tokens:** FIGMA-TOKENS.md → "The gate". INDEX.md's file key must be in DESIGN-TOKENS.md's
    Sources. If closed, don't set up the design here: say what is missing and tell the user to run
-   `/flux:setup-design <figma link>` (or `/flux:setup-design` to continue a setup that stopped).
+   `/flux:setup <figma link>` (or `/flux:setup` to continue a setup that stopped).
 2. **Page map:** if `docs/build-guide/pages/INDEX.md` is missing, tell the user to run
-   `/flux:setup-design`, which writes it, and stop.
+   `/flux:setup`, which writes it, and stop.
 3. **Figma connector:** load the Figma tools; if they are refused, tell the user to sign in
    (`/mcp`) and stop. Call `create_session` with the file key once.
 
@@ -55,8 +59,8 @@ that is not:
 | 2 | **Plan:** P1, P1b, P2 (check `BLOCKS.md` first), P2b, P3 approval, then save the plan and run P4. Rows still `Later` are planned too, unless the user limited the scope | Every row has an approved decision | §3 P1–P4 |
 | 3 | **Sections:** P5, **every** row with status `To do`, top to bottom, each one handed to the section helper (2b below) | Every row `Built` | §3 P5 + 2b below |
 | 4 | **Migrations and content:** P6 migration check + P7 content list | Drift gate clean, P7 list written | §3 P6–P7 |
-| 5 | **Animation & behaviour:** every notes row with Phase `animation` | Every notes row `Done`, `Asked` or `Won't do` | §3b, run as `/flux:fix-animation <page>` does it (measure the reference, rebuild in our library, compare) |
-| 6 | **Whole-page check:** P8, then **`/flux:qa <page>`** (the qa skill: checks, fixes and reports by itself; the user does not check; it skips the header, footer and sections that already passed QA and have not changed), then `Status: Complete (<date>)` | `/flux:qa` result ✅ or ⚠ (nothing broken left), plan marked Complete | §3 P8 + the `/flux:qa` command |
+| 5 | **Animation & behaviour:** every notes row with Phase `animation` | Every notes row `Done`, `Asked` or `Won't do` | §3b, done by the **`flux:animation-agent`** (2c below) |
+| 6 | **Whole-page check:** P8, then the **`flux:qa-agent`** (2c below: it checks, fixes and reports by itself; the user does not check; it skips the header, footer and sections that already passed QA and have not changed), then `Status: Complete (<date>)` | QA result ✅ or ⚠ (nothing broken left), plan marked Complete | §3 P8 + 2c below |
 
 **The only reasons to stop before the page is Complete:**
 
@@ -114,6 +118,17 @@ however long the page. `/flux:build-section` and `/flux:fix-section` use the sam
      **new** helper for that row and add the answer to its input.
    - No report, or the report doesn't match the files (the row is not `Built`): start a new helper
      for that row once more, then treat it as blocked.
+
+## 2c. Animation and QA go to their agents
+
+Same idea as the sections: a fresh agent does the work, this chat manages. **One agent that edits files
+at a time**, in this order: section builders, then animation, then QA.
+
+- **Stage 5:** follow `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 1 to 4, for every
+  row still `To do`.
+- **Stage 6:** after P8, follow `${CLAUDE_PLUGIN_ROOT}/skills/qa/SKILL.md`, sections 3 and 4.
+
+Keep both reports for the hand-over.
 
 ## 3. Keep the records (as each section and stage finishes)
 

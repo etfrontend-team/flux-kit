@@ -1,10 +1,11 @@
 ## Starter build conventions
 
-Written by `/flux:setup-project` (the Flux kit); run it again to update this section.
+Written by the Flux kit; `/flux:update` refreshes this section and `/flux:delete` removes it.
 The shared guides (`COMPONENT-GUIDE.md`, `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`) live in
 the plugin's `guide/` folder (its path is given at the start of each chat). This client's own files
 live in `docs/build-guide/`.
 
+- `/flux:start` runs the whole site (setup, then page after page); the commands below do one part.
 - **Design-token gate:** no section or page build starts until `docs/build-guide/DESIGN-TOKENS.md` exists, all
   five boxes in its Checklist are ticked, and the Figma file being built is in its Sources
   (see FIGMA-TOKENS.md → "The gate").
@@ -21,11 +22,11 @@ live in `docs/build-guide/`.
   open, and ask when references conflict (P1b → "Open every link").
 - Fidelity first (COMPONENT-GUIDE §0): a section is Built only after Claude compares it with
   Figma's screenshots at every Figma width (Step 8b) and checks every other width (§3c).
-- A page is Complete only after `/flux:qa <page>` passes: fresh checker agents find problems, /flux:qa
-  fixes them and reports to `docs/build-guide/pages/qa/`.
+- A page is Complete only after `/flux:qa <page>` passes: fresh checker agents find problems, the
+  QA agent fixes them and reports to `docs/build-guide/pages/qa/`.
   Never QA twice what passed and has not changed: the header and footer only when the user asks
   or their code changed; a section only if it, or a shared file it uses, changed since its last QA.
-- Animations copy their reference (video or website) through `/flux:fix-animation`: measure it with
+- Animations copy their reference (video or website) through `/flux:fix-animation` (the animation agent): measure it with
   `pnpm motion:probe`, rebuild it in the project's own animation library whatever the reference
   uses (never ask, never add its library or copy its code), and prove it with `--compare`.
 - Clean up when a task is done: delete the temporary output it made and no longer needs

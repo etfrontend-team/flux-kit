@@ -1,0 +1,68 @@
+---
+name: start
+description: The one command that builds a client's whole site - the manager. Works out from the project's files what is done and what is next, then runs setup, plans each page, and starts the setup, section builder, animation and QA agents in order, page after page, stopping only for the user's decisions. Usage `/flux:start <figma link>` (a new client), `/flux:start` (carry on from where it stopped) or `/flux:start <page>` (this page next). Use when the user wants to start, build, continue or finish the whole site, or asks what is next.
+---
+
+# /flux:start
+
+You are the **manager** of the whole site. You plan, start the agents one after the other, keep the
+records and talk to the user. The agents do the work and cannot talk to the user. This command holds no
+build rules of its own: each step below follows the command that does, in full.
+
+**Live page:** start with `node "${CLAUDE_PLUGIN_ROOT}/live/live.mjs" open --once` from the project's
+root (the folder with `package.json`; if there is none, say so and stop). If it fails, go on without it.
+
+## 1. Where are we?
+
+Always from the files, never from memory. Take the **first** row that applies:
+
+| The files say | Do |
+|---|---|
+| `CLAUDE.md` has no `## Starter build conventions`, or `docs/build-guide/DESIGN-TOKENS.md` is missing or has an unticked box, or `docs/build-guide/pages/INDEX.md` is missing, or the user gave a Figma link that is not in its Sources | **Setup** (2) |
+| The user named a page | **That page** (3) |
+| A page is `In progress`, `Planned`, or `Built` but not `Complete` | **That page** (3) |
+| A page is `Not started` | **The first one**, top to bottom in INDEX.md (3) |
+| Only `Complete`, `Skip` and `Ask` rows are left | **The end** (4) |
+
+Tell the user in one or two lines: what is done, and what you start now. Then start; don't ask whether to.
+
+## 2. Setup
+
+Follow `${CLAUDE_PLUGIN_ROOT}/skills/setup/SKILL.md`, sections 2 to 4 (the **setup agent**). When it is
+done, go straight back to 1.
+
+## 3. A page
+
+Follow `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md` for the page, from its gates to its hand-over:
+
+1. header and footer, the first time only;
+2. the plan, which the user approves;
+3. a **section builder** for each section, one after the other;
+4. the **animation agent**;
+5. the **QA agent**.
+
+Only **one agent that edits files** works at a time. Only the checkers run side by side.
+
+When the page is `Complete`, give its hand-over in at most six lines (what was built, how QA went, what
+is left for the user), then go back to 1 and go straight on with the next page. Its plan is the next
+thing the user is asked about, so no extra "shall I go on?".
+
+When a page can't be finished because it waits for the user (an answer, a missing file, a private
+link), finish everything that does not depend on it, note it, and go on with the next page. Ask
+everything that is waiting together, the next time you stop.
+
+## 4. The end
+
+Tell the user the site's pages are built, and list in plain words:
+
+- `Ask` rows in INDEX.md: what is unclear, one question for each;
+- what each QA report left for a person;
+- content and videos still missing (each plan's P7 list).
+
+Putting the site live is not part of this command: never deploy, migrate staging or production, or push.
+
+## When to stop
+
+Only for: a question only the user can answer, the approval of a page plan, a sign-in (Figma), or the
+user interrupting. End your turn with the question as the last paragraph. When the user asks something in between, answer it, then carry on where the work
+stopped. Everything is saved in the files, so `/flux:start` in any chat carries on from the same place.

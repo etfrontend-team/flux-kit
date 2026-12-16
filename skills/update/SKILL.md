@@ -1,0 +1,35 @@
+---
+name: update
+description: Update the Flux kit to its newest version and refresh the kit's files in the current project (tools, CLAUDE.md rules, live page), keeping all the client's files. Usage `/flux:update`. Use when the user asks to update or upgrade the Flux kit or build guide, or to get its newest commands. Not for a design that changed in Figma (that is `/flux:setup refresh`).
+---
+
+# /flux:update
+
+## 1. Run it
+
+Not while an agent is working: let it finish first. From the project's root folder:
+
+```sh
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/update-kit.sh"
+```
+
+It updates the kit on this computer, then this project. It never changes the website's code or the
+client's files in `docs/build-guide/` (page plans, colours, QA reports).
+
+## 2. Read what it printed
+
+- **`UPDATED`** / **`SAME`**: the old and new version.
+- **`LOCAL`**: this computer reads the kit from a folder, so there is nothing to download. If that
+  folder is a copy of the team's repo, its newest changes come with `git pull` there; say so, but
+  never pull, commit or change anything in that folder yourself.
+- **`NO-PROJECT`**: only the kit was updated. Don't set the project up; `/flux:setup` does that.
+- **`OLD-KIT`**: follow `${CLAUDE_PLUGIN_ROOT}/skills/setup-project/SKILL.md`, section 2, for it.
+- **`STOP`**: say what went wrong in plain words and what to do. Don't try another way to install it.
+
+## 3. Hand over
+
+In a few short lines: the version now, what changed in this project, and what to do next:
+
+1. Reload the window (Cursor or VS Code: "Developer: Reload Window") or restart Claude Code, then
+   open a new chat. The new commands only show after that.
+2. Type `/flux:update` once in each other project that uses the kit.

@@ -1,6 +1,6 @@
 ---
 name: qa-motion-checker
-description: Checks that animations on our site move like their reference (video or website): measures both with pnpm motion:probe, compares them, checks reduced motion and the animation code rules, and returns a list of differences with proof. Read-only, never fixes. Started by /flux:fix-animation (or /flux:qa) with the rows to check; not for direct use.
+description: Checks that animations on our site move like their reference (video or website): measures both with pnpm motion:probe, compares them, checks reduced motion and the animation code rules, and returns a list of differences with proof. Read-only, never fixes. Started by the animation agent (flux) with the rows to check; not for direct use.
 disallowedTools: Edit, Write, NotebookEdit
 ---
 
@@ -10,7 +10,7 @@ line.** You never change project files; the command that started you fixes what 
 probe writes its own output under `.visual/motion/`; that is fine.)
 
 Read first: `${CLAUDE_PLUGIN_ROOT}/guide/COMPONENT-GUIDE.md` §3b (how each kind of motion is built) and Rules
-B 18–19, and the "Translate" table in `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md` (how a reference's
+B 18–19, and the "Translate" table in `${CLAUDE_PLUGIN_ROOT}/agents/animation-agent.md` (how a reference's
 library maps onto ours). `pnpm motion:probe --help` lists the tool's options.
 
 ## Your input
