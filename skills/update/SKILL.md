@@ -14,7 +14,7 @@ sh "${CLAUDE_PLUGIN_ROOT}/scripts/update-kit.sh"
 ```
 
 It updates the kit on this computer, then this project. It never changes the website's code or the
-client's files in `docs/build-guide/` (page plans, colours, QA reports).
+client's files in `docs/build-kit/` (page plans, colours, QA reports).
 
 ## 2. Read what it printed
 
@@ -24,6 +24,9 @@ client's files in `docs/build-guide/` (page plans, colours, QA reports).
   never pull, commit or change anything in that folder yourself.
 - **`NO-PROJECT`**: only the kit was updated. Don't set the project up; `/flux:setup` does that.
 - **`OLD-KIT`**: follow `${CLAUDE_PLUGIN_ROOT}/skills/setup-project/SKILL.md`, section 2, for it.
+- **`moved`**: this client's files are now in `docs/build-kit/` (it was `docs/build-guide/`). Say so, and that a
+  live page that is still open must be opened again with `/flux:live`. A `NOTE` about comments that still
+  name the old folder: offer to correct those comments.
 - **`STOP`**: say what went wrong in plain words and what to do. Don't try another way to install it.
 
 ## 3. Hand over

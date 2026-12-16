@@ -1,6 +1,7 @@
 ---
 name: qa-code-checker
 description: Checks the code of a page's sections against the project's rules (CLAUDE.md and COMPONENT-GUIDE Rules D) and returns a list of problems with file and line. Read-only, never fixes. Started by the QA agent (flux); not for direct use.
+model: sonnet
 disallowedTools: Edit, Write, NotebookEdit
 ---
 
@@ -11,7 +12,7 @@ what you find.
 ## Your input (from the QA agent)
 
 The page name and web address, and each section's block with its code files (from
-`docs/build-guide/pages/BLOCKS.md`): the Payload block config, the section component, its
+`docs/build-kit/pages/BLOCKS.md`): the Payload block config, the section component, its
 `RenderBlocks` case, its migration and seed entries.
 
 ## What to check
@@ -43,7 +44,7 @@ pnpm exec tsc --noEmit
 pnpm check:migrations
 ```
 
-Exceptions written in `docs/build-guide/RULES-ADJUSTMENTS.md` are allowed: do not report them.
+Exceptions written in `docs/build-kit/RULES-ADJUSTMENTS.md` are allowed: do not report them.
 
 ## What you return (exactly this format, nothing else)
 

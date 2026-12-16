@@ -26,8 +26,8 @@
  * running (`pnpm dev`, or `pnpm preview` with --base) and Playwright's Chromium, installed once
  * per computer with `pnpm exec playwright install chromium`.
  *
- * MASTER COPY: docs/build-guide/tools/visual-shoot.ts. install.sh copies it to scripts/; edit the
- * master and re-run the installer, or the change is lost and never reaches other projects.
+ * MASTER COPY: tools/visual-shoot.ts in the Flux kit. /flux:update copies it to scripts/; edit the
+ * master, or the change is lost and never reaches other projects.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -39,7 +39,7 @@ import { type Browser, chromium, type Page } from '@playwright/test'
 /** COMPONENT-GUIDE §3c: every width a page is checked at. */
 const ALL_WIDTHS = [320, 375, 393, 430, 768, 834, 1024, 1280, 1366, 1440, 1536, 1920, 2560]
 const FALLBACK_FIGMA_WIDTHS = [1440, 393]
-const PAGE_INDEX = 'docs/build-guide/pages/INDEX.md'
+const PAGE_INDEX = 'docs/build-kit/pages/INDEX.md'
 
 const HELP = `
 pnpm visual:shoot <path> [options]

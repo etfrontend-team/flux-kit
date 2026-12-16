@@ -9,7 +9,7 @@ other screen width.** §0 says how, Step 8b proves it, §3c covers the widths Fi
 
 **Gate: tokens first.** Before Step 0, check the build gate in
 **[FIGMA-TOKENS.md](FIGMA-TOKENS.md#the-gate-tokens-first-then-build)** (in this guide folder). The gate is open only
-when `docs/build-guide/DESIGN-TOKENS.md` exists, all five boxes in its Checklist are ticked, and the Figma file
+when `docs/build-kit/DESIGN-TOKENS.md` exists, all five boxes in its Checklist are ticked, and the Figma file
 you were given is listed in its Sources. If the gate is closed, **do not start**: tell the user
 what is missing, using the message in that section. FIGMA-TOKENS.md scans every Figma file for the
 site once (colours, fonts, sizes, H1–H6, buttons) and writes the shared CSS. Every section build
@@ -17,7 +17,8 @@ below then reuses it.
 
 **Gate: header and footer before sections.** Once the tokens gate is open, check whether this
 clone's header and footer are built (Step 0, item 8). If either is missing, **build the header and
-footer first** (Rules E → "Header and footer"), and only then start on
+footer first** (with the commands: the plan agent plans them and the build agent builds them; by hand:
+Rules E → "Header and footer"), and only then start on
 sections. Every page is checked with them in place, and they fix the container widths, nav colours
 and link styles the sections sit between. If the user shared only a section or a page, say so and
 ask for the header and footer Figma links (a page frame usually contains them):
@@ -27,10 +28,10 @@ ask for the header and footer Figma links (a page frame usually contains them):
 > `Build the header and footer following COMPONENT-GUIDE.md`.
 
 Skipping this is allowed only when the user explicitly says so; log it in
-`docs/build-guide/RULES-ADJUSTMENTS.md` as an `RA-n` entry (see "Breaking a rule" under Rules C).
+`docs/build-kit/RULES-ADJUSTMENTS.md` as an `RA-n` entry (see "Breaking a rule" under Rules C).
 
 **Shortcut commands (no link needed):** `/flux:build-page <page>`, `/flux:build-section`, `/flux:fix-section` and `/flux:fix-animation`
-find the Figma frames through the page map (`docs/build-guide/pages/INDEX.md`) and the block list
+find the Figma frames through the page map (`docs/build-kit/pages/INDEX.md`) and the block list
 (`pages/BLOCKS.md`), work out from the plan file where to resume, and then follow this guide
 exactly (Rules E → "Shortcut commands").
 
@@ -76,23 +77,29 @@ the only one.
 open (a 3-column grid on a tablet, wide screens) is decided in the plan (P2b), not improvised.
 
 **4. Model.** Plan, build and verify on the strongest available model (Opus). Judging small
-visual differences is where a weaker model slips.
+visual differences is where a weaker model slips. The kit's agents have their model set in their own file
+(`agents/*.md`), whatever model the chat uses: Opus to plan, build, animate, fix and compare with Figma;
+Sonnet for the motion and code checkers, which measure or check against written rules.
 
 **5. The plan file is the record.** Long chats are summarised automatically, and summaries drop
 details: a padding value, a designer note, an agreed decision. So every decision is written to
-`docs/build-guide/pages/<slug>.md` as soon as it is made, and each phase reads from the file, not
+`docs/build-kit/pages/<slug>.md` as soon as it is made, and each phase reads from the file, not
 from memory. Keep going in the same chat: there is no limit on how many phases or sections one
 chat runs, and never tell the user to start a new chat.
 
-| Phase | What | Ends with |
-|---|---|---|
-| 1 | Design tokens ([FIGMA-TOKENS.md](FIGMA-TOKENS.md)), once per Figma file | Gate open |
-| 2 | Page plan: P1–P3, **including P1b (designer notes, state frames, motion) and P2b (responsive decisions)** (+ P4 shared styles) | Inventory, notes table and responsive table approved and saved to `docs/build-guide/pages/<slug>.md` |
-| 3 | Header and footer, **if not built yet: always before any section** | Globals built, migrated, seeded locally (Step 7b) and verified (Step 8b) |
-| 4 | Sections (P5), read from the inventory file | Rows marked **Built** only after Step 8b passes, visible on the local site (Steps 7, 7b) |
-| 5 | P6 migration check + P7 real-content list | Drift gate clean |
-| 6 | Animation & behaviour (§3b): loader, smooth scroll, reveals, motion, every `animation` row in the plan's notes table | Every notes row **Done**, **Asked** or **Won't do** |
-| fix | Visual fixes (Figma node link or exact CSS in the prompt) | Step 8b passes again for the section |
+**Who does what.** With the `/flux:` commands, the chat you type in is the **manager**: it talks to the user
+and runs the agents, and does no phase itself (`skills/build-page/SKILL.md` → "The manager's rule"). Where
+this guide says "ask" or "show the user", an agent reports it and the manager asks.
+
+| Phase | What | Agent | Ends with |
+|---|---|---|---|
+| 1 | Design tokens ([FIGMA-TOKENS.md](FIGMA-TOKENS.md)), once per Figma file | Setup agent | Gate open |
+| 2 | Page plan: P1–P3, **including P1b (designer notes, state frames, motion) and P2b (responsive decisions)** (+ P4 shared styles) | Plan agent | Inventory, notes table and responsive table approved and saved to `docs/build-kit/pages/<slug>.md` |
+| 3 | Header and footer, **if not built yet: always before any section**. Planned and approved like a page | Plan agent, then Build agent (the header, then the footer) | Globals built, migrated, seeded locally (Step 7b) and verified (Step 8b) |
+| 4 | Sections (P5), read from the inventory file | Build agent, a new one for each | Rows marked **Built** only after Step 8b passes, visible on the local site (Steps 7, 7b) |
+| 5 | P6 migration check, P7 real-content list, P8 whole-page check | Build agent | Drift gate clean, list in the plan |
+| 6 | Animation & behaviour (§3b): loader, smooth scroll, reveals, motion, every `animation` row in the plan's notes table | Animation agent | Every notes row **Done**, **Asked** or **Won't do** |
+| fix | Visual fixes (Figma node link or exact CSS in the prompt) | Build agent | Step 8b passes again for the section |
 
 **6. Fix prompts carry the answer.** "Header bg is wrong" makes Claude go and search for it.
 Paste the Figma node link and, where you have it, the exact CSS from Figma Dev Mode. That gives
@@ -347,7 +354,7 @@ Collect all four kinds before P2:
 
 | Where the video is in Figma | What it means | What to do |
 |---|---|---|
-| A **link in a comment, annotation or note** | A **reference**: it shows how the block should move or animate. It is never shown on the site. | Download it **as it is, never compressed or resized** (full quality and frame rate are what make frame-by-frame timing accurate) into `docs/build-guide/ref-videos/<page-slug>/`, and study it frame by frame (below). |
+| A **link in a comment, annotation or note** | A **reference**: it shows how the block should move or animate. It is never shown on the site. | Download it **as it is, never compressed or resized** (full quality and frame rate are what make frame-by-frame timing accurate) into `docs/build-kit/ref-videos/<page-slug>/`, and study it frame by frame (below). |
 | **Inside the block itself** (a layer with a video fill) | **Content**: the client wants this video shown in that block. | Download it, compress it, and load it into Payload through the seed script (Step 7b → "Videos"). |
 
 Figma never hands over the file of a video placed in a block: its exports give only a still
@@ -362,7 +369,7 @@ For each one:
   step through it frame by frame. Ask the user before each download, naming the link. Never ask
   them to download it for you unless every route below has failed.
   1. **Download it as it is** (no compressing, resizing or trimming: only the extension may be
-     fixed, step 2) into `docs/build-guide/ref-videos/<page-slug>/<section>-<what>.<ext>`
+     fixed, step 2) into `docs/build-kit/ref-videos/<page-slug>/<section>-<what>.<ext>`
      (gitignored: these files run to hundreds of MB).
      - *Google Drive* (`drive.google.com/file/d/<ID>/view…`): take `<ID>` from the URL and run
        `curl -sSL -o <file> -w "%{http_code} %{content_type}\n" "https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t"`.
@@ -464,7 +471,7 @@ whether it was opened. Building starts only after they confirm it is complete.
 | 4 | Testimonials (dark) | `image-with-content` | **Same as #2** + custom class `image-with-content-dark` | `h2` |
 | — | Header / Footer | — | **Not a block.** Site-wide globals (`src/globals/Header.ts`, `Footer.ts`) and `layout.css`. If not built yet, build them **before the first section** (gate at the top). | — |
 
-Decision rules (**first read `docs/build-guide/pages/BLOCKS.md`**: it lists every block built
+Decision rules (**first read `docs/build-kit/pages/BLOCKS.md`**: it lists every block built
 *or planned* on any page, so a look-alike on another page counts even before its code exists;
 compare the section's screenshot with the block's Figma reference node):
 - **Reuse** when an existing block (in `src/blocks/` or planned in BLOCKS.md) has the same layout. Only content differs.
@@ -492,7 +499,7 @@ compare the section's screenshot with the block's Figma reference node):
 >    `masai-mara-panel`. Keep colour and spacing in separate classes so each can be reused.
 >    Never type Tailwind utilities into the field; only classes defined in CSS work there.
 > 4. The CSS does nothing until the field holds the class: set it in the admin (and in the page's
->    seed script, if one exists), then publish. Record it in `docs/build-guide/pages/<slug>.md` (the
+>    seed script, if one exists), then publish. Record it in `docs/build-kit/pages/<slug>.md` (the
 >    section's row and the P7 fill-in list).
 >
 > Worked example: Masai Mara section 7 is `featurePanel` with
@@ -522,24 +529,25 @@ Show the inventory, the field list for each **new** block, **the Designer notes 
 much more to fix after the migration exists, and a note or decision missed here is easily lost
 later.
 
-Once approved, save it to **`docs/build-guide/pages/<slug>.md`**: the inventory table plus a `Status` column
+Save it as `Status: Draft (waiting for approval)` before you ask, so nothing is lost. Once approved, the line
+becomes `Status: Planned`. The plan is **`docs/build-kit/pages/<slug>.md`**: the inventory table plus a `Status` column
 (`To do` / `Built`), each section's Figma node IDs (desktop + mobile + any other frame), the field
-list per new block, the **Designer notes & behaviour** table and the **Responsive decisions**
+list per new block, the Step 0 results under `## Project facts`, the **Designer notes & behaviour** table and the **Responsive decisions**
 table. A plan without both tables (or a "nothing found" line for P1b) is incomplete. Later chats
 read this file instead of the old conversation (§0 rule 5). In the same step, update
-`docs/build-guide/pages/INDEX.md` (the page's Plan link, status `Planned`) and `pages/BLOCKS.md`
+`docs/build-kit/pages/INDEX.md` (the page's Plan link, status `Planned`) and `pages/BLOCKS.md`
 (each **New** block as `Planned`, and this page added to **Used on** for every block it reuses,
 restyles or extends). After P4, hand over. If the header and
 footer are not built yet (Step 0, item 8): *"Plan saved. Next: Build
-the header and footer: <header link>, <footer link>"*. Otherwise: *"Plan saved. Next: Build the sections from docs/build-guide/pages/<slug>.md"*.
+the header and footer: <header link>, <footer link>"*. Otherwise: *"Plan saved. Next: Build the sections from docs/build-kit/pages/<slug>.md"*.
 
 ### P4 — Shared styles first
 
 Before any section: colours, fonts, font sizes, the heading ladder and button styles come from
-`docs/build-guide/DESIGN-TOKENS.md` (made by [FIGMA-TOKENS.md](FIGMA-TOKENS.md), run once per Figma file). Here,
+`docs/build-kit/DESIGN-TOKENS.md` (made by [FIGMA-TOKENS.md](FIGMA-TOKENS.md), run once per Figma file). Here,
 only add what that file lacks: container X-padding, plus any value this page uses that the scan
 didn't have. Put it in `@theme`, `base.css` (`.content` text styles, containers) and
-`component.css` (`.btn-*`) **once**, and add it to `docs/build-guide/DESIGN-TOKENS.md`. Then every section
+`component.css` (`.btn-*`) **once**, and add it to `docs/build-kit/DESIGN-TOKENS.md`. Then every section
 uses them.
 
 **Wide screens: no page-width cap.** Never wrap a section, the header, the menu or the footer
@@ -554,7 +562,7 @@ block and the variant class in CSS. For each **Custom class** row: hooks + CSS a
 then set the field. **Reuse** rows need no code.
 
 Build the sections top to bottom. For each one: Steps 1–8b. Mark it **Built** in
-`docs/build-guide/pages/<slug>.md` **only after Step 8b passes**, and update its rows in the
+`docs/build-kit/pages/<slug>.md` **only after Step 8b passes**, and update its rows in the
 notes table (Step 1). Then set the block to `Built` in `pages/BLOCKS.md` with a ✓ after this page
 in **Used on**, and the page's status in `pages/INDEX.md` (`In progress (n of m built)`). A change
 to a block that other pages already use re-runs Step 8b on those pages too. Every build chat ends with its sections **visible on the local site**:
@@ -599,9 +607,9 @@ another page) that passed an earlier `/flux:qa` is skipped unless its files, or 
 (shared CSS, tokens, shared components), changed since. Skipped items go in the QA report's
 "Not checked" with the date they passed (the QA agent, step 0.4).
 
-**Then mark the plan complete. Never delete it.** When every row is Built, every notes row is
+**Then mark the plan complete. Never delete it.** (With the commands, the QA agent does this.) When every row is Built, every notes row is
 `Done`, `Asked` or `Won't do`, the migration is committed and the page is published, add one line
-under the title of `docs/build-guide/pages/<slug>.md` (if notes rows with Phase `animation` are
+under the title of `docs/build-kit/pages/<slug>.md` (if notes rows with Phase `animation` are
 still `To do`, the page is not complete: hand over the §3b prompt instead):
 
 ```md
@@ -622,7 +630,7 @@ across the page. This phase is **not optional**: it runs whenever the
 plan's notes table has a row with Phase `animation`, or the page has a loader/state frame. Prompt:
 Rules E → "Animations and behaviour".
 
-**A1 — Work list.** Read `docs/build-guide/pages/<slug>.md`: every notes row with Phase `animation`
+**A1 — Work list.** Read `docs/build-kit/pages/<slug>.md`: every notes row with Phase `animation`
 that is still `To do`. If the plan has no notes table, run P1b first and add it; do not
 guess from memory.
 
@@ -712,15 +720,15 @@ Each client boilerplate is near-identical, but confirm before writing code:
 6. **Biome:** check `biome.json` → `files.includes`. If the section folder and CSS folder are
    excluded (`!src/components/<client>`), your attribute-per-line layout is kept as written.
    If not, Biome reformats JSX on commit. Do not fight it, and do not edit `biome.json`.
-7. **Existing patterns:** `ls src/blocks` and `docs/build-guide/pages/BLOCKS.md` (planned blocks too) — reuse an existing block if the Figma section is the same
+7. **Existing patterns:** `ls src/blocks` and `docs/build-kit/pages/BLOCKS.md` (planned blocks too) — reuse an existing block if the Figma section is the same
    layout pattern. Styling-only differences are a custom class (P2 note); a different arrangement
    is a `select` field on the existing block. Neither is a new block.
 8. **Header and footer:** `ls src/globals` → are there `Header.ts` and `Footer.ts`, and do the
    site's header and footer components render this client's Figma design? The starter's plain
    `SiteFooter` and a missing header both count as **not built**. If not built, stop: the
    header-and-footer gate at the top applies, and no section starts until they are done.
-9. **Lenis smooth scroll (before the first section only):** when this chat is about to build the
-   site's first section, `grep -n '"lenis"' package.json`. If it is missing, **ask the user**
+9. **Lenis smooth scroll (before the first section only):** before the site's
+   first section is built (with the commands: while its page is planned), `grep -n '"lenis"' package.json`. If it is missing, **ask the user**
    whether to add it, and only on a yes run `pnpm add lenis` (exact pin via `.npmrc`) and commit
    `package.json` + `pnpm-lock.yaml` with the section. Never install it without that yes; on a no,
    carry on without it and do not ask again. Lenis is browser-only, so it does not count toward the
@@ -746,7 +754,7 @@ first). Collect, **exactly as Figma gives them, never rounded**:
   `get_metadata`; §2b → "Line height") and every auto-layout frame's **nesting and gap**
   (§2b → "Gaps").
 - Every colour, font family, font size, line height, letter spacing, radius, shadow, gap. Match
-  colours, fonts, sizes and buttons against `docs/build-guide/DESIGN-TOKENS.md` first and use the existing
+  colours, fonts, sizes and buttons against `docs/build-kit/DESIGN-TOKENS.md` first and use the existing
   token. Only a value missing from it is new (add it to both the CSS and that file).
 - **Designer notes & behaviour for this section** (or header/footer): read its rows in the plan's
   notes table (P1b). Build every `section` / `header-footer` row now and mark it `Done`. For
@@ -1128,7 +1136,7 @@ nothing until a page in the database uses it, so Claude puts the content there:
       "Two kinds of video"). Until it arrives, seed the poster
       still as an image, and add "video not yet supplied" to the P7 list.
    2. **Download it** exactly as for a reference video (P1b → "Open every link"), into
-      `docs/build-guide/ref-videos/<page-slug>/` (gitignored: it is the untouched source).
+      `docs/build-kit/ref-videos/<page-slug>/` (gitignored: it is the untouched source).
    3. **Compress it to the budgets** in BUILD-HANDBOOK → "Media weight" with its `ffmpeg`
       commands (1080p H.264 under 3 MB, no audio, `+faststart`, a WebP poster under 150 KB
       taken from the video's first frame). Save both as `scripts/seed/media/<slug>-<section>.mp4`
@@ -1396,7 +1404,7 @@ Every call-to-action button is defined once and drawn once:
 
 When matching Figma needs a section to break any rule in this guide (Rules A–D, §0–§3: a custom
 variant or CSS beyond `@theme`, a fixed `w-*`/`h-*`, a `[]` value, an inline style, a skipped step),
-add an entry to `docs/build-guide/RULES-ADJUSTMENTS.md` in the same change. If the file doesn't
+add an entry to `docs/build-kit/RULES-ADJUSTMENTS.md` in the same change. If the file doesn't
 exist (a new client), create it first with this heading and table:
 
 ```markdown
@@ -1468,7 +1476,7 @@ Figma node), and the files. Mention new entries in the hand-over. Never delete o
 | You want | Type | What happens |
 |---|---|---|
 | Set up a new client's design (tokens, CSS, page map) | `/flux:setup <figma link>` | The setup agent prepares the project, then runs FIGMA-TOKENS.md T1–T8, stopping for your decisions; `/flux:setup` continues, `/flux:setup refresh` rescans |
-| A whole page | `/flux:build-page <page>` | Finds the page in `pages/INDEX.md`, reads its plan and builds **everything not done yet in one run**: header/footer if missing → plan (stops once for P3 approval) → every section → P6/P7 → animation → P8. Stops early only for a closed gate, P3 approval or a question that blocks the next step |
+| A whole page | `/flux:build-page <page>` | Finds the page in `pages/INDEX.md`, reads its plan and builds **everything not done yet in one run**: header/footer if missing (their plan needs your approval too) → plan (stops for P3 approval) → every section → P6 to P8 → animation → QA. Stops early only for a closed gate, a plan approval or a question that blocks the next step |
 | See where things stand | `/flux:build-page` | Summary of `pages/INDEX.md` and the suggested next page |
 | Pick up new or changed Figma pages | `/flux:build-page refresh-map` | FIGMA-TOKENS.md → T8 "Refresh" |
 | Only some sections | Select them in Figma → `/flux:build-section`, or `/flux:build-section <page>: <names>` | Stops and builds nothing if the header and footer are not built yet (use `/flux:build-page <page>` for those). Otherwise plans just those sections if needed (P3 approval still applies), builds them, leaves the rest `Later` |
@@ -1502,7 +1510,7 @@ Mobile frame (if separate): <figma link>
 ```
 
 Claude always stops after P3 with the section inventory, the notes table and the responsive
-decisions, and waits for approval. It saves them to `docs/build-guide/pages/<slug>.md`, finishes
+decisions, and waits for approval. It saves them to `docs/build-kit/pages/<slug>.md`, finishes
 P4, and hands over.
 
 **Header and footer** (first, if they are not built yet: no section starts before them)
@@ -1515,21 +1523,21 @@ Follow COMPONENT-GUIDE.md.
 **Build the sections** (only once the header and footer are built)
 
 ```
-Build the sections from docs/build-guide/pages/<slug>.md   (or: sections <4–8>)
+Build the sections from docs/build-kit/pages/<slug>.md   (or: sections <4–8>)
 Follow COMPONENT-GUIDE.md (page mode, P5, Step 8b for each).
 ```
 
 **Finish the page** (after every row is Built)
 
 ```
-Finish the page in docs/build-guide/pages/<slug>.md: P6 migration and P7 admin fill-in list.
+Finish the page in docs/build-kit/pages/<slug>.md: P6 migration and P7 admin fill-in list.
 ```
 
 **Animations and behaviour** (after the sections; whenever the plan's notes table has
 `animation` rows or the page has a loader/state frame)
 
 ```
-Build the animations and behaviour from docs/build-guide/pages/<slug>.md
+Build the animations and behaviour from docs/build-kit/pages/<slug>.md
 Follow COMPONENT-GUIDE.md (§3b).
 ```
 

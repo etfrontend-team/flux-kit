@@ -1,6 +1,6 @@
 ---
 name: setup-project
-description: Set up the current project for the Flux kit, once per project (and again to update it) — copies the pnpm visual:shoot and motion:probe tools into scripts/, writes the build rules into CLAUDE.md, keeps screenshots and reference videos out of git, makes docs/build-guide/ for this client's files, and removes an old copy-pasted build guide. Usage `/flux:setup-project`. Use when starting a new client project, when the user asks to set up or install the build guide or kit, or after the plugin was updated.
+description: Set up the current project for the Flux kit, once per project (and again to update it) — copies the pnpm visual:shoot and motion:probe tools into scripts/, writes the build rules into CLAUDE.md, keeps screenshots and reference videos out of git, makes docs/build-kit/ for this client's files, and removes an old copy-pasted build guide. Usage `/flux:setup-project`. Use when starting a new client project, when the user asks to set up or install the build guide or kit, or after the plugin was updated.
 ---
 
 # /flux:setup-project
@@ -23,7 +23,7 @@ Show the user its output, shortened to what matters.
 Ask the user **at most one question at a time**, in plain words, then run the script again with the
 answer's option. Never delete or move these files any other way.
 
-- **`OLD-KIT`** (this project still has the old copy-pasted build guide: `docs/build-guide/install.sh`,
+- **`OLD-KIT`** (this project still has the old copy-pasted build guide: `docs/build-kit/install.sh`,
   the guides, `.claude/skills/…`, `.claude/agents/…`): the plugin replaces them, and the project
   copies would hide the plugin's newer commands. Lines marked **EDITED** were changed in this
   project after the old kit was installed: compare each named file with the plugin's copy

@@ -1,6 +1,7 @@
 ---
 name: qa-design-checker
 description: Checks built sections of a page against Figma at every screen width and returns a list of differences with proof. Read-only, never fixes. Started by the QA agent (flux) with the sections to check; not for direct use.
+model: opus
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

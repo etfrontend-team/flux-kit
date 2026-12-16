@@ -1,7 +1,7 @@
 #!/bin/sh
 # Gets the newest Flux kit for this computer, then refreshes the kit's files in the current project.
 # Run by /flux:update; by hand, from the project's root folder:  sh <kit>/scripts/update-kit.sh
-# Never touches the client's files in docs/build-guide/ or the website's code.
+# Never touches the client's files in docs/build-kit/ or the website's code.
 ID="flux@flux"
 
 command -v claude >/dev/null 2>&1 || {

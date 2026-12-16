@@ -2,7 +2,7 @@
 # Takes the Flux kit out of the project in the current folder. Run by /flux:delete; by hand:
 #   sh <kit>/scripts/remove-project.sh                 only lists what would go, changes nothing
 #   sh <kit>/scripts/remove-project.sh --yes           removes the kit, keeps the client's notes
-#   sh <kit>/scripts/remove-project.sh --yes --notes   removes the notes (docs/build-guide/) too
+#   sh <kit>/scripts/remove-project.sh --yes --notes   removes the notes (docs/build-kit/) too
 #
 # Nothing is destroyed: everything moves to a folder beside the project, with a copy of CLAUDE.md
 # and package.json as they were. The website's code is never touched.
@@ -41,17 +41,19 @@ pnpm_scripts() {
   ' "$1" $(cd "$KIT/tools" && ls ./*.ts | sed 's|^\./||')
 }
 
-# What is here
+# What is here. Before 1.5.0 the notes folder was docs/build-guide/.
+DIR=docs/build-kit
+if [ ! -d "$DIR" ] && [ -d docs/build-guide ]; then DIR=docs/build-guide; fi
 paths=""
 for t in "$KIT"/tools/*.ts; do
   f="scripts/$(basename "$t")"
   if [ -f "$f" ]; then paths="$paths $f"; fi
 done
 if [ -d .visual ]; then paths="$paths .visual"; fi
-if [ -n "$NOTES" ] && [ -d docs/build-guide ]; then
-  paths="$paths docs/build-guide"
-elif [ -d docs/build-guide/live ]; then
-  paths="$paths docs/build-guide/live"
+if [ -n "$NOTES" ] && [ -d "$DIR" ]; then
+  paths="$paths $DIR"
+elif [ -d "$DIR/live" ]; then
+  paths="$paths $DIR/live"
 fi
 cmds="$(pnpm_scripts list)"
 section=""
@@ -62,8 +64,8 @@ for p in $paths; do echo "  - $p"; done
 for c in $cmds; do echo "  - package.json: the script \"$c\""; done
 if [ -n "$section" ]; then echo "  - CLAUDE.md: the section \"${HEADING#\#\# }\""; fi
 if [ -z "$paths$cmds$section" ]; then echo "  nothing: the kit is not in this project"; fi
-if [ -z "$NOTES" ] && [ -d docs/build-guide ]; then
-  echo "KEPT: docs/build-guide/ (colours, page list, page plans, QA reports, reference videos)"
+if [ -z "$NOTES" ] && [ -d "$DIR" ]; then
+  echo "KEPT: $DIR/ (colours, page list, page plans, QA reports, reference videos)"
   echo "  It is not in git, so this is the only copy. To remove it too: add --notes"
 fi
 if [ -e .claude/skills/build-page ]; then

@@ -71,8 +71,8 @@ nav>*{flex:none}
 #checks .todo span{color:var(--soft)}
 #checks .work i{border:6px solid var(--work)}#checks .work span{font-weight:600}#checks .work em{color:var(--work)}
 #checks .done i{border:0;background:var(--done);color:var(--card)}#checks .done svg{width:14px;height:14px;stroke-width:3}#checks .done em{color:var(--done)}
-#pages{display:flex;flex-direction:column;gap:14px}
-#pages h3{font-size:15px;font-weight:600;color:var(--soft);margin-bottom:6px}
+#pages{display:flex;flex-direction:column;gap:24px;margin-top:8px}
+#pages h3{font-size:15px;font-weight:600;color:var(--soft);margin-bottom:12px}
 #pages ul{display:grid;gap:4px}
 summary{min-height:40px;display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;border-radius:8px;list-style:none}
 summary::-webkit-details-marker{display:none}
@@ -126,6 +126,10 @@ h1.ask span{background:var(--ask);color:#101113;padding:3px 10px;border-radius:8
 .todo.sec b{color:var(--soft)}
 .done .box{border-color:var(--done-line)}.done .box .t{background:var(--done-bg);color:var(--done)}.done .box em{color:var(--done)}
 .work .box{background:var(--work);border-color:var(--work)}.work .box,.work .box em{color:var(--on-work)}
+/* The agent that works now sends out a soft ring. Its sections do not, so one thing draws the eye. */
+.n.work:not(.sec){isolation:isolate}
+.n.work:not(.sec)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:16px;animation:ring 1.8s ease-out infinite}
+.n.manager.work::before{border-radius:24px}
 .work .box .t{background:light-dark(rgba(255,255,255,.2),rgba(17,18,20,.16));color:inherit}
 .ask .box{background:var(--ask);border-color:var(--ask-line)}.ask .box,.ask .box em{color:#101113}.ask .box .t{background:rgba(17,18,20,.12);color:inherit}
 .fold{position:absolute;right:-22px;top:calc(50% - 22px);width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;touch-action:none}
@@ -154,6 +158,7 @@ dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px
 .steps .on{font-weight:600;color:var(--work)}
 
 @keyframes pulse{50%{opacity:.25}}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--work) 60%,transparent)}75%,100%{box-shadow:0 0 0 12px transparent}}
 @keyframes flow{to{stroke-dashoffset:-12}}
 @media(max-width:1099px){
   #app,#app.wide{grid-template-columns:260px minmax(0,1fr);grid-template-rows:minmax(420px,72vh) auto}
@@ -218,8 +223,8 @@ const HELPERS = { mcheck: 'anim', dcheck: 'qa', ccheck: 'qa' }
 const BOX = {
   manager: ['Manager', 'The chat you type in. Runs the agents and brings you their questions.'],
   setup: ['Setup agent', 'Prepares the project and reads the design from Figma.'],
-  plan: ['Page plan', 'The Manager plans the sections. You approve the plan.'],
-  build: ['Build agent', 'Builds the sections, one at a time.'],
+  plan: ['Plan agent', 'Reads the design and plans the sections. You approve the plan.'],
+  build: ['Build agent', 'Builds the header, the footer and the sections, one at a time.'],
   anim: ['Animation agent', 'Adds the animations and matches them to the reference.'],
   qa: ['QA agent', 'Checks the page and fixes what is wrong.'],
   next: ['Next page', 'The same steps start again for this page.'],
@@ -232,9 +237,10 @@ const WORD = { todo: 'Not started', next: 'Next', work: 'Working', done: 'Done',
 /** What you have to do: answer, allow a step, or start the work again after it stopped. */
 const askWord = () => ({ permission: 'Needs permission', stopped: 'Stopped' })[S.needs?.kind] || 'Needs your answer'
 const nameOf = (a) => BOX[TYPE[a.type]]?.[0] || 'Helper agent'
-const TYPE = { 'setup-agent': 'setup', 'section-builder': 'build', 'animation-agent': 'anim', 'qa-agent': 'qa', 'qa-motion-checker': 'mcheck', 'qa-design-checker': 'dcheck', 'qa-code-checker': 'ccheck' }
+const TYPE = { 'setup-agent': 'setup', 'plan-agent': 'plan', 'section-builder': 'build', 'animation-agent': 'anim', 'qa-agent': 'qa', 'qa-motion-checker': 'mcheck', 'qa-design-checker': 'dcheck', 'qa-code-checker': 'ccheck' }
 const SAYS = {
   'setup-agent': () => 'is setting up the project',
+  'plan-agent': (j) => `is planning the ${!j.page || !named(j.page) ? 'page' : shared(named(j.page)) ? 'header and footer' : `${j.page} page`}`,
   'section-builder': (j) => `is building ${j.thing}`,
   'animation-agent': (j) => `is animating ${j.thing}`,
   'qa-agent': (j) => `is checking the ${j.page ? `${j.page} page` : 'page'}`,
@@ -276,13 +282,12 @@ const running = () => S.agents.filter((a) => !a.end)
 const tops = () => running().filter((a) => !running().some((b) => b.id === a.by))
 const named = (name) => name && pages().find((p) => [p.name, p.path].some((v) => v && squash(v) === squash(name)))
 const pageOf = (a) => named(job(a).page) || (a.by && S.agents.some((b) => b.id === a.by) ? pageOf(S.agents.find((b) => b.id === a.by)) : null)
-const openPlan = () => Object.entries(S.plans || {}).find(([, p]) => !p.end)?.[0]
 
 /** The page the work is on now, or was on last. */
 function livePage() {
   const all = pages(), last = [...S.agents].sort((a, b) => b.start - a.start).map(pageOf).find((p) => p && stage(p) !== 'done')
   const said = named(S.page)
-  return tops().map(pageOf).find(Boolean) || all.find((p) => p.slug && p.slug === openPlan()) || (said && stage(said) !== 'done' && said) || last || all.find((p) => shared(p) && stage(p) === 'part') || real().find((p) => stage(p) === 'part') || real().find((p) => stage(p) === 'todo') || real()[0] || all[0] || null
+  return tops().map(pageOf).find(Boolean) || (said && stage(said) !== 'done' && said) || last || all.find((p) => shared(p) && stage(p) === 'part') || real().find((p) => stage(p) === 'part') || real().find((p) => stage(p) === 'todo') || real()[0] || all[0] || null
 }
 const shown = () => pages().find((p) => idOf(p) === view.page) || livePage()
 
@@ -293,13 +298,7 @@ const setupDone = () => { const s = setupParts(); return s.got >= s.total }
 const sections = (p) => (p?.plan?.sections ?? []).filter((s) => s.status !== 'later')
 // The header and footer are built once and used on every page, so every page lists them too
 const common = () => pages().find((p) => p.slug === 'header-footer')
-/** The header or footer that the manager builds right now ('' when none). It builds these two itself. */
-const making = () => (S.manager.state === 'working' && !tops().length && !planning() && sections(common()).find((s) => s.n === S.part && s.status !== 'built')?.n) || ''
 const built = (p) => sections(p).filter((s) => s.status === 'built').length
-function planning() {
-  if (S.manager.state === 'idle' || running().length) return false
-  return Boolean(openPlan()) || (/^(start|build-page)$/.test(S.command?.name) && setupDone() && livePage() && !sections(livePage()).length && !shared(livePage()))
-}
 /** The box that waits for your answer. */
 function asker() {
   if (!S.needs) return ''
@@ -307,20 +306,20 @@ function asker() {
   if (who) return TYPE[who.type] || 'manager'
   const last = S.agents.filter((a) => a.end && !a.by).sort((a, b) => b.end - a.end)[0]
   if (last?.result === 'question' && TYPE[last.type]) return TYPE[last.type]
-  return planning() ? 'plan' : 'manager'
+  return 'manager'
 }
 /** The box to look at when you have not picked one. */
 function focus() {
   if (S.needs) return asker()
   const top = tops()[0]
   if (top) return TYPE[top.type] || 'manager'
-  return planning() ? 'plan' : S.manager.state === 'working' ? 'manager' : 'page'
+  return S.manager.state === 'working' ? 'manager' : 'page'
 }
 const agentsAt = (k, p) => S.agents.filter((a) => TYPE[a.type] === k && (k === 'setup' || (pageOf(a) || livePage()) === p))
 const isDone = (k, p) => {
   const whole = p && stage(p) === 'done', secs = sections(p), m = p?.plan?.motion
   if (k === 'setup') return setupDone()
-  if (k === 'plan') return Boolean(whole || (p?.plan && (shared(p) ? stage(p) !== 'todo' : secs.length) && openPlan() !== p.slug))
+  if (k === 'plan') return Boolean(whole || (p?.plan && (shared(p) ? stage(p) !== 'todo' : secs.length)))
   if (k === 'build') return Boolean(whole || (secs.length && built(p) === secs.length))
   if (k === 'anim') return Boolean(whole || (m?.total && m.done === m.total))
   return Boolean(whole) && k !== 'manager'
@@ -332,16 +331,15 @@ function boxes(p) {
     const run = agentsAt(k, p).filter((a) => !a.end), m = p?.plan?.motion, secs = sections(p)
     let st = isDone(k, p) ? 'done' : 'todo', sub = WORD[st]
     if (k === 'manager') {
-      const alone = S.manager.state === 'working' && !top.some((a) => TYPE[a.type]) && !planning()
-      st = live && alone ? 'work' : 'rest'; sub = !live ? WORD.rest : alone ? WORD.work : S.needs ? 'Waiting for you' : top.length ? 'Waiting for agents' : S.manager.state === 'working' ? 'Planning' : WORD.rest
+      const alone = S.manager.state === 'working' && !top.some((a) => TYPE[a.type])
+      st = live && alone ? 'work' : 'rest'; sub = !live ? WORD.rest : alone ? WORD.work : S.needs ? 'Waiting for you' : top.length ? 'Waiting for agents' : WORD.rest
     }
     if (k === 'setup' && st === 'todo') { const s = setupParts(); sub = `${s.got} of ${s.total} done` }
     if (k === 'build' && st === 'todo' && secs.length) sub = `${built(p)} of ${secs.length} built`
     if (k === 'anim' && st === 'todo' && m?.total) sub = `${m.done} of ${m.total} done`
     if (k === 'qa' && st === 'todo' && p?.plan?.qa) sub = 'Needs another check'
     if (k === 'next') sub = after(p)?.name || (p ? 'This is the last page' : WORD.todo)
-    if (run.length || (k === 'plan' && live && planning())) { st = 'work'; sub = k === 'build' && secs.length ? `${built(p)} of ${secs.length} built` : WORD.work }
-    if (k === 'build' && live && making()) st = 'work'
+    if (run.length) { st = 'work'; sub = k === 'build' && secs.length ? `${built(p)} of ${secs.length} built` : WORD.work }
     if (ask === k) { st = 'ask'; sub = askWord() }
     out[k] = { st, sub }
   }
@@ -369,11 +367,10 @@ function ofAgent(a, d) {
 
 /** Details of the header or the footer. */
 function ofShared(s, d) {
-  const a = agentsAt('build', common()).filter((x) => isSec(x, s)).pop(), on = (a && !a.end) || making() === s.n
+  const a = agentsAt('build', common()).filter((x) => isSec(x, s)).pop(), on = a && !a.end
   Object.assign(d, { st: on ? 'work' : { built: 'done', ask: 'ask' }[s.status] || 'todo', word: !on && s.status === 'part' ? WORD.part : '', name: s.name, what: 'Built once, then used on every page.' });
   [d.label, d.now] = s.status === 'built' ? ['Result', 'Built'] : s.status === 'ask' ? ['Question', 'This part needs your answer. The question is in the chat.'] : s.status === 'part' ? ['Status', 'Started, not finished yet'] : ['Starts when', 'Setup is done. It comes before the first page.']
-  if (!on || a) return ofAgent(a, d)
-  return Object.assign(d, { label: 'Current step', now: S.manager.doing || 'Thinking', since: S.manager.since, steps: S.manager.steps || [], facts: [['Built by', 'Manager']] })
+  return ofAgent(a, d)
 }
 
 function details(p, key, all) {
@@ -401,17 +398,13 @@ function details(p, key, all) {
   if (p && key !== 'manager') d.facts.push(['Page', esc(p.name)])
   const runs = agentsAt(key, p), live = runs.filter((a) => !a.end)
   if (key === 'manager') {
-    Object.assign(d, { label: d.st === 'work' ? 'Current step' : 'Status', now: d.st === 'work' ? S.manager.doing || 'Thinking' : tops().length ? 'Waiting for the agents to finish' : S.manager.state === 'working' ? 'Planning a page' : S.needs ? 'Waiting for you' : 'Nothing is running', since: d.st === 'work' ? S.manager.since : 0, steps: d.st === 'work' ? S.manager.steps || [] : [] })
+    Object.assign(d, { label: d.st === 'work' ? 'Current step' : 'Status', now: d.st === 'work' ? S.manager.doing || 'Thinking' : tops().length ? 'Waiting for the agents to finish' : S.needs ? 'Waiting for you' : 'Nothing is running', since: d.st === 'work' ? S.manager.since : 0, steps: d.st === 'work' ? S.manager.steps || [] : [] })
     if (S.command) d.facts.push(['Command', `<code>/flux:${esc(`${S.command.name} ${S.command.args || ''}`.trim())}</code>`], ['Started', clock(S.command.start)])
     for (const a of tops()) d.facts.push([esc(nameOf(a)), esc(a.doing || 'Thinking')])
     if (d.st === 'rest' && S.manager.state === 'idle') d.facts.push(['To continue', '<code>/flux:start</code>'])
   } else if (key === 'next') {
     const n = after(p)
     Object.assign(d, { name: n?.name || 'No more pages', label: n ? 'Starts when' : 'Result', now: n ? `${p?.name || 'The first page'} is done` : 'This is the last page', go: n && idOf(n) })
-  } else if (key === 'plan' && d.st !== 'todo') {
-    const rec = S.plans?.[p?.slug], on = d.st !== 'done'
-    Object.assign(d, { label: on ? 'Current step' : 'Result', now: on ? S.manager.doing || 'Thinking' : secs.length ? `${secs.length} sections planned` : 'The plan is ready', since: on && d.st === 'work' ? rec?.start || S.manager.since : 0, steps: on ? S.manager.steps || [] : rec?.steps || [] })
-    if (rec) { d.facts.push(['Started', clock(rec.start)]); if (rec.end) d.facts.push(['Duration', since(rec.start, rec.end)]) }
   } else if (live.length > 1) {
     Object.assign(d, { label: 'Current step', now: `${live.length} tasks at the same time`, since: Math.min(...live.map((a) => a.start)) })
     for (const a of live) d.facts.push([esc(job(a).thing), esc(a.doing || 'Thinking')])
@@ -424,9 +417,9 @@ function details(p, key, all) {
       anim: ['Starts when', isDone('build', p) ? 'The Manager starts it' : 'All sections are built'],
       qa: ['Starts when', isDone('build', p) && (isDone('anim', p) || !m?.total) ? 'The Manager starts it' : 'The animations are done'],
     }
-    const done = { setup: `${setupParts().got} of ${setupParts().total} steps are done`, build: secs.length ? `${built(p)} of ${secs.length} sections built` : 'Built', anim: m?.total ? `${m.done} of ${m.total} animations done` : 'No animations in the plan', qa: 'The page passed all checks' };
+    const done = { plan: secs.length && !shared(p) ? `${secs.length} sections planned` : 'The plan is ready', setup: `${setupParts().got} of ${setupParts().total} steps are done`, build: secs.length ? `${built(p)} of ${secs.length} sections built` : 'Built', anim: m?.total ? `${m.done} of ${m.total} animations done` : 'No animations in the plan', qa: 'The page passed all checks' };
     [d.label, d.now] = d.st === 'done' ? ['Result', done[key] || 'Nothing left to fix'] : wait[key] || ['Starts when', `The ${BOX[HELPERS[key]][0]} asks for a check`]
-    if (key === 'plan') d.facts.push(['To start', start])
+    if (key === 'plan' && d.st === 'todo') d.facts.push(['To start', start])
     ofAgent(live[0] || runs[runs.length - 1], d)
   }
   if (d.st === 'ask') Object.assign(d, { label: { permission: 'Permission', stopped: 'Reason' }[S.needs.kind] || 'Question', now: S.needs.text, since: 0, steps: S.needs.kind ? d.steps : [] }), S.needs.kind || d.facts.unshift(['To answer', 'Reply in the chat'])
@@ -450,8 +443,6 @@ function headline() {
   if (S.needs) { const who = BOX[asker()][0]; return S.needs.kind === 'stopped' ? 'Work has stopped' : asker() === 'plan' ? `The page plan ${askWord().toLowerCase()}` : `${who} ${askWord().toLowerCase()}` }
   if (top.length === 1) { const a = top[0]; return `${nameOf(a)} ${(SAYS[a.type] || (() => 'is working'))(job(a))}` }
   if (top.length) return `${top.length} agents are working`
-  if (planning()) { const p = livePage(); return !p ? 'Manager is planning the next page' : shared(p) ? `Manager is working on the ${p.name.toLowerCase()}` : `Manager is planning the ${p.name} page` }
-  if (making()) return `Manager is building the ${making()}`
   if (S.manager.state === 'working') return 'Manager is working on the site'
   return real().length && real().every((p) => stage(p) === 'done') ? 'All pages are done' : 'Nothing is running'
 }
@@ -564,7 +555,7 @@ function leaves(p, add) {
   const edge = (n) => {
     const s = sections(common()).find((x) => x.n === n)
     if (!s) return
-    const st = making() === n || crew.some((a) => isSec(a, s)) ? 'work' : { built: 'done', ask: 'ask' }[s.status] || 'todo'
+    const st = crew.some((a) => isSec(a, s)) ? 'work' : { built: 'done', ask: 'ask' }[s.status] || 'todo'
     add(`sec:${n}`, 'build', 'sec', st, s.name, SECTION[st] || (s.status === 'part' ? WORD.part : ''))
   }
   edge('header')

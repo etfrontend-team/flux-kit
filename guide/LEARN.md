@@ -2,8 +2,8 @@
 
 This starter is the Flux Payload + Next.js boilerplate. Each client's blocks (sections) are built
 from their Figma design with `/flux:build-page`; the blocks built so far are listed in
-`docs/build-guide/pages/BLOCKS.md`. The client's design tokens (colours, fonts, headings, buttons)
-are in `docs/build-guide/DESIGN-TOKENS.md`, made fresh for each client. Every file named here is
+`docs/build-kit/pages/BLOCKS.md`. The client's design tokens (colours, fonts, headings, buttons)
+are in `docs/build-kit/DESIGN-TOKENS.md`, made fresh for each client. Every file named here is
 commented.
 
 The idea in one line: **code builds sections, the admin builds pages.** The patterns every site follows
@@ -42,7 +42,7 @@ src/
 │   ├── [[...slug]]/page.tsx        ← THE SLUG ROUTE: URL → page in the CMS → sections
 │   ├── layout.tsx                    <header> + <main> + <footer> around every page
 │   ├── not-found.tsx                 the 404 page
-│   └── css/                          styles.css (@theme) · base · component · layout · utilities (client tokens: docs/build-guide/DESIGN-TOKENS.md)
+│   └── css/                          styles.css (@theme) · base · component · layout · utilities (client tokens: docs/build-kit/DESIGN-TOKENS.md)
 │
 ├── components/
 │   ├── blocks/RenderBlocks.tsx     ← the ONLY file that knows the CMS shape: one `case` per block
@@ -76,7 +76,7 @@ src/
 
 ## 4. Adding your first block (the 8-step workflow)
 
-Before any section: `docs/build-guide/DESIGN-TOKENS.md` must exist with its Checklist ticked (see
+Before any section: `docs/build-kit/DESIGN-TOKENS.md` must exist with its Checklist ticked (see
 [FIGMA-TOKENS.md](FIGMA-TOKENS.md) → "The gate"). Then follow [COMPONENT-GUIDE.md](COMPONENT-GUIDE.md):
 
 | Step | What | File |
@@ -117,7 +117,7 @@ the CI gates. `wrangler.jsonc` and `src/config/site.config.ts` hold **placeholde
 **Not for deploying.** This is a local copy with no Git history and no Cloudflare resources.
 A real client clone comes from Flux.
 
-**Rule adjustments.** `docs/build-guide/RULES-ADJUSTMENTS.md` lists every place this client's site breaks a
+**Rule adjustments.** `docs/build-kit/RULES-ADJUSTMENTS.md` lists every place this client's site breaks a
 rule in COMPONENT-GUIDE.md to match Figma: the rule, what was done instead, why, and the files.
 One `RA-n` entry each, added during builds; entries are never deleted, only marked `Withdrawn`.
 The entries belong to the current client: they are not defaults for a new one.

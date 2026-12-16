@@ -1,6 +1,6 @@
 ---
 name: delete
-description: Remove the Flux kit from the current project, or from this computer. Shows what will go and asks first; the website's code stays. Usage `/flux:delete` (this project, keeps the client's notes), `/flux:delete notes` (this project and its docs/build-guide notes) or `/flux:delete computer` (uninstall the kit for every project).
+description: Remove the Flux kit from the current project, or from this computer. Shows what will go and asks first; the website's code stays. Usage `/flux:delete` (this project, keeps the client's notes), `/flux:delete notes` (this project and its docs/build-kit notes) or `/flux:delete computer` (uninstall the kit for every project).
 disable-model-invocation: true
 ---
 

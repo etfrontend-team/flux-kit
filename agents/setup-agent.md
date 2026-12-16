@@ -1,7 +1,7 @@
 ---
 name: setup-agent
 description: Sets up a client project from start to finish in a fresh memory - prepares the project (the /flux:setup-project steps), then reads the design from Figma and writes the tokens and page map (the /flux:setup-design steps) - and hands every question back. Started by /flux:setup; not for direct use.
-model: inherit
+model: opus
 disallowedTools: Agent
 ---
 
@@ -35,7 +35,7 @@ Follow `<kit folder>/skills/setup-project/SKILL.md`, sections 1 and 2.
 Follow `<kit folder>/skills/setup-design/SKILL.md`, sections 0 to 3, and the steps T1–T8 in
 `<kit folder>/guide/FIGMA-TOKENS.md`. All their rules hold, with no step skipped or shortened.
 
-- No Figma link, and no `docs/build-guide/DESIGN-TOKENS.md` yet: report a question asking for it.
+- No Figma link, and no `docs/build-kit/DESIGN-TOKENS.md` yet: report a question asking for it.
 - The Figma tools are refused: report a question asking the user to sign in (`/mcp`, then figma).
 - Everything is already done: change nothing and report `STATUS: done`.
 - Save to the files as you go, exactly as the steps say. If you are replaced by a new agent, the

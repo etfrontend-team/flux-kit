@@ -32,8 +32,8 @@
  * Needs Playwright's Chromium (`pnpm exec playwright install chromium`), ffmpeg for the strips, and
  * for our pages the site running (`pnpm dev`, or `pnpm preview` with --base http://localhost:8787).
  *
- * MASTER COPY: docs/build-guide/tools/motion-probe.ts. install.sh copies it to scripts/; edit the
- * master and re-run the installer, or the change is lost and never reaches other projects.
+ * MASTER COPY: tools/motion-probe.ts in the Flux kit. /flux:update copies it to scripts/; edit the
+ * master, or the change is lost and never reaches other projects.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

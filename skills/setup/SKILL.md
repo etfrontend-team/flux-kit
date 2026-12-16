@@ -46,8 +46,8 @@ is wrong.
 
 ## 4. Hand over
 
-Check the files yourself: all five boxes in `docs/build-guide/DESIGN-TOKENS.md` are ticked, and
-`docs/build-guide/pages/INDEX.md` and `BLOCKS.md` exist. Then tell the user, in a few short lines:
+Check the files yourself: all five boxes in `docs/build-kit/DESIGN-TOKENS.md` are ticked, and
+`docs/build-kit/pages/INDEX.md` and `BLOCKS.md` exist. Then tell the user, in a few short lines:
 what was set up, the agent's `NOTES`, any page still marked `Ask`, and the next step:
 *"Next: `/flux:build-page`"*. No new chat is needed, but read the project's `CLAUDE.md` again first if
 the agent changed it.

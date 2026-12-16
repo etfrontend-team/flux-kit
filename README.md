@@ -56,7 +56,7 @@ Open the project in Claude Code and type the command with the client's Figma lin
 The **setup agent** does two things, one after the other:
 
 1. **Gets the project ready:** adds the screenshot and animation tools, the build rules in `CLAUDE.md`
-   and a `docs/build-guide/` folder for this client's files (kept out of git). If the project has
+   and a `docs/build-kit/` folder for this client's files (kept out of git). If the project has
    the old copied kit, it asks before removing it.
 2. **Reads the design:** the colours, fonts, headings and buttons from Figma, and a list of every page.
 
@@ -75,7 +75,7 @@ You  <->  Manager (your chat)
              1. Setup agent        once per project
              |
              |  then for every page:
-             2. Page plan          the Manager makes it, you approve it
+             2. Plan agent         plans the page, you approve the plan
              3. Build agent        one section at a time
              4. Animation agent    + motion checker
              5. QA agent           + design checker, code checker
@@ -83,19 +83,34 @@ You  <->  Manager (your chat)
              next page
 ```
 
+Before the first page, the same two agents make the **header and footer**: the Plan agent plans them, you
+approve, and the Build agent builds them.
+
 ## Who does what
 
 You talk only to the **manager**: the chat you type in. It starts the agents, one after the other,
-and brings their questions to you.
+and brings their questions to you. That is all it does: it never plans, builds or fixes anything itself,
+so it stays clear about the whole site, however long the work takes.
 
 | Agent | Its job |
 |---|---|
 | Setup agent | Gets the project ready and reads the design from Figma |
-| Build agent | Builds one section, then a fresh one starts the next. In the chat it is called `section-builder` |
+| Plan agent | Reads the page in Figma with the designer's notes, and writes the plan you approve |
+| Build agent | Builds the header, the footer and the sections, one at a time, each with a fresh agent. Also fixes them. In the chat it is called `section-builder` |
 | Animation agent | Copies the movement of the reference. Its motion checker measures the result |
 | QA agent | Fixes what its design checker and code checker find, and writes the report |
 
 The checkers can only look, never edit, so no agent approves its own work.
+
+**Models.** Each agent has its own model, so it does not matter which one your chat uses:
+
+| Model | Who | Why |
+|---|---|---|
+| Opus | Setup, Plan, Build, Animation and QA agents, Design checker | They judge the design or write code |
+| Sonnet | Motion checker, Code checker, and the QA agent's second check | They measure, or check against written rules |
+| The one you pick | Manager (your chat) | It only talks to you and runs the agents |
+
+To change one, edit the `model:` line at the top of its file in `agents/`.
 
 ---
 
@@ -136,9 +151,9 @@ Closed it? Type `/flux:live`. It runs only on your computer, and nothing is sent
 
 What happens:
 
-1. It builds the **header and footer** first (only the first time).
-2. It shows you a **plan** of the page. You approve it.
-3. It builds each **section**, one by one, and checks each one against Figma.
+1. The first time only: the **header and footer**. You approve their plan, then they are built.
+2. The **Plan agent** plans the page. You approve the plan.
+3. The **Build agent** builds each **section**, one by one, and checks each one against Figma.
 4. The **animation agent** adds the animations, and a checker measures them against the reference.
 5. The **QA agent** checks the whole page with two checkers, fixes the problems, and writes a short report.
 
@@ -173,8 +188,8 @@ You can also type the short name, like `/build-page`, if no other command has th
 
 | Folder | What's inside |
 |---|---|
-| `docs/build-guide/` in your project | This client's files: design tokens, page plans, QA reports, reference videos. Stays on your computer (not in git). |
-| `docs/build-guide/pages/qa/` | The QA reports. Read these to see what was checked and fixed. |
+| `docs/build-kit/` in your project | This client's files: design tokens, page plans, QA reports, reference videos. Stays on your computer (not in git). |
+| `docs/build-kit/pages/qa/` | The QA reports. Read these to see what was checked and fixed. |
 
 ---
 
@@ -216,7 +231,7 @@ claude plugin update flux@flux
 | Type this | What goes | What stays |
 |---|---|---|
 | `/flux:delete` | The kit's tools, rules and live page in this project | The website, and this client's notes |
-| `/flux:delete notes` | The same, and the notes in `docs/build-guide/` | The website |
+| `/flux:delete notes` | The same, and the notes in `docs/build-kit/` | The website |
 | `/flux:delete computer` | The kit itself, for every project on this computer | All files inside your projects |
 
 It always shows you the list and asks first. What it takes out of a project is moved to a folder
@@ -230,7 +245,7 @@ beside the project, so you can put it back.
   those changes get lost.
 - **What's where:**
   - `skills/`: the commands
-  - `agents/`: the agents (setup, build, animation and QA) and their checkers
+  - `agents/`: the agents (setup, plan, build, animation and QA) and their checkers
   - `live/`: the live page, and the script that records what each agent is doing (called by `hooks/`)
   - `guide/`: the build rules
   - `tools/`: the screenshot and animation tools

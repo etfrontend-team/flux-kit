@@ -3,16 +3,20 @@
 Written by the Flux kit; `/flux:update` refreshes this section and `/flux:delete` removes it.
 The shared guides (`COMPONENT-GUIDE.md`, `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`) live in
 the plugin's `guide/` folder (its path is given at the start of each chat). This client's own files
-live in `docs/build-guide/`.
+live in `docs/build-kit/`.
 
 - `/flux:start` runs the whole site (setup, then page after page); the commands below do one part.
-- **Design-token gate:** no section or page build starts until `docs/build-guide/DESIGN-TOKENS.md` exists, all
+- **The main chat is the manager.** While a `/flux:` command runs it only talks to the user and runs the
+  agents. It never plans, opens Figma, edits a file, checks or fixes by itself, however small: the plan agent
+  plans, the build agent builds (the header and footer too) and fixes, the animation agent animates, the QA
+  agent checks.
+- **Design-token gate:** no section or page build starts until `docs/build-kit/DESIGN-TOKENS.md` exists, all
   five boxes in its Checklist are ticked, and the Figma file being built is in its Sources
   (see FIGMA-TOKENS.md → "The gate").
-- Build every section with COMPONENT-GUIDE.md; `/flux:build-page`, `/flux:build-section` and `/flux:fix-section`
-  hand each section to the `section-builder` helper, one at a time.
-- Page builds resume from `docs/build-guide/pages/<slug>.md`; mark each section's Status there when built.
-- Pages are found through `docs/build-guide/pages/INDEX.md` and blocks through `pages/BLOCKS.md`
+- Build everything with COMPONENT-GUIDE.md; `/flux:build-page`, `/flux:build-section` and `/flux:fix-section`
+  hand the header, the footer and each section to the build agent (`section-builder`), one at a time.
+- Page builds resume from `docs/build-kit/pages/<slug>.md`; mark each section's Status there when built.
+- Pages are found through `docs/build-kit/pages/INDEX.md` and blocks through `pages/BLOCKS.md`
   (check it before deciding any section); `/flux:setup-design` writes them; `/flux:build-page`, `/flux:build-section` and `/flux:fix-section` use
   them, and every build keeps both up to date.
 - Designer notes are requirements: every page plan runs COMPONENT-GUIDE P1b (Figma comments, notes
@@ -23,7 +27,7 @@ live in `docs/build-guide/`.
 - Fidelity first (COMPONENT-GUIDE §0): a section is Built only after Claude compares it with
   Figma's screenshots at every Figma width (Step 8b) and checks every other width (§3c).
 - A page is Complete only after `/flux:qa <page>` passes: fresh checker agents find problems, the
-  QA agent fixes them and reports to `docs/build-guide/pages/qa/`.
+  QA agent fixes them and reports to `docs/build-kit/pages/qa/`.
   Never QA twice what passed and has not changed: the header and footer only when the user asks
   or their code changed; a section only if it, or a shared file it uses, changed since its last QA.
 - Animations copy their reference (video or website) through `/flux:fix-animation` (the animation agent): measure it with

@@ -7,19 +7,21 @@ description: Check a built page by itself, fix every problem it can, and write a
 
 > **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md`,
 > `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names one, read it
-> there. This client's own files are in `docs/build-guide/` (`DESIGN-TOKENS.md`,
+> there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no
 > `## Starter build conventions` section, the project is not set up: tell the user to run
 > `/flux:setup` first, and stop.
 
-You are the **manager**: the agent does the work, you talk to the user. It cannot ask them anything.
+You are the **manager**: the agent does the work, you talk to the user. It cannot ask them anything. Never
+fix a finding yourself.
 
 **Live page:** start with `node "${CLAUDE_PLUGIN_ROOT}/live/live.mjs" open --once` from the project's
-root. If it fails, go on without it.
+root. If it fails, go on without it;
+if it prints `STOP`, do what that says instead.
 
 ## 1. Find the page
 
-Match the argument against `docs/build-guide/pages/INDEX.md` (Page or Web address; case and dashes
+Match the argument against `docs/build-kit/pages/INDEX.md` (Page or Web address; case and dashes
 ignored). No match, or two: list the closest rows and ask. No argument: the page marked `Built` or
 `In progress`; if there are several, ask which. A page with no section `Built`: say so and stop.
 
@@ -38,6 +40,7 @@ Never while another agent is editing files. Start **one** `flux:qa-agent` with t
 - **Sections:** "all", or the ones the user named
 - **Check everything:** yes only if the user said so, else no (what already passed and has not changed
   is skipped)
+- **Finish the page:** yes only from `/flux:build-page` or `/flux:start`, else no
 - **Answers:** decisions the user made about the last report's "Left for you"
 
 ## 4. Read its report
@@ -45,7 +48,8 @@ Never while another agent is editing files. Start **one** `flux:qa-agent` with t
 - `STATUS: question`: ask the user in plain words, then continue the **same** agent (`SendMessage`)
   with the answer.
 - `STATUS: done`: check that the report file exists and the plan has its `QA:` line. If either is
-  missing, continue the same agent once and ask it to finish.
+  missing, continue the same agent once and ask it to finish. With **Finish the page: yes** and a ✅ or ⚠, the
+  plan and INDEX.md must say `Complete` too.
 
 ## 5. Tell the user
 
@@ -57,7 +61,7 @@ Fixed <n> problems, for example:
 - <the 3 most important, one plain line each>
 Left for you: <n>
 - <each one in one line, with who decides>
-Full report: docs/build-guide/pages/qa/<file>
+Full report: docs/build-kit/pages/qa/<file>
 ```
 
 Do not paste the whole report into the chat, and never ask the user to check the page themselves.

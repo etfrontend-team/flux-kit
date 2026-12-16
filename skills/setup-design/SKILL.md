@@ -1,13 +1,13 @@
 ---
 name: setup-design
-description: Set up a client's design once, before any page is built — reads the colours, fonts, sizes, headings and buttons from Figma, writes them into the CSS and docs/build-guide/DESIGN-TOKENS.md, and writes the page map (docs/build-guide/pages/INDEX.md) and an empty block list (BLOCKS.md). Usage `/flux:setup-design <figma link>` (start, or add another Figma file), `/flux:setup-design` (continue where it stopped) or `/flux:setup-design refresh` (rescan after the designer changes colours, fonts or pages). Use when starting a new client, when the design-token gate is closed, or when the user shares a new Figma file for the site.
+description: Set up a client's design once, before any page is built — reads the colours, fonts, sizes, headings and buttons from Figma, writes them into the CSS and docs/build-kit/DESIGN-TOKENS.md, and writes the page map (docs/build-kit/pages/INDEX.md) and an empty block list (BLOCKS.md). Usage `/flux:setup-design <figma link>` (start, or add another Figma file), `/flux:setup-design` (continue where it stopped) or `/flux:setup-design refresh` (rescan after the designer changes colours, fonts or pages). Use when starting a new client, when the design-token gate is closed, or when the user shares a new Figma file for the site.
 ---
 
 # /flux:setup-design
 
 > **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md`,
 > `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names one, read it
-> there. This client's own files are in `docs/build-guide/` (`DESIGN-TOKENS.md`,
+> there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no
 > `## Starter build conventions` section, the project is not set up: tell the user to run
 > `/flux:setup-project` first, and stop.
@@ -19,7 +19,7 @@ runs it. Never skip or shorten a step because this skill was used.
 ## 0. Arguments
 
 - **`<figma link>` (one or more):**
-  - No `docs/build-guide/DESIGN-TOKENS.md` yet: a new setup. Start at T1 with these files.
+  - No `docs/build-kit/DESIGN-TOKENS.md` yet: a new setup. Start at T1 with these files.
   - DESIGN-TOKENS.md exists and the link's file key is **not** in its Sources: run FIGMA-TOKENS.md
     → "Adding a Figma file later" for that file, then add its pages to the page map (T8 step 1–7
     for that file only, appended under its own groups).
@@ -44,7 +44,7 @@ first file key (T1).
 
 ## 2. Work out the next step
 
-Read `docs/build-guide/DESIGN-TOKENS.md` (its Checklist) and `docs/build-guide/pages/INDEX.md`, then
+Read `docs/build-kit/DESIGN-TOKENS.md` (its Checklist) and `docs/build-kit/pages/INDEX.md`, then
 pick the **first** that applies:
 
 | State | Run | Stop for the user? |

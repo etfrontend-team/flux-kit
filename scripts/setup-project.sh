@@ -3,11 +3,12 @@
 # updates, never duplicates. Run by /flux:setup-project; by hand:
 #   sh <kit>/scripts/setup-project.sh [--new-client | --keep] [--remove-old-kit]
 #
-# 1. Finds an old copied kit (docs/build-guide/install.sh era) and, with --remove-old-kit, moves it away
+# 0. Moves this client's files from docs/build-guide/ (the folder's name before 1.5.0) to docs/build-kit/
+# 1. Finds an old copied kit (install.sh era) and, with --remove-old-kit, moves it away
 # 2. Copies the tools into scripts/ and adds their pnpm scripts -> pnpm visual:shoot, pnpm motion:probe
 # 3. Adds or refreshes the "Starter build conventions" section of CLAUDE.md
-# 4. Keeps docs/build-guide/ (this client's build files) and screenshots out of git
-# 5. Makes docs/build-guide/ for this client's files, and clears a previous client's files
+# 4. Keeps docs/build-kit/ (this client's build files) and screenshots out of git
+# 5. Makes docs/build-kit/ for this client's files, and clears a previous client's files
 #    (--new-client clears them anyway, --keep keeps them; only needed when it prints CHECK)
 # 6. Adds the live page that shows what each agent is doing -> /flux:live
 set -e
@@ -24,7 +25,7 @@ done
 
 KIT="$(cd "$(dirname "$0")/.." && pwd)"
 ROOT="$(pwd)"
-GUIDE="$ROOT/docs/build-guide"
+GUIDE="$ROOT/docs/build-kit"
 VERSION="$(node -p 'require(process.argv[1]).version' "$KIT/.claude-plugin/plugin.json" 2>/dev/null || echo "?")"
 
 if [ ! -f package.json ]; then
@@ -45,6 +46,31 @@ trash() {
   mv "$1" "$TRASH/$1"
 }
 
+# 0. The folder's name before 1.5.0. Both with client files: can't tell which is right, so a person decides.
+OLD_DIR="docs/build-guide"
+if [ -d "$OLD_DIR" ]; then
+  for f in pages ref-videos DESIGN-TOKENS.md RULES-ADJUSTMENTS.md; do
+    if [ -f "$GUIDE/$f" ] || [ -n "$(ls -A "$GUIDE/$f" 2>/dev/null)" ]; then
+      echo "STOP: $OLD_DIR/ and docs/build-kit/ are both here, and docs/build-kit/$f has files in it."
+      echo "  Nothing was changed. Keep the right one as docs/build-kit/, move the other away, and run this again."
+      exit 1
+    fi
+  done
+  # What is left in docs/build-kit/ can only be the live page and empty folders, which are made again below.
+  if [ -e "$GUIDE" ]; then trash docs/build-kit; fi
+  mv "$OLD_DIR" "$GUIDE"
+  # The notes name their own folder. Not the old kit's files: step 1 knows those by their fingerprint.
+  for f in "$GUIDE/DESIGN-TOKENS.md" "$GUIDE/RULES-ADJUSTMENTS.md" $(cd "$GUIDE" && find pages -name '*.md' 2>/dev/null | grep -v ' ' | sed 's|^|docs/build-kit/|'); do
+    if [ -f "$f" ] && grep -q "$OLD_DIR" "$f"; then
+      sed "s|$OLD_DIR|docs/build-kit|g" "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+    fi
+  done
+  echo "moved    $OLD_DIR/ -> docs/build-kit/ (the folder's new name, with all its files)"
+  left="$(grep -rIl "$OLD_DIR" src scripts/seed 2>/dev/null || true)"
+  if [ -n "$left" ]; then echo "NOTE: comments in these files still name $OLD_DIR/:"; echo "$left" | sed 's/^/  - /'; fi
+  echo
+fi
+
 # 1. Old kit: the copy-paste build guide put these in the project. The plugin replaces them, and
 #    project copies of the commands would hide the plugin's newer ones.
 OLD_SKILLS="setup-design build-page build-section fix-section fix-animation qa"
@@ -53,7 +79,7 @@ OLD_GUIDE="COMPONENT-GUIDE.md FIGMA-TOKENS.md CONTENT-MODEL.md FORMS.md LEARN.md
 old=""
 for s in $OLD_SKILLS; do [ -d ".claude/skills/$s" ] && old="$old .claude/skills/$s"; done
 for a in $OLD_AGENTS; do [ -f ".claude/agents/$a.md" ] && old="$old .claude/agents/$a.md"; done
-for g in $OLD_GUIDE; do [ -e "docs/build-guide/$g" ] && old="$old docs/build-guide/$g"; done
+for g in $OLD_GUIDE; do [ -e "docs/build-kit/$g" ] && old="$old docs/build-kit/$g"; done
 if [ -n "$old" ]; then
   if [ -n "$REMOVE_OLD" ]; then
     for f in $old; do trash "$f"; done
@@ -138,12 +164,12 @@ add_ignore() {
   fi
 }
 add_ignore "/.visual/" "pnpm visual:shoot and motion:probe output (local, re-made on every run)"
-# docs/build-guide/ is local only: its own .gitignore ("*") keeps the whole folder, and itself,
-# out of git, so the project's root .gitignore needs no build-guide lines.
+# docs/build-kit/ is local only: its own .gitignore ("*") keeps the whole folder, and itself,
+# out of git, so the project's root .gitignore needs no line for it.
 mkdir -p "$GUIDE"
 if [ ! -f "$GUIDE/.gitignore" ] || ! grep -qx '\*' "$GUIDE/.gitignore"; then
   printf '# Local only: keeps this folder (and this file) out of git. Written by /flux:setup-project.\n*\n' > "$GUIDE/.gitignore"
-  echo "docs/build-guide/.gitignore  added (the folder stays out of git)"
+  echo "docs/build-kit/.gitignore  added (the folder stays out of git)"
 fi
 
 # 5. This client's files: pages/ (page plans, INDEX.md, BLOCKS.md, QA reports), ref-videos/,
@@ -163,8 +189,8 @@ clear_client_files() {
   echo "cleared  previous client's files:"
   for f in $CLIENT_FILES; do
     if [ -e "$GUIDE/$f" ]; then
-      trash "docs/build-guide/$f"
-      echo "  - docs/build-guide/$f"
+      trash "docs/build-kit/$f"
+      echo "  - docs/build-kit/$f"
     fi
   done
   echo "  moved to $TRASH; the computer empties that folder by itself"
@@ -188,16 +214,16 @@ elif [ -n "$installed_in" ]; then
 else
   echo "CHECK: these client files exist, and this setup can't tell whose they are:"
   for f in $CLIENT_FILES; do
-    if [ -e "$GUIDE/$f" ]; then echo "  - docs/build-guide/$f"; fi
+    if [ -e "$GUIDE/$f" ]; then echo "  - docs/build-kit/$f"; fi
   done
   echo "  Old client's files:   add --new-client   (clears them)"
   echo "  This project's work:  add --keep         (keeps them; won't ask again)"
 fi
 mkdir -p "$GUIDE/pages" "$GUIDE/ref-videos"
 
-# 6. The live page (docs/build-guide/live/): the kit's hooks only record activity when it exists.
+# 6. The live page (docs/build-kit/live/): the kit's hooks only record activity when it exists.
 if CLAUDE_PROJECT_DIR="$ROOT" node "$KIT/live/live.mjs" init; then
-  echo "live     docs/build-guide/live/index.html ready (/flux:live opens it)"
+  echo "live     docs/build-kit/live/index.html ready (/flux:live opens it)"
 fi
 
 echo

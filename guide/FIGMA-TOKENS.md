@@ -10,18 +10,18 @@ them instead of reading them out of Figma again.
 ## The gate: tokens first, then build
 
 **No section or page build starts until all five boxes are ticked.** The boxes live in the
-"Checklist" block at the top of `docs/build-guide/DESIGN-TOKENS.md`. Claude ticks each one as the step finishes.
+"Checklist" block at the top of `docs/build-kit/DESIGN-TOKENS.md`. Claude ticks each one as the step finishes.
 
 - [ ] **1. Files listed:** every Figma file for the site is in the Sources table, with its link and
       the pages that are the real design.
 - [ ] **2. Pages scanned:** every listed page has been scanned (Script B).
 - [ ] **3. Flags decided:** every flagged value is decided (keep or merge), with the reason written down.
 - [ ] **4. CSS written:** colours, fonts, sizes, H1–H6 and buttons are in the CSS files.
-- [ ] **5. Record complete:** `docs/build-guide/DESIGN-TOKENS.md` holds the final lists and the Sources table.
+- [ ] **5. Record complete:** `docs/build-kit/DESIGN-TOKENS.md` holds the final lists and the Sources table.
 
 **Before any build** (COMPONENT-GUIDE, section or page mode), Claude checks:
 
-1. Does `docs/build-guide/DESIGN-TOKENS.md` exist? If not, the gate is closed.
+1. Does `docs/build-kit/DESIGN-TOKENS.md` exist? If not, the gate is closed.
 2. Are all five boxes in its Checklist ticked? If not, the gate is closed.
 3. Is the Figma file being built listed in its Sources table? Compare the `fileKey` in the link.
    If not, the gate is closed for that file. Its tokens must be added first (see "Adding a Figma
@@ -35,22 +35,22 @@ them instead of reading them out of Figma again.
 > where it stopped).
 
 Skipping the gate is allowed only when the user explicitly says so. Then log it in
-`docs/build-guide/RULES-ADJUSTMENTS.md` as an `RA-n` entry, as with any relaxed rule.
+`docs/build-kit/RULES-ADJUSTMENTS.md` as an `RA-n` entry, as with any relaxed rule.
 
 ## In short (for the developer)
 
 | Step | Who | What happens |
 |---|---|---|
 | 1 | You | Sign in to the Figma connector (claude.ai → Settings → Connectors) and share the link of every Figma file for the site. |
-| 2 | Claude | Runs **Script A** once per file, all at the same time: lists each file's pages and any saved colour/text styles. Creates `docs/build-guide/DESIGN-TOKENS.md` with the Sources table and an unticked checklist. |
+| 2 | Claude | Runs **Script A** once per file, all at the same time: lists each file's pages and any saved colour/text styles. Creates `docs/build-kit/DESIGN-TOKENS.md` with the Sources table and an unticked checklist. |
 | 3 | You | Say which pages are the real design, per file. Skip pages like Cover, Archive, Old or WIP, because their leftovers would pollute the counts. |
 | 4 | Claude | Runs **Script B** on each chosen page of every file, all at the same time. Each one returns a short table, not the design. |
 | 5 | Claude | Merges all files into one report: colours, fonts, sizes, a proposed H1–H6 and buttons, with anything suspicious flagged and the file each value came from. |
 | 6 | You | Decide the flagged items: keep a value, or merge it into the nearest one. |
-| 7 | Claude | Writes the CSS once (`@theme`, headings, buttons), completes `docs/build-guide/DESIGN-TOKENS.md` and ticks the last box. The gate opens. |
-| 8 | Claude, then you | Writes the page map (`docs/build-guide/pages/INDEX.md`: every page and its Figma frames) and an empty block list (`BLOCKS.md`). You check the page names and addresses. From then on, `/flux:build-page <page>` needs no Figma link. |
+| 7 | Claude | Writes the CSS once (`@theme`, headings, buttons), completes `docs/build-kit/DESIGN-TOKENS.md` and ticks the last box. The gate opens. |
+| 8 | Claude, then you | Writes the page map (`docs/build-kit/pages/INDEX.md`: every page and its Figma frames) and an empty block list (`BLOCKS.md`). You check the page names and addresses. From then on, `/flux:build-page <page>` needs no Figma link. |
 
-After that, section builds match each Figma value against `docs/build-guide/DESIGN-TOKENS.md` and
+After that, section builds match each Figma value against `docs/build-kit/DESIGN-TOKENS.md` and
 the CSS, so the same colour or size is always the same token across the site.
 
 **Why a scan:** the scripts run *inside* Figma and read every layer's exact value, so nothing is
@@ -81,7 +81,7 @@ when asked in words.
 Run [Script A](#script-a--file-overview) as it stands, once per file, with each call's own
 `fileKey`. Send them in one message. Then:
 
-1. Create `docs/build-guide/DESIGN-TOKENS.md` from the [template](#design-tokensmd-template) with the Sources
+1. Create `docs/build-kit/DESIGN-TOKENS.md` from the [template](#design-tokensmd-template) with the Sources
    table filled in (file name, link, `fileKey`, every page) and the checklist unticked.
 2. Show the user the page list **per file** and ask **one** question: which pages are the real
    design? Write the answer in the Sources table (pages to scan / pages skipped) and tick box 1.
@@ -165,18 +165,18 @@ value. Copy values **exactly, never rounded** (COMPONENT-GUIDE, HTML rule 16).
 | Buttons | `component.css` → `.btn` + `.btn-<variant>` + `.btn-sm` | `.btn` holds what every button shares (font, case, tracking, `leading-none`, transition). Vertical padding = (Figma height − font size) ÷ 2, because Figma trims text to its cap height. Hover comes from the `State=Hover` variant. Every variant has a hover and a transition. |
 
 When the user has answered every flag, write each decision and its reason into
-`docs/build-guide/DESIGN-TOKENS.md` → Decisions, and tick box 3. Then write the CSS and tick box 4.
+`docs/build-kit/DESIGN-TOKENS.md` → Decisions, and tick box 3. Then write the CSS and tick box 4.
 
 ### T7 — Save the decisions
 
-Complete `docs/build-guide/DESIGN-TOKENS.md`: the final colour list (name → value → where it's used), font
+Complete `docs/build-kit/DESIGN-TOKENS.md`: the final colour list (name → value → where it's used), font
 families, the size list, the H1–H6 table (desktop / 1024 / mobile) and the button list. Then tick
 box 5 and tell the user the gate is open. Section builds (COMPONENT-GUIDE Step 1 and P4) read this
 file instead of asking Figma for colours and fonts again. Then run T8.
 
 ### T8 — Write the page map
 
-The scan has already walked every page, so list them now: `docs/build-guide/pages/INDEX.md`, one
+The scan has already walked every page, so list them now: `docs/build-kit/pages/INDEX.md`, one
 row per **page of the website** (not per section), with its desktop and phone frame IDs. The
 `/flux:build-page`, `/flux:build-section` and `/flux:fix-section` commands find pages through it, so the user
 never has to paste a Figma link. Sections are **not** listed here: each page's sections are
@@ -195,7 +195,7 @@ listed in its own plan file when that page is planned (COMPONENT-GUIDE P1).
    experience pages): note it above the group, so the first plan decides pages vs a collection
    with CONTENT-MODEL.md.
 5. Pages skipped in T1–T3 go in a **Skipped** table with the reason.
-6. Create `docs/build-guide/pages/BLOCKS.md`, empty, from the template below ("Page map and block list templates").
+6. Create `docs/build-kit/pages/BLOCKS.md`, empty, from the template below ("Page map and block list templates").
 7. Show the map and ask the user to check it: names, addresses, `Skip` and `Ask` rows.
 
 Templates and status values: "Page map and block list templates" below.
@@ -213,7 +213,7 @@ A new file (say, a microsites design arrives after the main site) closes the gat
 file** until its tokens are in:
 
 1. Add it to the Sources table, then run Script A and Script B on **that file only**.
-2. Report only what is **new or different** compared with `docs/build-guide/DESIGN-TOKENS.md`, and flag it.
+2. Report only what is **new or different** compared with `docs/build-kit/DESIGN-TOKENS.md`, and flag it.
 3. After the decisions, add the new tokens to the CSS and to this file. Mark the file's row
    "complete" with the date.
 
@@ -221,7 +221,7 @@ The other files' tokens are not scanned again.
 
 ### When the design changes
 
-Re-run Script B on only the changed page and compare it with `docs/build-guide/DESIGN-TOKENS.md`. Update the
+Re-run Script B on only the changed page and compare it with `docs/build-kit/DESIGN-TOKENS.md`. Update the
 "Scanned on" date in Sources.
 
 ### DESIGN-TOKENS.md template

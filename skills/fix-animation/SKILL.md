@@ -7,24 +7,27 @@ description: Build or fix an animation so it moves exactly like the designer's r
 
 > **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md`,
 > `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names one, read it
-> there. This client's own files are in `docs/build-guide/` (`DESIGN-TOKENS.md`,
+> there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no
 > `## Starter build conventions` section, the project is not set up: tell the user to run
 > `/flux:setup` first, and stop.
 
-You are the **manager**: the agent does the work, you talk to the user. It cannot ask them anything.
+You are the **manager**: the agent does the work, you talk to the user. It cannot ask them anything. Never
+build or fix a movement yourself.
 
 **Live page:** start with `node "${CLAUDE_PLUGIN_ROOT}/live/live.mjs" open --once` from the project's
-root. If it fails, go on without it.
+root. If it fails, go on without it;
+if it prints `STOP`, do what that says instead.
 
 ## 1. Find the rows
 
-1. Match the page in `docs/build-guide/pages/INDEX.md` (no match, or two: list the closest and ask) and
-   read its plan file (`docs/build-guide/pages/<slug>.md`).
+1. Match the page in `docs/build-kit/pages/INDEX.md` (no match, or two: list the closest and ask) and
+   read its plan file (`docs/build-kit/pages/<slug>.md`). "Header", "footer" or "menu": the plan file is
+   `pages/header-footer.md`, and the page is `Header and footer`.
 2. Take the notes rows with Phase `animation` that are still `To do`, or the row or section the user
    named (a section with several rows takes them all, `Done` ones too). Nothing to do: say so and stop.
-3. No notes table: COMPONENT-GUIDE P1b fills it first, in this chat. An animation the user asks for that
-   has no row gets a new row first, with their words and every reference in full.
+3. No notes table, or an animation the user asks for that has no row: the animation agent adds it first.
+   Pass on the user's words and every reference in full.
 
 **Never ask about a library difference.** Whatever the reference uses (GSAP, Webflow, CSS, Framer…), the
 agent rebuilds the motion in this project's own library.
@@ -43,7 +46,7 @@ write out:
 
 - **Kit folder:** `${CLAUDE_PLUGIN_ROOT}`
 - **Page:** name, web address, plan file path
-- **Rows:** each row in full, and whether to redo it if it is already `Done`
+- **Rows:** each row in full, and whether to redo it if it is already `Done`; or "no row yet"
 - **Extra:** reference URLs or videos and what the user wants changed, in their words
 - **Answers:** what the user decided about rows marked `Asked`
 

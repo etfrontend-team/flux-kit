@@ -1,10 +1,10 @@
 // The live page: shows in the browser what the manager (main chat) and each agent are doing.
 //
 //   node live.mjs              one hook event on stdin (hooks/hooks.json calls this)
-//   node live.mjs init         make docs/build-guide/live/ in the project; this switches it on
+//   node live.mjs init         make docs/build-kit/live/ in the project; this switches it on
 //   node live.mjs open [--once]  init, then open the page (--once: not if opened in the last 12h)
 //
-// It writes docs/build-guide/live/state.js, which the page (index.html beside it) reloads every
+// It writes docs/build-kit/live/state.js, which the page (index.html beside it) reloads every
 // 1.5 seconds. No server and no network: everything stays on this computer. Commands, prompts and
 // file contents are never saved, only plain words such as "Editing Hero.tsx".
 import { spawn } from 'node:child_process'
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 
 const NOW = Date.now()
 const ROOT = process.env.CLAUDE_PROJECT_DIR || process.cwd()
-const GUIDE = path.join(ROOT, 'docs/build-guide')
+const GUIDE = path.join(ROOT, 'docs/build-kit')
 const LIVE = path.join(GUIDE, 'live')
 const STATE = path.join(LIVE, 'state.js')
 const LOCK = path.join(LIVE, '.lock')
@@ -26,6 +26,7 @@ const KIT_COMMANDS = /^\/?(?:flux:)?(start|setup|setup-project|setup-design|buil
 // Keep them the same as BOX in index.html and "Who does what" in README.md.
 const NAMES = {
   'setup-agent': 'Setup agent',
+  'plan-agent': 'Plan agent',
   'section-builder': 'Build agent',
   'animation-agent': 'Animation agent',
   'qa-agent': 'QA agent',
@@ -158,7 +159,7 @@ function readProgress() {
 
 // ---------- State file ----------
 
-const fresh = () => ({ root: ROOT, project: path.basename(ROOT), owner: '', manager: { state: 'idle', doing: '', since: NOW }, command: null, needs: null, agents: [], pending: [], feed: [], plans: {}, page: '', openedAt: 0 })
+const fresh = () => ({ root: ROOT, project: path.basename(ROOT), owner: '', manager: { state: 'idle', doing: '', since: NOW }, command: null, needs: null, agents: [], pending: [], feed: [], page: '', openedAt: 0 })
 
 function load() {
   try {
@@ -206,31 +207,6 @@ function step(who, text) {
   if (!text || text === who.doing) return
   who.steps = [...(who.steps || []), { t: NOW, text }].slice(-5)
   who.doing = text
-}
-
-/**
- * Keeps how a page was planned. The manager's own steps start again with every message, so without
- * this the Plan box would be empty once the sections are being built. Planning starts with the first
- * edit of the page's plan file and ends when one of the kit's agents starts.
- */
-function notePlan(s, tool, input) {
-  s.plans ??= {} // a state file from an older kit has none
-  const open = Object.values(s.plans).find((p) => !p.end)
-  if (open) {
-    // The manager builds the header and footer itself, so no agent start ends that plan: its first code edit does.
-    if (open === s.plans['header-footer'] && /^(Edit|Write)$/.test(tool) && /\/src\//.test(input.file_path ?? '')) {
-      open.end = NOW
-      return
-    }
-    if (tool !== 'Agent') step(open, s.manager.doing)
-    return
-  }
-  const file = /^(Edit|Write)$/.test(tool) && path.relative(path.join(GUIDE, 'pages'), String(input.file_path ?? ''))
-  const slug = file && /^[\w-]+\.md$/.test(file) && !/^(INDEX|BLOCKS)\.md$/.test(file) ? file.slice(0, -3) : ''
-  const page = slug && s.progress?.pages.find((p) => p.slug === slug)
-  // Later edits only tick off what is built, so they are not planning.
-  if (!slug || s.plans[slug] || page?.plan?.sections.some((x) => x.status === 'built') || /^(built|complete)/i.test(page?.status ?? '')) return
-  s.plans[slug] = { start: s.manager.since, end: 0, doing: s.manager.doing, steps: [...(s.manager.steps || [])] }
 }
 
 const say = (s, who, text, kind = '') => s.feed.push({ t: NOW, who, text, kind })
@@ -308,7 +284,7 @@ function commandOf(e) {
 /** A file of this site. The live page's own files and Claude's settings are not. */
 function inProject(file) {
   const rel = path.relative(ROOT, String(file ?? ''))
-  return Boolean(file) && !rel.startsWith('..') && !path.isAbsolute(rel) && !/^(\.claude|docs\/build-guide\/live)(\/|$)/.test(rel)
+  return Boolean(file) && !rel.startsWith('..') && !path.isAbsolute(rel) && !/^(\.claude|docs\/build-kit\/live)(\/|$)/.test(rel)
 }
 
 /**
@@ -372,7 +348,6 @@ function handle(s, e) {
   // about the site (s.turn). Until then nothing changes here, and an open question stays open.
   const begin = () => {
     s.turn = true
-    s.part = ''
     if (!s.needs?.agent) s.needs = null
     s.manager = { ...s.manager, steps: [], since: NOW }
   }
@@ -433,13 +408,7 @@ function handle(s, e) {
         break
       }
       const text = doing(e.tool_name, input)
-      if (main) {
-        // Which of the two it builds now. Files that name neither belong to the one before.
-        const code = /^(Edit|Write)$/.test(e.tool_name) && /\/src\//.test(input.file_path ?? '') ? path.basename(input.file_path) : ''
-        if (code) s.part = /footer|newsletter/i.test(code) ? 'footer' : /header|nav|menu/i.test(code) ? 'header' : s.part || ''
-        manager('working', text || s.manager.doing)
-        notePlan(s, e.tool_name, input)
-      }
+      if (main) manager('working', text || s.manager.doing)
       else if (agent && !agent.end) step(agent, text)
       break
     }
@@ -460,7 +429,6 @@ function handle(s, e) {
       const from = i < 0 ? {} : s.pending.splice(i, 1)[0]
       const a = { id: e.agent_id, type, name: nameOf(type), job: from.job || '', by: from.by || '', session: e.session_id, start: NOW, end: 0, doing: 'Getting ready', result: '' }
       s.agents.push(a)
-      if (NAMES[type]) for (const p of Object.values(s.plans ?? {})) if (!p.end) p.end = NOW
       say(s, a.name, `Started${taskOf(a)}`, 'start')
       break
     }
@@ -525,6 +493,11 @@ function init() {
 }
 
 const [mode, flag] = process.argv.slice(2)
+// Before 1.5.0 the folder was docs/build-guide/. Making docs/build-kit/ beside it would hide the client's plans.
+if (mode && !fs.existsSync(GUIDE) && fs.existsSync(path.join(ROOT, 'docs/build-guide'))) {
+  console.log("STOP: this project's plans are still in docs/build-guide/, the folder's old name. Do nothing else first: tell the user to run /flux:update, which moves them to docs/build-kit/.")
+  process.exit(1)
+}
 if (mode === 'init' || mode === 'open') {
   init()
   let show = mode === 'open'

@@ -5,12 +5,14 @@ description: The one command that builds a client's whole site - the manager. Wo
 
 # /flux:start
 
-You are the **manager** of the whole site. You plan, start the agents one after the other, keep the
-records and talk to the user. The agents do the work and cannot talk to the user. This command holds no
-build rules of its own: each step below follows the command that does, in full.
+You are the **manager** of the whole site. You talk to the user and run the agents, one after the other.
+**You never do their work yourself**: no Figma, no plan, no code, no fix, however small. Read "The manager's
+rule" in `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md` first; it holds for this whole run. This command
+has no build rules of its own: each step below follows the command that does, in full.
 
 **Live page:** start with `node "${CLAUDE_PLUGIN_ROOT}/live/live.mjs" open --once` from the project's
-root (the folder with `package.json`; if there is none, say so and stop). If it fails, go on without it.
+root (the folder with `package.json`; if there is none, say so and stop). If it fails, go on without it;
+if it prints `STOP`, do what that says instead.
 
 ## 1. Where are we?
 
@@ -18,9 +20,9 @@ Always from the files, never from memory. Take the **first** row that applies:
 
 | The files say | Do |
 |---|---|
-| `CLAUDE.md` has no `## Starter build conventions`, or `docs/build-guide/DESIGN-TOKENS.md` is missing or has an unticked box, or `docs/build-guide/pages/INDEX.md` is missing, or the user gave a Figma link that is not in its Sources | **Setup** (2) |
+| `CLAUDE.md` has no `## Starter build conventions`, or `docs/build-kit/DESIGN-TOKENS.md` is missing or has an unticked box, or `docs/build-kit/pages/INDEX.md` is missing, or the user gave a Figma link that is not in its Sources | **Setup** (2) |
 | The user named a page | **That page** (3) |
-| A page is `In progress`, `Planned`, or `Built` but not `Complete` | **That page** (3) |
+| A page is `In progress`, `Planned`, or `Built` but not `Complete`, or its plan file in `docs/build-kit/pages/` says `Status: Draft` | **That page** (3) |
 | A page is `Not started` | **The first one**, top to bottom in INDEX.md (3) |
 | Only `Complete`, `Skip` and `Ask` rows are left | **The end** (4) |
 
@@ -35,9 +37,11 @@ done, go straight back to 1.
 
 Follow `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md` for the page, from its gates to its hand-over:
 
-1. header and footer, the first time only;
-2. the plan, which the user approves;
-3. a **build agent** (`flux:section-builder`) for each section, one after the other;
+1. the first time only, the header and footer: the **plan agent** plans them, the user approves, and a
+   **build agent** builds the header, then another one the footer;
+2. the **plan agent** (`flux:plan-agent`) for the page, whose plan the user approves;
+3. a **build agent** (`flux:section-builder`) for each section, one after the other, and a last one to
+   finish the page;
 4. the **animation agent**;
 5. the **QA agent**.
 
@@ -57,7 +61,7 @@ Tell the user the site's pages are built, and list in plain words:
 
 - `Ask` rows in INDEX.md: what is unclear, one question for each;
 - what each QA report left for a person;
-- content and videos still missing (each plan's P7 list).
+- content and videos still missing (each plan's list of real content).
 
 Putting the site live is not part of this command: never deploy, migrate staging or production, or push.
 
