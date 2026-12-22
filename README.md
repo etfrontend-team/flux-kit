@@ -81,7 +81,7 @@ Closed it? Type `/flux:live`.
 | `/flux:fix-section home hero heading too big on phone` | Fixes a section that looks wrong |
 | `/flux:fix-animation home` | Makes the animations match the designer's reference |
 | `/flux:qa home` | Checks a page, fixes problems and writes a report |
-| `/flux:learn` | Shows you what the agents learned from corrected mistakes and sends the lessons to the kit. You rarely need it: see "The agents learn" below |
+| `/flux:learn` | Shows you what the agents learned from corrected mistakes. The lessons you approve go into the kit, so the mistake is not made again in any project |
 
 **Manage the kit**
 
@@ -104,22 +104,6 @@ You only talk to the main chat. It gives the work to these agents:
 | Build agent | Builds and fixes the sections |
 | Animation agent | Adds the animations |
 | QA agent | Checks the page and fixes problems |
-
----
-
-## The agents learn
-
-When a mistake is corrected (by you, or by the QA agent), the agent writes a short lesson: what went wrong,
-why, and what to do next time.
-
-1. **In this project, at once.** The lesson is saved in `docs/build-kit/LESSONS-INBOX.md` and every agent
-   reads it before it starts. You do nothing.
-2. **In every project, after one click.** When a page is finished, the kit sends the new lessons to the
-   kit's GitHub repository as a pull request. Someone opens it on GitHub and presses **Merge**. A lesson
-   that looks wrong can be changed or removed there first.
-3. Everyone types `/flux:update`, and their agents have the lessons too.
-
-Sending needs the GitHub tool, once per computer: `brew install gh`, then `gh auth login`.
 
 ---
 

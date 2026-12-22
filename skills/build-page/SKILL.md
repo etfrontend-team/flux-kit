@@ -185,11 +185,6 @@ and ask it to write it.
 ## 4. Hand over
 
 End with what was done, the `/flux:qa` summary (what it fixed, what is left, the report path), anything waiting on the user (approvals, private links, missing content
-videos, conflicts, every notes row marked `Asked`), the lessons line (below), and the next command, e.g. *"Next: `/flux:build-page stay`"*. Never tell the user to start a new chat; the
+videos, conflicts, every notes row marked `Asked`), one line when the agents' reports had `LESSONS-NEW` (*"The
+agents wrote down n draft lessons. `/flux:learn` shows them to you."*), and the next command, e.g. *"Next: `/flux:build-page stay`"*. Never tell the user to start a new chat; the
 next run resumes from the files, in this chat or any other.
-
-**Lessons, before the hand-over.** When the page is `Complete`, or the run stops with nothing more it can
-do on this page, follow `${CLAUDE_PLUGIN_ROOT}/skills/learn/SKILL.md` → "Automatic". This is the one job
-the manager does itself: it sends this project's draft lessons to the kit's repository as a pull request,
-without asking, and gives you the line for the hand-over. It never touches the website, and a failure
-there never stops the hand-over.

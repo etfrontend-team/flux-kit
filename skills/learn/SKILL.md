@@ -1,6 +1,6 @@
 ---
 name: learn
-description: Review the draft lessons the agents wrote down while building, fixing and checking, and send the ones the user approves to the Flux kit, so the same mistake is not made again in any chat, on any teammate's computer or in any project. Usage `/flux:learn` (review the drafts) or `/flux:learn <a lesson in your own words>` (add one yourself, then review). `/flux:build-page` and `/flux:start` run its automatic part by themselves when a page is finished. Use when the user asks to train or teach the agents, to save a lesson or a correction for next time, or to see what the agents learned.
+description: Review the draft lessons the agents wrote down while building, fixing and checking, and send the ones the user approves to the Flux kit, so the same mistake is not made again in any chat, on any teammate's computer or in any project. Usage `/flux:learn` (review the drafts) or `/flux:learn <a lesson in your own words>` (add one yourself, then review). Use when the user asks to train or teach the agents, to save a lesson or a correction for next time, or to see what the agents learned.
 ---
 
 # /flux:learn
@@ -9,14 +9,9 @@ description: Review the draft lessons the agents wrote down while building, fixi
 > the formats; one file for each kind of agent). This project's drafts are in
 > `docs/build-kit/LESSONS-INBOX.md`.
 
-You do this command yourself; there is no agent for it. It changes only the inbox file and opens a pull
-request on the kit's repository. It never changes the website. No lesson is in the kit until a person
-merges that pull request.
-
-**Two ways to run it:**
-
-- **By hand** (`/flux:learn`): sections 1 to 6. The user sees each lesson and decides.
-- **Automatic** (when a page is finished; see "Automatic" at the end): the same, without asking.
+You do this command yourself; there is no agent for it. It changes only the inbox file, and, with the
+user's yes, opens a pull request on the kit's repository. It never changes the website, and no lesson
+reaches the kit that the user did not approve.
 
 ## 1. Read
 
@@ -51,20 +46,15 @@ Ask once more, naming the number of lessons and the repository (the `repository`
 
 ```sh
 gh auth status
-DIR="$(mktemp -d)" && gh repo clone <owner>/<repo> "$DIR"
-gh pr list --repo <owner>/<repo> --state open --search "Lessons: in:title" --json number,headRefName,url
+DIR="$(mktemp -d)" && gh repo clone <owner>/<repo> "$DIR" -- --depth 1
+git -C "$DIR" checkout -b lessons-<YYYY-MM-DD>
 ```
-
-**One open lessons pull request at a time**, so two never clash. The list shows one: add to it
-(`git -C "$DIR" checkout <its headRefName>`, and after the push add a comment to it with the new rules).
-The list is empty: start a new branch, `git -C "$DIR" checkout -b lessons-<YYYYMMDD-HHMM>`, and give the
-new pull request a title that starts with `Lessons:`.
 
 In that copy, add each lesson at the end of `lessons/<plan | build | animation | qa>.md` in the README's
 format, with the next free ID (remove the "No lessons yet" line with the first one), and add the dates
 to the **Seen** lines of lessons that came back. A file that would pass 30 lessons: say so in the pull
 request and name the ones that could graduate. Then commit, push the branch and open the pull request
-(`gh pr create`): the title is `Lessons: <how many> for <which agents>`; the text lists each rule in one
+(`gh pr create`): the title says how many lessons and for which agents; the text lists each rule in one
 line.
 
 - Change only files in `lessons/`. Never push to the main branch, and never merge the pull request.
@@ -83,19 +73,3 @@ In the inbox, change each entry's `Draft` to `Sent (<pull request link>)`, `Appr
 
 A few plain lines: how many lessons were sent, the pull request link, and that the agents use them once
 the pull request is merged and each person has run `/flux:update` and opened a new chat.
-
-## Automatic (when a page is finished)
-
-`/flux:build-page` and `/flux:start` follow this before their hand-over. The owner of the kit gave a
-standing yes to these pull requests (2026-12-22), so nothing here is asked. It must never stop or slow
-the page: anything that fails is said in one line and left for the next run.
-
-1. Section 1, steps 1 and 2. No entry marked `Draft` or `Seen again`: do nothing, say nothing.
-2. Section 2. A draft that cannot be made general stays where it is, marked
-   `Kept in this project (<reason>)`: the agents here still follow it, and it is not sent.
-3. Skip section 3. Do section 4 without its question, and with these limits: one attempt, only files in
-   `lessons/`, never a merge. `gh` missing, not signed in or refused: leave the entries `Draft`, write no
-   other file, and say "the lessons could not be sent; `/flux:learn` sends them".
-4. Section 5.
-5. One line in the hand-over: "<n> lessons sent to the kit: <pull request link>. Merge it on GitHub to
-   give them to every project; reword or remove one there first if it is wrong."
