@@ -22,8 +22,8 @@ library maps onto ours). `pnpm motion:probe --help` lists the tool's options.
 lesson that applies to a row, do what its **Check** line says; a lesson that is broken is a finding, with
 the lesson's ID in `what`. The designer's reference always wins over a lesson.
 
-**This project's own lessons:** then read `docs/build-kit/LESSONS-INBOX.md`, if it is there, and check
-every entry for `animation` that is not marked `Rejected` in the same way.
+**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there, and check
+every entry for `animation` that is not marked `Rejected` or `In the kit` in the same way.
 
 ## Your input
 

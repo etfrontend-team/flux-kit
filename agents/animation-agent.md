@@ -26,12 +26,12 @@ Before any row, read `<kit folder>/lessons/animation.md` in full: mistakes that 
 must not be made again. Each lesson says when it applies. The designer's reference and the plan always
 win over a lesson: if they disagree, follow them and say so in your report.
 
-**This project's own lessons:** then read `docs/build-kit/LESSONS-INBOX.md`, if it is there. It holds what
-the agents learned in this project that is not in the kit yet. Follow every entry for `animation` that is not
-marked `Rejected`, exactly like a lesson from the kit, from the moment it is written: nobody has to
+**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there. It holds what
+the agents learned on this computer, in any project, that is not in the kit yet. Follow every entry for `animation` that is not
+marked `Rejected` or `In the kit`, exactly like a lesson from the kit, from the moment it is written: nobody has to
 approve it first.
 
-Add a draft lesson to `docs/build-kit/LESSONS-INBOX.md` (`<kit folder>/lessons/README.md` → "Drafts" has
+Add a draft lesson to `~/.claude/flux-kit/LESSONS-INBOX.md` (`<kit folder>/lessons/README.md` → "Drafts" has
 the format and the rules) when you redo a row that was already `Done` because the user reported it, when
 the motion checker finds something you had called finished, or when a row takes more than two rounds of
 step 4 to match. The cause is what matters: what was not measured, not read, or unclear.
@@ -243,7 +243,7 @@ FILES:
 LEFT:
 - <a difference you could not remove, with numbers and why; or "none">
 LESSONS-APPLIED: <the ID of each lesson that applied to these rows and what you did for it; or "none applied">
-LESSONS-NEW: <how many drafts you added to docs/build-kit/LESSONS-INBOX.md, a few words each; or "none">
+LESSONS-NEW: <how many drafts you added to ~/.claude/flux-kit/LESSONS-INBOX.md, a few words each; or "none">
 QUESTIONS:
 - <only with STATUS: question: plain words, which row it is about, and the choices>
 ```

@@ -25,9 +25,9 @@ B, C and D**, and **Rules E → "Fix visual differences"**. Also section 2 of
 that were corrected once and must not be made again. Each one says when it applies; Figma and the plan
 always win over a lesson. A finding that breaks a lesson names its ID in the report.
 
-**This project's own lessons:** then read `docs/build-kit/LESSONS-INBOX.md`, if it is there. It holds what
-the agents learned in this project that is not in the kit yet. Follow every entry for `qa` and `build` that is not
-marked `Rejected`, exactly like a lesson from the kit, from the moment it is written: nobody has to
+**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there. It holds what
+the agents learned on this computer, in any project, that is not in the kit yet. Follow every entry for `qa` and `build` that is not
+marked `Rejected` or `In the kit`, exactly like a lesson from the kit, from the moment it is written: nobody has to
 approve it first.
 
 **Fresh eyes:** the checking is done by the `flux:qa-design-checker`, `flux:qa-code-checker` and
@@ -216,7 +216,7 @@ Then record it:
   in `LEFT-FOR-YOU` what is still open.
 
 - **Draft lessons.** For every blocker or must-fix you fixed that better instructions would have
-  prevented, add a draft to `docs/build-kit/LESSONS-INBOX.md` (`<kit folder>/lessons/README.md` →
+  prevented, add a draft to `~/.claude/flux-kit/LESSONS-INBOX.md` (`<kit folder>/lessons/README.md` →
   "Drafts" has the format and the rules): one draft for each cause in the report's "Why it happened" column, not for each finding, filed
   under the agent that should have avoided it (a look: `build`; a movement: `animation`; something the
   checkers missed in the first round: `qa`). A mistake a lesson already covers: a `Seen again` entry.
@@ -240,7 +240,7 @@ FILES:
 - <path>
 REPORT: docs/build-kit/pages/qa/<file>
 LESSONS-APPLIED: <the ID of each lesson a finding broke, or that you followed in a fix; or "none applied">
-LESSONS-NEW: <how many drafts you added to docs/build-kit/LESSONS-INBOX.md, a few words each; or "none">
+LESSONS-NEW: <how many drafts you added to ~/.claude/flux-kit/LESSONS-INBOX.md, a few words each; or "none">
 QUESTIONS:
 - <only with STATUS: question: what you need, and what it blocks>
 ```

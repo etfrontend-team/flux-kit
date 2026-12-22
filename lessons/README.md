@@ -39,17 +39,18 @@ spacing mistake QA fixed is a lesson for `build`.
 
 IDs: `P-n` plan, `B-n` build, `A-n` animation, `Q-n` QA, numbered in order and never reused.
 
-## Drafts (in each project)
+## Drafts (on each computer)
 
-Agents never write here. They add a **draft** at the end of the project's
-`docs/build-kit/LESSONS-INBOX.md` (make the file, with the heading `# Lessons inbox`, if it is not
-there). **A draft works at once in its own project:** every agent reads the inbox before it starts and
-follows each entry that is not `Rejected`, so nobody has to approve it first. Reaching the kit, and so
-every other project, is a second step (below).
+Agents never write here. They add a **draft** at the end of `~/.claude/flux-kit/LESSONS-INBOX.md`, a file in
+the user's home folder that every Flux project on the computer shares (make the folder and the file, with
+the heading `# Lessons inbox`, if they are not there). **A draft works at once, in every project on that
+computer:** every agent reads the inbox before it starts and follows each entry that is not `Rejected` or
+`In the kit`, so nobody has to approve it first. Because projects of different clients share the file, a
+draft never names a client. Reaching the kit, and so every other computer, is a second step (below).
 
 ```markdown
 ### <YYYY-MM-DD> · <plan | build | animation | qa> · Draft
-- **Where:** <page, section or row>
+- **Where:** <the kind of page, section or row; never a client's name>
 - **What went wrong:** <with numbers: Figma or reference value against ours>
 - **Why:** <the cause: what was not read, not measured, unclear in the instructions, or not checked>
 - **Rule:** <what to do next time, following the rules above>
@@ -73,12 +74,12 @@ something, or a one-off slip the agent's own check caught in the first round.
 
 ## The life of a lesson
 
-1. **Draft** in a project's inbox. The agents of that project follow it from that moment.
-2. **Sent:** when a page is finished, the manager sends the drafts to the kit's repository as a pull
-   request, without asking (`skills/learn/SKILL.md` → "Automatic"). `/flux:learn` does the same by hand,
-   showing each one to the user first.
-3. **Lesson** in a file here, once a person merged that pull request. Merging is the review: reword or
-   remove a lesson in the pull request before merging it.
+1. **Draft** in the computer's inbox. The agents follow it from that moment, in every Flux project on
+   that computer.
+2. **Sent:** when the user chooses, `/flux:learn` shows the drafts, and sends the ones the user keeps to
+   the kit's repository as a pull request. Nothing is ever sent by itself.
+3. **Lesson** in a file here, once that pull request is merged. Everyone has it after `/flux:update`, and
+   `/flux:learn` then marks the inbox entry `In the kit`.
 4. **Seen again** after it was written: the note does not work. Move it into the agent's own steps
    (`agents/*.md`) or the guide, at the step where the decision is made; and if it can be measured, into
    the tool (`tools/`), which checks it every time.

@@ -54,8 +54,8 @@ Exceptions written in `docs/build-kit/RULES-ADJUSTMENTS.md` are allowed: do not 
 mistakes that were made before. For each lesson about code that applies, do what its **Check** line
 says; a lesson that is broken is a finding, with the lesson's ID in `rule`.
 
-**This project's own lessons:** then read `docs/build-kit/LESSONS-INBOX.md`, if it is there, and check
-every entry for `build` and `qa` that is not marked `Rejected` in the same way.
+**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there, and check
+every entry for `build` and `qa` that is not marked `Rejected` or `In the kit` in the same way.
 
 ## What you return (exactly this format, nothing else)
 

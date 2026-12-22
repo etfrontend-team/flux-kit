@@ -107,6 +107,21 @@ You only talk to the main chat. It gives the work to these agents:
 
 ---
 
+## The agents learn
+
+When a mistake is corrected (by you, or by the QA agent), the agent writes a short lesson: what went wrong,
+why, and what to do next time.
+
+1. **On your computer, at once.** The lesson is saved in `~/.claude/flux-kit/LESSONS-INBOX.md`. Every agent
+   reads it before it starts, in every Flux project on your computer. You do nothing.
+2. **For the team, when you choose.** Type `/flux:learn`. It shows you the lessons, and sends the ones you
+   keep to the kit's GitHub repository as a pull request. Nothing is sent by itself.
+3. Press **Merge** on GitHub. Then everyone types `/flux:update`, and their agents have the lessons too.
+
+Sending needs the GitHub tool, once per computer: `brew install gh`, then `gh auth login`.
+
+---
+
 ## Where your files are
 
 Everything the kit writes down about a client is in `docs/build-kit/` inside the project: design settings,

@@ -6,8 +6,8 @@ description: Review the draft lessons the agents wrote down while building, fixi
 # /flux:learn
 
 > **Kit paths:** the kit's lessons are in `${CLAUDE_PLUGIN_ROOT}/lessons/` (`README.md` has the rules and
-> the formats; one file for each kind of agent). This project's drafts are in
-> `docs/build-kit/LESSONS-INBOX.md`.
+> the formats; one file for each kind of agent). This computer's drafts, from all its Flux projects, are in
+> `~/.claude/flux-kit/LESSONS-INBOX.md`.
 
 You do this command yourself; there is no agent for it. It changes only the inbox file, and, with the
 user's yes, opens a pull request on the kit's repository. It never changes the website, and no lesson
@@ -16,7 +16,9 @@ reaches the kit that the user did not approve.
 ## 1. Read
 
 1. `${CLAUDE_PLUGIN_ROOT}/lessons/README.md` and the four lessons files beside it.
-2. `docs/build-kit/LESSONS-INBOX.md`: every entry still marked `Draft`, and every `Seen again`.
+2. `~/.claude/flux-kit/LESSONS-INBOX.md`: every entry still marked `Draft`, and every `Seen again`.
+   An entry marked `Sent` whose lesson is now in the kit's files (its pull request was merged and the kit
+   updated): change `Sent (…)` to `In the kit (<ID>)`, so the agents stop reading it twice.
 3. The user wrote a lesson after the command: add it to the inbox as a draft first (README → "Drafts"),
    with **Source:** `user`. Ask one question if you cannot tell which agent it is for.
 
@@ -46,28 +48,35 @@ Ask once more, naming the number of lessons and the repository (the `repository`
 
 ```sh
 gh auth status
-DIR="$(mktemp -d)" && gh repo clone <owner>/<repo> "$DIR" -- --depth 1
-git -C "$DIR" checkout -b lessons-<YYYY-MM-DD>
+DIR="$(mktemp -d)" && gh repo clone <owner>/<repo> "$DIR"
+gh pr list --repo <owner>/<repo> --state open --search "Lessons: in:title" --json number,headRefName,url
 ```
+
+**One open lessons pull request at a time**, so two people's lessons are added together and never
+overwrite each other. The list shows one: add to it (`git -C "$DIR" checkout <its headRefName>`, and after
+the push add a comment to it with the new rules). The list is empty: start a new branch,
+`git -C "$DIR" checkout -b lessons-<YYYYMMDD-HHMM>`, and give the new pull request a title that starts
+with `Lessons:`.
 
 In that copy, add each lesson at the end of `lessons/<plan | build | animation | qa>.md` in the README's
 format, with the next free ID (remove the "No lessons yet" line with the first one), and add the dates
 to the **Seen** lines of lessons that came back. A file that would pass 30 lessons: say so in the pull
 request and name the ones that could graduate. Then commit, push the branch and open the pull request
-(`gh pr create`): the title says how many lessons and for which agents; the text lists each rule in one
+(`gh pr create`): the title is `Lessons: <how many> for <which agents>`; the text lists each rule in one
 line.
 
 - Change only files in `lessons/`. Never push to the main branch, and never merge the pull request.
 - Never edit `${CLAUDE_PLUGIN_ROOT}` itself: it is the installed copy, and the next update replaces it.
 - Nothing confidential in the pull request: no client name, private link, key or password.
 - `gh` is missing, not signed in, or the push is refused: don't try another way. Write the approved
-  lessons to `docs/build-kit/LESSONS-APPROVED.md` in the same format and tell the user to pass that
+  lessons to `~/.claude/flux-kit/LESSONS-APPROVED.md` in the same format and tell the user to pass that
   file to whoever maintains the kit.
 
 ## 5. Record
 
 In the inbox, change each entry's `Draft` to `Sent (<pull request link>)`, `Approved, not sent` or
-`Rejected (<reason>)`. Never delete an entry.
+`Rejected (<reason>)`. Never delete an entry. A `Sent` entry still works on this computer while its pull
+request waits; a `Rejected` one stops working at once.
 
 ## 6. Tell the user
 

@@ -33,12 +33,12 @@ gates at the top, **§0**, **§3 P1 to P4**, **§3c**, **Step 0**, **Step 1**, *
 **Lessons:** also read `<kit folder>/lessons/plan.md` in full: mistakes that were corrected once and
 must not be made again. Each one says when it applies; Figma and the user's decisions always win over a
 lesson. When the user's answer to your plan shows it missed something Figma had (a note, a state frame, a
-reference link, a wrong split), add a draft lesson to `docs/build-kit/LESSONS-INBOX.md`
+reference link, a wrong split), add a draft lesson to `~/.claude/flux-kit/LESSONS-INBOX.md`
 (`<kit folder>/lessons/README.md` → "Drafts" has the format and the rules).
 
-**This project's own lessons:** then read `docs/build-kit/LESSONS-INBOX.md`, if it is there. It holds what
-the agents learned in this project that is not in the kit yet. Follow every entry for `plan` that is not
-marked `Rejected`, exactly like a lesson from the kit, from the moment it is written: nobody has to
+**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there. It holds what
+the agents learned on this computer, in any project, that is not in the kit yet. Follow every entry for `plan` that is not
+marked `Rejected` or `In the kit`, exactly like a lesson from the kit, from the moment it is written: nobody has to
 approve it first.
 
 A plan file that is already there: carry on from it. `Status: Draft` means it was never approved: finish
@@ -117,5 +117,5 @@ QUESTIONS:
 NOTES:
 - <shared styles added in P4, or anything the user must know; or "none">
 LESSONS-APPLIED: <the ID of each lesson that applied to this plan and what you did for it; or "none applied">
-LESSONS-NEW: <how many drafts you added to docs/build-kit/LESSONS-INBOX.md, a few words each; or "none">
+LESSONS-NEW: <how many drafts you added to ~/.claude/flux-kit/LESSONS-INBOX.md, a few words each; or "none">
 ```

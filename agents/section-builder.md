@@ -47,12 +47,12 @@ folder (`<guide folder>/../lessons/build.md`): mistakes that were corrected once
 again. Each lesson says when it applies. Figma and the plan always win over a lesson: if they disagree,
 follow them and say so in your report.
 
-**This project's own lessons:** then read `docs/build-kit/LESSONS-INBOX.md`, if it is there. It holds what
-the agents learned in this project that is not in the kit yet. Follow every entry for `build` that is not
-marked `Rejected`, exactly like a lesson from the kit, from the moment it is written: nobody has to
+**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there. It holds what
+the agents learned on this computer, in any project, that is not in the kit yet. Follow every entry for `build` that is not
+marked `Rejected` or `In the kit`, exactly like a lesson from the kit, from the moment it is written: nobody has to
 approve it first.
 
-Add a draft lesson to `docs/build-kit/LESSONS-INBOX.md` (`README.md` in that `lessons/` folder → "Drafts"
+Add a draft lesson to `~/.claude/flux-kit/LESSONS-INBOX.md` (`README.md` in that `lessons/` folder → "Drafts"
 has the format and the rules) when your job is a `fix` of something that was already `Built` and the
 design did not change, or when one difference takes more than two rounds of Step 8b to remove. The cause
 is what matters: what was not read from Figma, not measured, or unclear.
@@ -148,7 +148,7 @@ REAL-CONTENT:
 - <only for finish: each thing the client still has to supply, in a few words; or "none">
 RULE-ADJUSTMENTS: <RA-n IDs added, or "none">
 LESSONS-APPLIED: <the ID of each lesson that applied to this job and what you did for it; or "none applied">
-LESSONS-NEW: <how many drafts you added to docs/build-kit/LESSONS-INBOX.md, a few words each; or "none">
+LESSONS-NEW: <how many drafts you added to ~/.claude/flux-kit/LESSONS-INBOX.md, a few words each; or "none">
 QUESTIONS:
 - <only when blocked: the question for the user, and what it blocks>
 ```
