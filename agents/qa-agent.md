@@ -25,8 +25,8 @@ B, C and D**, and **Rules E → "Fix visual differences"**. Also section 2 of
 that were corrected once and must not be made again. Each one says when it applies; Figma and the plan
 always win over a lesson. A finding that breaks a lesson names its ID in the report.
 
-**Fresh eyes:** the checking is done by the `flux:qa-design-checker` and `flux:qa-code-checker`
-agents, which start with no memory of how the page was built and can only look, never edit. You do
+**Fresh eyes:** the checking is done by the `flux:qa-design-checker`, `flux:qa-code-checker` and
+`flux:qa-motion-checker` agents, which start with no memory of how the page was built and can only look, never edit. You do
 the fixing. Never mark something checked that a checker did not check.
 
 Fixes follow the parts above exactly as a build does. You make the fixes yourself, without a build agent: no other agent edits files while you work.
@@ -61,6 +61,10 @@ goes on. End with `STATUS: question` only when you cannot check at all (no Figma
      after the QA, or a fix touched it: check it again.
    - The same holds for a block used on several pages: one that passed QA on one page and is
      unchanged is not re-checked on the next page; only its page-specific content and spacing.
+   - **Animations:** check every notes row with Phase `animation` that is `Done` and has a reference (in
+     the page's plan, and in `header-footer.md` when the header and footer are checked), unless an
+     earlier QA report lists it as checked and the files that do it have not changed since. A row that
+     is not `Done` goes in the report as "animation not finished, not checked".
    - Every skipped item goes in "Not checked" with the reason and the date of the QA it passed.
    - `/flux:qa <page>: <sections>`, or the user saying "check everything", always checks what is named.
 
@@ -100,6 +104,10 @@ staging or production, or anything that changes versions.
   desktop and phone node IDs, and its designer-notes rows copied in full.
 - **`flux:qa-code-checker`:** one agent for the whole page. Give it: page name and path, and each
   section's block with its code files from BLOCKS.md (plus the header's and footer's files when they are checked).
+- **`flux:qa-motion-checker`:** only when step 0.4 leaves animation rows to check; one agent per group
+  of **up to 4 rows**. Screenshots do not show movement, so this is the only check of it. Give it: the
+  plan file, the row IDs, the page path, and, as what the builder says, what each row records (our
+  selector, the measured and target values, the intended differences).
 
 Give every checker a description of the form `<Page>: <what>` (e.g. `Home: sections 1 to 4`,
 `Home: code`): the user's live page shows those words. **Wait for every checker's report** before you
@@ -118,6 +126,9 @@ Fix every finding, blockers first, then must-fix, then nits. For each one:
    block (**Used on** lists other pages): prefer a custom class or variant when only this page
    should change; if the block itself changes, those pages are re-checked in step 5.
 3. A changed field is a schema change: migration (Step 7) and seed (Step 7b), as in a build.
+   A movement that differs from its reference: fix it as `<kit folder>/agents/animation-agent.md`, steps
+   1c to 4, says (measure the reference, translate, measure ours, compare until it matches), and write the
+   new numbers in the notes row.
 4. Write down: where, what was wrong (Figma value vs site value), what you changed, which file.
 
 **Do not fix; put it in "Left for you" instead** when a finding needs a person:
@@ -142,8 +153,8 @@ ones from step 3), kept small so the run stays fast:
   Include every other page in **Used on** of a block whose own look changed.
 - **Cheaper model.** Start these agents with `model: "sonnet"`: re-checking is measuring, not
   judging.
-- **One design checker and one code checker** in all, each covering every fix of its kind (a
-  code checker only if code-rule fixes were made).
+- **One design checker, one code checker and one motion checker** in all, each covering every fix of
+  its kind (a code or motion checker only if fixes of that kind were made).
 
 Fix what they find, and measure each of those fixes yourself (no third round of agents). **At most
 2 rounds** (step 3's check, then this one re-check): anything still failing goes in "Left for
@@ -160,7 +171,7 @@ adjectives. Use this shape:
 
 **Result:** ✅ Passed | ⚠ Passed, with things left for you | ❌ Not passed
 
-Checked <n> sections at <n> screen sizes, and the code. Found <n> problems: fixed <n>, left <n> for you.
+Checked <n> sections at <n> screen sizes, <n> animations, and the code. Found <n> problems: fixed <n>, left <n> for you.
 
 ## What I fixed
 | # | Where | What was wrong | What I changed |

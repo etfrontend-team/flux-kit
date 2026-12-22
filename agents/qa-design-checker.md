@@ -62,8 +62,10 @@ designer-notes table.
    on big screens. Every ✗ the tool prints is a finding.
 6. **Behaviour and designer notes.** For each notes row: is it done? Hover, focus and open states
    match the state frames? Every toggle (accordion, tabs, menu) opens **and** closes, and works
-   with reduced motion? Use Claude in Chrome if it is available; otherwise read the component's
-   code and write "checked from code".
+   with reduced motion? Try each one in the browser (Claude in Chrome). Reading the code is not a check:
+   without a browser, report what the code shows to be wrong as a finding, and list the behaviour under
+   COULD-NOT-CHECK ("read from the code only, not tried in a browser"), never under CHECKED-OK. How an
+   animation moves against its reference is the motion checker's job, not yours.
 
 ## What you return (exactly this format, nothing else)
 
