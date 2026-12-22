@@ -43,9 +43,10 @@ Follow `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md` for the page, from its
 1. the first time only, the header and footer: the **plan agent** plans them, the user approves, and a
    **build agent** builds the header, then another one the footer;
 2. the **plan agent** (`flux:plan-agent`) for the page, whose plan the user approves;
-3. a **build agent** (`flux:section-builder`) for each section, one after the other, and a last one to
-   finish the page;
-4. the **animation agent**;
+3. a **build agent** (`flux:section-builder`) for each section, one after the other, each followed by the
+   **animation agent** when that section has animations with a reference video or website, and a last
+   build agent to finish the page;
+4. the **animation agent** for the animations that are left;
 5. the **QA agent**.
 
 Only **one agent that edits files** works at a time. Only the checkers run side by side.

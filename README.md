@@ -37,7 +37,7 @@ The kit then works in this order:
 
 1. **Setup:** asks if you want smooth scrolling, then reads the colours, fonts and page list from Figma.
 2. **Header and footer:** shows you a plan, then builds them.
-3. **Each page:** shows you a plan, builds the sections, adds the animations, then checks the page and fixes problems.
+3. **Each page:** shows you a plan, builds the sections one by one (a section with a reference video or website gets its animation right after it is built), adds the other animations, then checks the page and fixes problems.
 
 **Your part:** answer its questions and approve each plan.
 

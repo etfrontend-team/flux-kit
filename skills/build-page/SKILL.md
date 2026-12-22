@@ -80,9 +80,9 @@ that is not:
 |---|---|---|---|
 | 1 | **Header and footer** (always first: no section is built before them): their plan, then the header, then the footer | **`flux:plan-agent`**, then **`flux:section-builder`** twice (2a) | header-footer.md is `Built` |
 | 2 | **Plan:** Step 0, P1 to P3, your question to the user for the approval, then P4. Rows still `Later` are planned too, unless the user limited the scope | **`flux:plan-agent`** (2a) | The plan is no longer a `Draft` and every row has an approved decision |
-| 3 | **Sections:** every row with status `To do`, top to bottom | **`flux:section-builder`**, a new one for each row (2b) | Every row `Built` |
+| 3 | **Sections:** every row with status `To do`, top to bottom. Each section is finished before the next one starts: built, then its animations that have a reference video or website | **`flux:section-builder`**, a new one for each row, then **`flux:animation-agent`** for that section when it has such rows (2b) | Every row `Built` |
 | 4 | **Finish the page:** migration check, list of real content, whole-page check (P6 to P8) | **`flux:section-builder`**, job `finish` (2b) | The list of real content is in the plan |
-| 5 | **Animation & behaviour:** every notes row with Phase `animation` that is `To do`, in the page's plan **and in header-footer.md** | **`flux:animation-agent`** (2c) | Every such row `Done`, `Asked` or `Won't do` |
+| 5 | **Animation & behaviour:** every notes row with Phase `animation` that is still `To do`: the rows with no reference, the ones for the whole page (loader, smooth scroll, header on scroll), and the ones **in header-footer.md** | **`flux:animation-agent`** (2c) | Every such row `Done`, `Asked` or `Won't do` |
 | 6 | **QA:** it checks, fixes and reports by itself, and marks the page Complete. The user does not check. The header and footer are checked with the first page. What passed QA and has not changed is skipped | **`flux:qa-agent`** (2c) | QA result ✅ or ⚠ (nothing broken left), plan and INDEX.md say `Complete` |
 
 **The only reasons to stop before the page is Complete:**
@@ -157,6 +157,18 @@ at the end of the run (only the one you started).
    - No report, or the report doesn't match the files (the row is not `Built`): start a new one
      for that row once more, then treat it as blocked.
 
+4. **Its animations, right away** (job `section` only). After `STATUS: built`, look at this section's notes
+   rows with Phase `animation` that are `To do`. Those whose References column holds a **video or a website
+   link** go to the animation agent now, before the next section: follow
+   `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 3 and 4, for these rows only, with the
+   description `<Page>: <section> motion`. The build agent has finished, so still only one agent edits
+   files.
+   - Rows with **no** video or website link wait for stage 5, as do rows for the whole page (loader,
+     smooth scroll, header on scroll) and the rows in header-footer.md.
+   - The animation agent reports a question: keep it, and go on with the next section. It never stops
+     the page.
+   - The section stays `Built` whatever the animation agent reports: its look was proved in Step 8b.
+
 The last job of a page is `finish`, with the description `<Page>: finish the page`.
 
 ## 2c. Animation and QA
@@ -164,7 +176,7 @@ The last job of a page is `finish`, with the description `<Page>: finish the pag
 **One agent that edits files at a time**, in this order: build agents, then animation, then QA.
 
 - **Stage 5:** follow `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 1 to 4, for every
-  row still `To do`. The rows in header-footer.md go to an agent of their own, with the page
+  row still `To do` (what 2b step 4 did not already give to the animation agent). The rows in header-footer.md go to an agent of their own, with the page
   `Header and footer` and that plan file.
 - **Stage 6:** follow `${CLAUDE_PLUGIN_ROOT}/skills/qa/SKILL.md`, sections 3 and 4, with **Finish the page:
   yes**.

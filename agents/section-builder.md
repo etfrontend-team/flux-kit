@@ -123,8 +123,8 @@ except Phase `animation`: do a forgotten `section` row now, and set one that nee
 - Ask the user anything: you cannot. A question only a person can answer → report `BLOCKED`
   with the question, after finishing everything it does not block.
 - Do another job than the one you were given: no other section, not the other half of the header and
-  footer, and no animations (Phase `animation` rows wait for the
-  page's animation phase; leave them `To do`).
+  footer, and no animations (Phase `animation` rows are the animation agent's, which the manager starts
+  after you; leave them `To do`).
 - Install a package, change a version, `wrangler.jsonc` or `site.config.ts`, or run any deploy,
   `migrate:staging`, `migrate:production`, `promote`, `db:reset:local`, `test`, `test:int` or `test:int:ci` command
   (the tests delete the local users; Step 8 has the safe one).

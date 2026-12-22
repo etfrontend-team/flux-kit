@@ -98,7 +98,7 @@ this guide says "ask" or "show the user", an agent reports it and the manager as
 | 3 | Header and footer, **if not built yet: always before any section**. Planned and approved like a page | Plan agent, then Build agent (the header, then the footer) | Globals built, migrated, seeded locally (Step 7b) and verified (Step 8b) |
 | 4 | Sections (P5), read from the inventory file | Build agent, a new one for each | Rows marked **Built** only after Step 8b passes, visible on the local site (Steps 7, 7b) |
 | 5 | P6 migration check, P7 real-content list, P8 whole-page check | Build agent | Drift gate clean, list in the plan |
-| 6 | Animation & behaviour (§3b): loader, smooth scroll, reveals, motion, every `animation` row in the plan's notes table | Animation agent | Every notes row **Done**, **Asked** or **Won't do** |
+| 6 | Animation & behaviour (§3b): loader, smooth scroll, reveals, motion, every `animation` row in the plan's notes table. A section's rows with a reference video or website are done right after that section is built (phase 4); the rest after the sections | Animation agent | Every notes row **Done**, **Asked** or **Won't do** |
 | fix | Visual fixes (Figma node link or exact CSS in the prompt) | Build agent | Step 8b passes again for the section |
 
 **6. Fix prompts carry the answer.** "Header bg is wrong" makes Claude go and search for it.
@@ -629,8 +629,10 @@ the line to Complete again with the new date.
 
 ## 3b. Animation & behaviour phase (after the sections)
 
-Section chats build structure and looks; motion is built here in one pass, so it is consistent
-across the page. This phase is **not optional**: it runs whenever the
+Section chats build structure and looks; motion is built here, by the animation agent. With
+`/flux:build-page`, a section's rows that have a reference video or website are built right after that
+section, so each section is finished before the next one starts; every other row (no reference, or
+for the whole page: loader, smooth scroll, header on scroll) is built in one pass after the sections. This phase is **not optional**: it runs whenever the
 plan's notes table has a row with Phase `animation`, or the page has a loader/state frame. Prompt:
 Rules E → "Animations and behaviour".
 
