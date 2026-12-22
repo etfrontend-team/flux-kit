@@ -9,6 +9,7 @@
 // file contents are never saved, only plain words such as "Editing Hero.tsx".
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -20,7 +21,7 @@ const STATE = path.join(LIVE, 'state.js')
 const LOCK = path.join(LIVE, '.lock')
 const PREFIX = 'window.FLUX_STATE='
 // Only the kit's own commands: another plugin can have a "setup" or "qa" too.
-const KIT_COMMANDS = /^\/?(?:flux:)?(start|setup|setup-project|setup-design|build-page|build-section|fix-section|fix-animation|qa)$/
+const KIT_COMMANDS = /^\/?(?:flux:)?(start|setup|setup-project|setup-design|build-page|build-section|fix-section|fix-animation|qa|learn)$/
 
 // The names people read. Who does work is an "agent", who only looks is a "checker".
 // Keep them the same as BOX in index.html and "Who does the work" in README.md.
@@ -125,6 +126,8 @@ function readPlan(slug) {
     motion: { total: motion.length, done: motion.filter((r) => /^(done|asked|won.?t)/i.test(r.status)).length },
     qa: clip(text.match(/^QA:\s*(.+)$/m)?.[1]?.replace(/, report:.*/, ''), 90),
     complete: /^Status:\s*\**\s*Complete/im.test(text),
+    // The file is there but its section table was not found: the page says so, never shows wrong numbers quietly.
+    unread: !inventory,
   }
 }
 
@@ -146,9 +149,16 @@ function readProgress() {
     const slug = 'header-footer', text = read(path.join(GUIDE, `pages/${slug}.md`))
     const status = text ? clip(plain(text.match(/^[*\s]*Status:(.+)$/im)?.[1]), 60) || 'In progress' : 'Not started'
     const plan = readPlan(slug) ?? { motion: { total: 0, done: 0 }, qa: '', complete: false }
-    pages.push({ name: 'Header and footer', path: '', group: 'Site-wide', status, slug, plan: { ...plan, sections: headerAndFooter(text) } })
+    pages.push({ name: 'Header and footer', path: '', group: 'Site-wide', status, slug, plan: { ...plan, unread: false, sections: headerAndFooter(text) } })
   }
+  // Files the page could not make sense of (a table an agent wrote in another shape), by name.
+  const unread = pages.filter((p) => p.plan?.unread).map((p) => p.name)
+  if (index && !pages.some((p) => p.group !== 'Site-wide')) unread.unshift('the page list')
+  // Draft lessons waiting for /flux:learn. Only counted: the file is read, nothing is copied or kept.
+  const lessons = (read(path.join(os.homedir(), '.claude/flux-kit/LESSONS-INBOX.md')).match(/^### .*\bDraft\s*$/gm) || []).length
   return {
+    unread,
+    lessons,
     ready: /^## Starter build conventions$/m.test(read(path.join(ROOT, 'CLAUDE.md'))),
     design: { done: (tokens.match(/^- \[x\]/gim) || []).length, total: (tokens.match(/^- \[[ x]\]/gim) || []).length || 5 },
     map: Boolean(index),
@@ -445,8 +455,9 @@ function handle(s, e) {
       // Agents still running in the background are listed; any other one ended with this turn.
       if (!(e.background_tasks ?? []).some((b) => b.type === 'subagent')) s.agents.filter(mine).forEach((a) => finish(a, 'done'))
       if (!ours()) return rest()
-      // The question is not always the very last line, so look through the last few paragraphs.
-      const last = plain(e.last_assistant_message).trim().split(/\n\s*\n/).slice(-4).filter((p) => p.includes('?')).pop() || ''
+      // The question is not always the very last paragraph, so look through the last few. Only a paragraph
+      // that ends with a question counts: "Want details? See the report." asks nothing.
+      const last = plain(e.last_assistant_message).trim().split(/\n\s*\n/).slice(-4).filter((p) => /\?[\s"'”’)\]]*$/.test(p)).pop() || ''
       const busy = s.agents.some(mine)
       // The command is over with this turn. Keeping it would label the next, unrelated work with it.
       if (!busy) s.command = null
