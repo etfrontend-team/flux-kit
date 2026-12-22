@@ -107,8 +107,9 @@ summary span{margin-left:auto;font-size:14px;font-weight:400;color:var(--soft)}
 #wires{position:absolute;left:0;top:0;width:10px;height:10px;overflow:visible;pointer-events:none;fill:none;stroke-width:2;stroke-linecap:round}
 #wires .todo{stroke:var(--wire);opacity:.75}#wires .done{stroke:var(--done)}#wires .work{stroke:var(--work)}#wires .ask{stroke:var(--ask-line)}
 #wires .work,#wires .ask{stroke-width:3;stroke-dasharray:6 6;animation:flow .7s linear infinite}
-#bar{position:absolute;left:28px;right:20px;top:18px;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 20px;pointer-events:none}
-#bar>div{flex:1 1 260px}#bar .acts{flex:none;display:flex;gap:8px;pointer-events:auto}
+/* The title is a strip over the top of the tree: a tree too tall for the window slides under it, out of sight, never through the words. */
+#bar{position:absolute;left:0;right:0;top:0;padding:18px 20px 22px 28px;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 20px;background:linear-gradient(var(--bg) calc(100% - 18px),transparent)}
+#bar>div{flex:1 1 260px}#bar .acts{flex:none;display:flex;gap:8px}
 h1{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.015em}
 h1.ask span{background:var(--ask);color:#101113;padding:3px 10px;border-radius:8px;margin-left:-4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #page-name{font-size:16px;line-height:24px;font-weight:400;color:var(--soft)}
@@ -679,7 +680,7 @@ function arrange() {
 }
 const bounds = (o) => { const v = Object.values(o); return [Math.min(...v.map((b) => b[0])), Math.min(...v.map((b) => b[1])), Math.max(...v.map((b) => b[0] + b[2])), Math.max(...v.map((b) => b[1] + b[3]))] }
 /** The part of the window that is free for the tree: under the title, above the zoom buttons. */
-const room = () => { const t = $('bar').offsetHeight + 40; return [28, t, flow.clientWidth - 56, flow.clientHeight - t - 76] }
+const room = () => { const t = $('bar').offsetHeight + 14; return [28, t, flow.clientWidth - 56, flow.clientHeight - t - 76] }
 
 /** Puts the tree in the middle. If it does not fit, the working box stays on screen. */
 function follow(home) {
