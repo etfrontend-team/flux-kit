@@ -62,4 +62,5 @@ write out:
 
 A few plain lines: what moves now, how closely it matches (numbers), any difference the designer asked
 for, and anything left for a person. How the motion *feels* is the one thing only a person can judge:
-name the page and where to look.
+name the page and where to look. If its report has `LESSONS-NEW`, add one line: "The agent wrote down
+<n> draft lessons. `/flux:learn` shows them to you."

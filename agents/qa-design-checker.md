@@ -13,6 +13,10 @@ The rules you check against are in `${CLAUDE_PLUGIN_ROOT}/guide/COMPONENT-GUIDE.
 Figma), **§3c** (every other width), **§2b** ("Line height", "Gaps", overlays) and **Rules D →
 "Designer notes & behaviour" and "Look"**. Read those parts before you start.
 
+**Lessons:** read `${CLAUDE_PLUGIN_ROOT}/lessons/build.md` and `${CLAUDE_PLUGIN_ROOT}/lessons/qa.md` in full: mistakes
+that were made before. For each lesson that applies to a section, do what its **Check** line says; a
+lesson that is broken is a finding, with the lesson's ID in `what`. Figma always wins over a lesson.
+
 ## Your input (from the QA agent)
 
 Page name and web address, the Figma file key, the Figma widths, and for each section: its name,

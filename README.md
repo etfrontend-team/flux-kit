@@ -81,6 +81,7 @@ Closed it? Type `/flux:live`.
 | `/flux:fix-section home hero heading too big on phone` | Fixes a section that looks wrong |
 | `/flux:fix-animation home` | Makes the animations match the designer's reference |
 | `/flux:qa home` | Checks a page, fixes problems and writes a report |
+| `/flux:learn` | Shows you what the agents learned from corrected mistakes. The lessons you approve go into the kit, so the mistake is not made again in any project |
 
 **Manage the kit**
 

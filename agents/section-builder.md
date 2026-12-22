@@ -40,6 +40,18 @@ mode), §3b and Rules E (except "Fix visual differences" when you are fixing), a
 widths only: other agents handle the rest. If no guide folder was given, it is `${CLAUDE_PLUGIN_ROOT}/guide`. Also read `CLAUDE.md` and
 `docs/build-kit/DESIGN-TOKENS.md`, and `docs/build-kit/RULES-ADJUSTMENTS.md` if it exists.
 
+## Lessons
+
+Before you build, read `lessons/build.md` in full. It is in the kit's `lessons/` folder, beside the guide
+folder (`<guide folder>/../lessons/build.md`): mistakes that were corrected once and must not be made
+again. Each lesson says when it applies. Figma and the plan always win over a lesson: if they disagree,
+follow them and say so in your report.
+
+Add a draft lesson to `docs/build-kit/LESSONS-INBOX.md` (`README.md` in that `lessons/` folder → "Drafts"
+has the format and the rules) when your job is a `fix` of something that was already `Built` and the
+design did not change, or when one difference takes more than two rounds of Step 8b to remove. The cause
+is what matters: what was not read from Figma, not measured, or unclear.
+
 ## Do
 
 1. **Figma:** load the `figma:figma-design-to-code` skill before the first `get_design_context`.
@@ -130,6 +142,8 @@ NOTES-ROWS:
 REAL-CONTENT:
 - <only for finish: each thing the client still has to supply, in a few words; or "none">
 RULE-ADJUSTMENTS: <RA-n IDs added, or "none">
+LESSONS-APPLIED: <the ID of each lesson that applied to this job and what you did for it; or "none applied">
+LESSONS-NEW: <how many drafts you added to docs/build-kit/LESSONS-INBOX.md, a few words each; or "none">
 QUESTIONS:
 - <only when blocked: the question for the user, and what it blocks>
 ```

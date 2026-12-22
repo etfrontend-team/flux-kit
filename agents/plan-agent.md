@@ -30,6 +30,12 @@ then continues you with the answer, and you carry on from that same step.
 gates at the top, **§0**, **§3 P1 to P4**, **§3c**, **Step 0**, **Step 1**, **Step 2** and **Rules C**.
 `CONTENT-MODEL.md` and `FORMS.md` (same folder) when the page has a collection or a form.
 
+**Lessons:** also read `<kit folder>/lessons/plan.md` in full: mistakes that were corrected once and
+must not be made again. Each one says when it applies; Figma and the user's decisions always win over a
+lesson. When the user's answer to your plan shows it missed something Figma had (a note, a state frame, a
+reference link, a wrong split), add a draft lesson to `docs/build-kit/LESSONS-INBOX.md`
+(`<kit folder>/lessons/README.md` → "Drafts" has the format and the rules).
+
 A plan file that is already there: carry on from it. `Status: Draft` means it was never approved: finish
 what is missing and report it again. Never plan an approved row a second time.
 
@@ -105,4 +111,6 @@ QUESTIONS:
 - <plain words, one decision each, with the choices and the one you recommend>
 NOTES:
 - <shared styles added in P4, or anything the user must know; or "none">
+LESSONS-APPLIED: <the ID of each lesson that applied to this plan and what you did for it; or "none applied">
+LESSONS-NEW: <how many drafts you added to docs/build-kit/LESSONS-INBOX.md, a few words each; or "none">
 ```

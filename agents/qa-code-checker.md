@@ -46,6 +46,10 @@ pnpm check:migrations
 
 Exceptions written in `docs/build-kit/RULES-ADJUSTMENTS.md` are allowed: do not report them.
 
+**Lessons:** also read `${CLAUDE_PLUGIN_ROOT}/lessons/build.md` and `${CLAUDE_PLUGIN_ROOT}/lessons/qa.md` in full:
+mistakes that were made before. For each lesson about code that applies, do what its **Check** line
+says; a lesson that is broken is a finding, with the lesson's ID in `rule`.
+
 ## What you return (exactly this format, nothing else)
 
 ```

@@ -65,3 +65,5 @@ Full report: docs/build-kit/pages/qa/<file>
 ```
 
 Do not paste the whole report into the chat, and never ask the user to check the page themselves.
+If its report has `LESSONS-NEW`, add one line: "The QA agent wrote down <n> draft lessons. `/flux:learn`
+shows them to you."

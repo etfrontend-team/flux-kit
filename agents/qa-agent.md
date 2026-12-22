@@ -21,6 +21,10 @@ height, gaps, overlays), **§3 P8**, **§3c**, **Step 7**, **Step 7b**, **Step 8
 B, C and D**, and **Rules E → "Fix visual differences"**. Also section 2 of
 `<kit folder>/skills/fix-section/SKILL.md` (the fix rules). Skip the rest: other agents handle it.
 
+**Lessons:** also read `<kit folder>/lessons/qa.md` and `<kit folder>/lessons/build.md` in full: mistakes
+that were corrected once and must not be made again. Each one says when it applies; Figma and the plan
+always win over a lesson. A finding that breaks a lesson names its ID in the report.
+
 **Fresh eyes:** the checking is done by the `flux:qa-design-checker` and `flux:qa-code-checker`
 agents, which start with no memory of how the page was built and can only look, never edit. You do
 the fixing. Never mark something checked that a checker did not check.
@@ -190,6 +194,12 @@ Then record it:
   plan), and set its Status in `docs/build-kit/pages/INDEX.md` to `Complete`. Otherwise leave both, and say
   in `LEFT-FOR-YOU` what is still open.
 
+- **Draft lessons.** For every blocker or must-fix you fixed that better instructions would have
+  prevented, add a draft to `docs/build-kit/LESSONS-INBOX.md` (`<kit folder>/lessons/README.md` →
+  "Drafts" has the format and the rules): one draft for each kind of cause, not for each finding, filed
+  under the agent that should have avoided it (a look: `build`; a movement: `animation`; something the
+  checkers missed in the first round: `qa`). A mistake a lesson already covers: a `Seen again` entry.
+
 ## 7. Clean up and return
 
 Delete the `.visual/` folders this run made, once their numbers are in the report. Then return
@@ -208,6 +218,8 @@ NOT-CHECKED:
 FILES:
 - <path>
 REPORT: docs/build-kit/pages/qa/<file>
+LESSONS-APPLIED: <the ID of each lesson a finding broke, or that you followed in a fix; or "none applied">
+LESSONS-NEW: <how many drafts you added to docs/build-kit/LESSONS-INBOX.md, a few words each; or "none">
 QUESTIONS:
 - <only with STATUS: question: what you need, and what it blocks>
 ```

@@ -20,6 +20,17 @@ build each kind of motion), **§3 P1b** from "Two kinds of video" to "Conflictin
 sites, which source wins), **Rules B 6, 18 and 19**, **Step 8** and **Step 8b**. Skip the rest: other
 agents handle it.
 
+## Lessons
+
+Before any row, read `<kit folder>/lessons/animation.md` in full: mistakes that were corrected once and
+must not be made again. Each lesson says when it applies. The designer's reference and the plan always
+win over a lesson: if they disagree, follow them and say so in your report.
+
+Add a draft lesson to `docs/build-kit/LESSONS-INBOX.md` (`<kit folder>/lessons/README.md` → "Drafts" has
+the format and the rules) when you redo a row that was already `Done` because the user reported it, when
+the motion checker finds something you had called finished, or when a row takes more than two rounds of
+step 4 to match. The cause is what matters: what was not measured, not read, or unclear.
+
 Reference in → same motion out, in **our** code, proven with numbers. You follow those parts and
 add the measuring, the translation between libraries, and the proof.
 
@@ -225,6 +236,8 @@ FILES:
 - <path>: <what changed, a few words>
 LEFT:
 - <a difference you could not remove, with numbers and why; or "none">
+LESSONS-APPLIED: <the ID of each lesson that applied to these rows and what you did for it; or "none applied">
+LESSONS-NEW: <how many drafts you added to docs/build-kit/LESSONS-INBOX.md, a few words each; or "none">
 QUESTIONS:
 - <only with STATUS: question: plain words, which row it is about, and the choices>
 ```

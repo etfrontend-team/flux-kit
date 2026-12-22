@@ -185,5 +185,6 @@ and ask it to write it.
 ## 4. Hand over
 
 End with what was done, the `/flux:qa` summary (what it fixed, what is left, the report path), anything waiting on the user (approvals, private links, missing content
-videos, conflicts, every notes row marked `Asked`), and the next command, e.g. *"Next: `/flux:build-page stay`"*. Never tell the user to start a new chat; the
+videos, conflicts, every notes row marked `Asked`), one line when the agents' reports had `LESSONS-NEW` (*"The
+agents wrote down n draft lessons. `/flux:learn` shows them to you."*), and the next command, e.g. *"Next: `/flux:build-page stay`"*. Never tell the user to start a new chat; the
 next run resumes from the files, in this chat or any other.

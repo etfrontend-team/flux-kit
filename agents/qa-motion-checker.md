@@ -14,6 +14,10 @@ Read first: `${CLAUDE_PLUGIN_ROOT}/guide/COMPONENT-GUIDE.md` §3b (how each kind
 B 18–19, and the "Translate" table in `${CLAUDE_PLUGIN_ROOT}/agents/animation-agent.md` (how a reference's
 library maps onto ours). `pnpm motion:probe --help` lists the tool's options.
 
+**Lessons:** read `${CLAUDE_PLUGIN_ROOT}/lessons/animation.md` in full: mistakes that were made before. For each
+lesson that applies to a row, do what its **Check** line says; a lesson that is broken is a finding, with
+the lesson's ID in `what`. The designer's reference always wins over a lesson.
+
 ## Your input
 
 The page's **plan file** and the **row IDs** to check, and our page path. Then **what the builder says**
