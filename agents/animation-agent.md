@@ -100,9 +100,24 @@ frame rate). Note what moves, which way, in what sequence, and roughly how long.
 **c. Write the motion spec into the row** (References column), before building: for each moving
 part, the trigger, property, from → to, delay, length, curve (cubic-bezier numbers and name),
 stagger, loop speed, or scroll start/end, and where each number came from (declared, measured,
-video). Then apply the designer's words on top ("much more subtle" → smaller distance, "half the
-speed" → double the length) and write the result as **target values**. These are intended
+video). Then apply the designer's words on top, **only where they give a number** ("half the
+speed" → double the length, "2°" → 2°), and write the result as **target values**. These are intended
 differences: the comparison in step 4 will flag them, and that is expected.
+
+**Four traps (each one made Home's motion differ from its reference, 2026-12-14):**
+
+- **A softening word without a number** ("more subtle", "less dramatic", "slower"): build the reference
+  **at full strength**. Never pick a fraction yourself. Write in the row "note says '<words>'; built as
+  the reference, no number given" and list it under `LEFT` so the user can give a number.
+- **Only part of the motion copied.** Before building, list in the row **everything that moves** in the
+  reference (photo, heading, each line of text, labels, lines, buttons, overlays) and measure each one.
+  A row is `Done` only when every item on that list matches.
+- **A video that shows several options** (a picker of styles, a before/after): build the one that is
+  selected or playing in the video. None clearly chosen: mark the row `Asked`, and until the answer comes
+  the row and its section say `Provisional (not the reference)`.
+- **Scroll or timer?** Check whether the motion follows the scroll (it stops when the scroll stops) or
+  runs on a timer (it keeps going). Scroll-linked motion is built with `useScroll` / `useTransform`,
+  never as a timed transition.
 
 If two references disagree on *what* should happen (not just timing), COMPONENT-GUIDE P1b →
 "Conflicting references" applies: mark that row `Asked`, put the question in your report, and carry on

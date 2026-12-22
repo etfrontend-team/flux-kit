@@ -402,7 +402,7 @@ For each one:
 
 | Source | Use it for |
 |---|---|
-| The **note's words** | What to copy, and what to change ("half the speed", "more subtle"). These changes apply on top of whatever you measure. |
+| The **note's words** | What to copy, and what to change ("half the speed", "2°"). A change with a number applies on top of whatever you measure; a softening word without one ("more subtle") changes nothing until the user gives a number (traps below). |
 | The **video** | *Which* animation the designer means (a site has many) and *what* happens, in order: what moves, which way, in what sequence. Timing from frames is only approximate (at 60 fps, 30 frames = 0.5 s). |
 | The **website** | The *exact* values: duration, easing, distance, delay, stagger, and the scroll point where it starts, read from the computed styles or the site's scripts while triggering it the same way as in the video. |
 
@@ -411,7 +411,8 @@ Build from the website's values, shaped by the video's sequence, then apply the 
 **the website wins**. No need to ask. Write the difference and "website used" in the row's
 References column, and mention it in the hand-over.
 
-**Three traps that made Home's motion differ from its references (2026-12-14):**
+**Four traps that made Home's motion differ from its references (2026-12-14; the animation agent has
+the same list in its step 1c):**
 
 - **A softening word without a number** ("more subtle", "less dramatic", "slower"): copy the
   reference **at full strength**. Never pick a fraction yourself. Write in the row "note says
