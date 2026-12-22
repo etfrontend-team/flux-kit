@@ -455,7 +455,8 @@ Write them into the plan's **Designer notes & behaviour** table (P3), one row pe
 
 **Phase** is where it gets built: `section` (in that section's build chat), `header-footer`,
 `animation` (§3b), `content` (P7) or `ask` (raise with the designer or client before building).
-**Status**: `To do`, `Done`, `Asked`, or `Won't do (reason, agreed with the user)`.
+**Status**: `To do`, `Done`, `Asked`, or `Won't do (reason, agreed with the user)`. `Asked` always says
+what is asked, so a later chat can put the question to the user without the old conversation.
 If P1b finds nothing, write *"P1b: no comments, notes, state frames or motion found"* in the plan,
 so later chats know it was checked, not skipped.
 
@@ -532,7 +533,7 @@ later.
 
 Save it as `Status: Draft (waiting for approval)` before you ask, so nothing is lost. Once approved, the line
 becomes `Status: Planned`. The plan is **`docs/build-kit/pages/<slug>.md`**: the inventory table plus a `Status` column
-(`To do` / `Built`), each section's Figma node IDs (desktop + mobile + any other frame), the field
+(`To do` / `Built` / `Blocked (<date>): <the question>` while a section waits for the user's answer), each section's Figma node IDs (desktop + mobile + any other frame), the field
 list per new block, the Step 0 results under `## Project facts`, the **Designer notes & behaviour** table and the **Responsive decisions**
 table. A plan without both tables (or a "nothing found" line for P1b) is incomplete. Later chats
 read this file instead of the old conversation (§0 rule 5). In the same step, update
@@ -569,6 +570,8 @@ in **Used on**, and the page's status in `pages/INDEX.md` (`In progress (n of m 
 to a block that other pages already use re-runs Step 8b on those pages too. Every build chat ends with its sections **visible on the local site**:
 Step 7 (migration created and applied locally) and Step 7b (seed script updated and run). The
 hand-over lists any notes rows still `To do` and any Step 8b differences the user agreed to leave.
+A difference that could not be removed is also written on the section's row in the plan (the numbers and
+why), so it is not lost with the chat.
 
 ### P6 — Migrations for the page
 

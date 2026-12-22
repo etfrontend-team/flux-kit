@@ -81,6 +81,12 @@ is what matters: what was not read from Figma, not measured, or unclear.
    `docs/build-kit/pages/INDEX.md`, the page's Status: `In progress (n of m built)`, or `Built` when
    this was the last row (and the same word on the plan's own `Status:` line). A fix leaves that Status
    as it is.
+   - **A difference you could not remove:** also one line on the section's row in the plan (the numbers
+     and why). Your report is lost with the chat; the plan is not.
+   - **Blocked** (job `section`, `header` or `footer`): set the row's Status to
+     `Blocked (<date>): <the question, in plain words>`, so any later chat asks the user first and does
+     not start the same job again only to stop at the same place. A fix that is blocked changes no Status.
+     Started again with the answer: build it, and the row becomes `Built (<date>)` as usual.
 6. **Clean up** your `.visual/` folders and scratch files once the numbers are in the plan.
 
 ## The header or the footer
@@ -141,7 +147,7 @@ FILES:
 MIGRATION: <file name, or "none">
 STEP-8B: <widths checked and the result, e.g. "1440 ✓, 393 ✓; §3c 320–1920 ✓">
 LEFT-DIFFERENCES:
-- <a difference you could not remove, with numbers and why; or "none">
+- <a difference you could not remove, with numbers and why, as written on the row in the plan; or "none">
 NOTES-ROWS:
 - <row ID>: <Done | To do (animation phase) | Asked>
 REAL-CONTENT:
@@ -150,5 +156,5 @@ RULE-ADJUSTMENTS: <RA-n IDs added, or "none">
 LESSONS-APPLIED: <the ID of each lesson that applied to this job and what you did for it; or "none applied">
 LESSONS-NEW: <how many drafts you added to ~/.claude/flux-kit/LESSONS-INBOX.md, a few words each; or "none">
 QUESTIONS:
-- <only when blocked: the question for the user, and what it blocks>
+- <only when blocked: the question for the user, and what it blocks, as written on the row in the plan>
 ```

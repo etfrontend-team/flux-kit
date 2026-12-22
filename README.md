@@ -6,6 +6,21 @@ You install it once on your computer. Then it works in every project made from o
 
 ---
 
+## What makes it good
+
+- **One command builds the site.** `/flux:start` runs setup, the header and footer, and every page, one after another.
+- **You only decide.** You approve each plan and answer questions. The agents do the Figma reading, the code, the checks and the fixes.
+- **Built to match Figma.** A section counts as built only after it is compared with Figma at every design width and checked from 320 to 1920.
+- **Animations copy the reference.** The kit measures the designer's video or website and rebuilds the same motion in our own library, then proves it with numbers.
+- **It checks its own work.** Separate checker agents that did not build the page look for problems. The QA agent fixes them and writes a plain report.
+- **Nothing is checked twice.** What already passed and has not changed is skipped, so later pages go faster.
+- **It never loses its place.** Every status, question and decision is saved in the project's files. Any new chat carries on from the same point.
+- **It learns from mistakes.** A corrected mistake becomes a lesson every agent reads. Lessons you approve reach the whole team.
+- **Safe by default.** It never deploys, never pushes, and never adds a package without asking you.
+- **You can watch it.** A live page in your browser shows who is working and when it needs you.
+
+---
+
 ## 1. Install (once per computer)
 
 Open a **terminal** (not the Claude chat) and run:
@@ -39,9 +54,9 @@ The kit then works in this order:
 2. **Header and footer:** shows you a plan, then builds them.
 3. **Each page:** shows you a plan, builds the sections one by one (a section with a reference video or website gets its animation right after it is built), adds the other animations, then checks the page and fixes problems.
 
-**Your part:** answer its questions and approve each plan.
+**Your part:** answer its questions and approve each plan. It never adds a new package to the site without asking you.
 
-**Did it stop halfway?** Type `/flux:start` again. It carries on from the same place.
+**Did it stop halfway?** Type `/flux:start` again. It carries on from the same place, and first asks any question it was still waiting on.
 
 **Want to build one page at a time?** Use these instead:
 
@@ -78,7 +93,7 @@ Closed it? Type `/flux:live`.
 
 | Type this | What it does |
 |---|---|
-| `/flux:fix-section home hero heading too big on phone` | Fixes a section that looks wrong |
+| `/flux:fix-section home hero heading too big on phone` | Fixes a section that looks wrong. On a page that already passed QA, run `/flux:qa home: hero` after it for a fresh check |
 | `/flux:fix-animation home` | Makes the animations match the designer's reference |
 | `/flux:qa home` | Checks a page, fixes problems and writes a report |
 | `/flux:learn` | Shows you what the agents learned from corrected mistakes. The lessons you approve go into the kit, so the mistake is not made again in any project |
@@ -115,7 +130,8 @@ why, and what to do next time.
 1. **On your computer, at once.** The lesson is saved in `~/.claude/flux-kit/LESSONS-INBOX.md`. Every agent
    reads it before it starts, in every Flux project on your computer. You do nothing.
 2. **For the team, when you choose.** Type `/flux:learn`. It shows you the lessons, and sends the ones you
-   keep to the kit's GitHub repository as a pull request. Nothing is sent by itself.
+   keep to the kit's GitHub repository as a pull request. Nothing is sent by itself. Do this when the
+   kit tells you 15 or more lessons are waiting: the agents read all of them before every job.
 3. Press **Merge** on GitHub. Then everyone types `/flux:update`, and their agents have the lessons too.
 
 Sending needs the GitHub tool, once per computer: `brew install gh`, then `gh auth login`.

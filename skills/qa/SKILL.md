@@ -47,6 +47,8 @@ Never while another agent is editing files. Start **one** `flux:qa-agent` with t
 
 - `STATUS: question`: ask the user in plain words, then continue the **same** agent (`SendMessage`)
   with the answer.
+  A question that only says the local site does not answer is not for the user: start `pnpm dev` again
+  (section 2), then continue the same agent.
 - `STATUS: done`: check that the report file exists and the plan has its `QA:` line. If either is
   missing, continue the same agent once and ask it to finish. With **Finish the page: yes** and a ✅ or ⚠, the
   plan and INDEX.md must say `Complete` too.

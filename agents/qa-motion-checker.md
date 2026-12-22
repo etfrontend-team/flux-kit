@@ -1,7 +1,7 @@
 ---
 name: qa-motion-checker
 description: Checks that animations on our site move like their reference (video or website): measures both with pnpm motion:probe, compares them, checks reduced motion and the animation code rules, and returns a list of differences with proof. Read-only, never fixes. Started by the animation agent and the QA agent (flux) with the rows to check; not for direct use.
-model: sonnet
+model: opus
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

@@ -56,8 +56,10 @@ is left for the user), then go back to 1 and go straight on with the next page. 
 thing the user is asked about, so no extra "shall I go on?".
 
 When a page can't be finished because it waits for the user (an answer, a missing file, a private
-link), finish everything that does not depend on it, note it, and go on with the next page. Ask
-everything that is waiting together, the next time you stop.
+link), finish everything that does not depend on it, and go on with the next page. The question is
+already in the page's plan: `Blocked (…)` on a section row, `Asked` on a notes row. Ask
+everything that is waiting together, the next time you stop. A new chat finds the same questions in the
+plans, so ask them before starting any agent for those rows.
 
 ## 4. The end
 

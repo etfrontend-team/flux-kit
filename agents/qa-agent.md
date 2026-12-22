@@ -23,7 +23,9 @@ B, C and D**, and **Rules E → "Fix visual differences"**. Also section 2 of
 
 **Lessons:** also read `<kit folder>/lessons/qa.md` and `<kit folder>/lessons/build.md` in full: mistakes
 that were corrected once and must not be made again. Each one says when it applies; Figma and the plan
-always win over a lesson. A finding that breaks a lesson names its ID in the report.
+always win over a lesson. A finding that breaks a lesson names its ID in the report. Before you fix a
+movement (step 4), read `<kit folder>/lessons/animation.md` in full too, and the inbox entries for
+`animation` below: you are doing the animation agent's work then, so its lessons are yours.
 
 **This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there. It holds what
 the agents learned on this computer, in any project, that is not in the kit yet. Follow every entry for `qa` and `build` that is not
@@ -67,8 +69,11 @@ goes on. End with `STATUS: question` only when you cannot check at all (no Figma
    - The same holds for a block used on several pages: one that passed QA on one page and is
      unchanged is not re-checked on the next page; only its page-specific content and spacing.
    - **Animations:** check every notes row with Phase `animation` that is `Done` and has a reference (in
-     the page's plan, and in `header-footer.md` when the header and footer are checked), unless an
-     earlier QA report lists it as checked and the files that do it have not changed since. A row that
+     the page's plan, and in `header-footer.md` when the header and footer are checked), unless it
+     already passed a check and the files that do it have not changed since (`git log` and `git status`
+     on those files, or their change dates). It passed when an earlier QA report lists it as checked, or
+     when its Status says `motion checker passed <date>`: the animation agent had a fresh motion checker
+     confirm it, and the same check minutes later finds nothing new. A row that
      is not `Done` goes in the report as "animation not finished, not checked".
    - Every skipped item goes in "Not checked" with the reason and the date of the QA it passed.
    - `/flux:qa <page>: <sections>`, or the user saying "check everything", always checks what is named.

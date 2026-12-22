@@ -59,5 +59,7 @@ It follows these rules (tell it so):
 
 Check its report: Step 8b on the fixed section and on every other page in Used on, and the dated line in
 the plan. Something is missing: continue the agent and ask for it. Tell the user what was
-fixed, at which widths it was checked, and any other page that was affected. If its report has
+fixed, at which widths it was checked, and any other page that was affected. When the page's plan has a
+`QA:` line (it passed QA before this fix), add one line: "The build agent checked its own fix.
+`/flux:qa <page>: <section>` has it checked by a fresh checker." Don't start that QA yourself. If its report has
 `LESSONS-NEW`, add one line: "The agent wrote down <n> draft lessons. `/flux:learn` shows them to you."

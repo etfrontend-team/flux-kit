@@ -171,7 +171,7 @@ clone's target library is the other one.
 | Webflow Interactions, Framer, AOS, anime.js, jQuery, a canvas you cannot read | Use the measured values (the probe's "Motion code" column is the starting point). |
 | Lenis / Locomotive smooth scroll settings | Only adjust options on our one `SmoothScroll` (Lenis). Never a second scroll library. |
 | The reference animates `width`, `height`, `top`/`left`, or `clip-path` | Same look with `transform`/`opacity` (Rules B 18): Motion's `layout` for size and position changes, `scaleX`/`scaleY` with the right `transform-origin` for wipes and lines. If that cannot look the same, keep the property and write why in the row. |
-| Anything heavier (WebGL, custom cursor, page transitions) | Build it with what we have (Motion + CSS). If it truly cannot be done without a new package, follow docs/UPGRADING.md to add one and say so in the report. Do not stop to ask. |
+| Anything heavier (WebGL, custom cursor, page transitions) | Build it with what we have (Motion + CSS). If it truly cannot be done without a new package, **never install it**: a new package on a client's site is the user's decision. Mark the row `Asked` with the package, why nothing we have can do it, and the closest thing we can build without it, and carry on with the other rows. Install it (as docs/UPGRADING.md says) only when your input's **Answers** say yes. |
 
 ## 3. Build it the house way
 
@@ -193,8 +193,10 @@ pnpm motion:probe --compare .visual/motion/ref-<page>-<row> .visual/motion/ours-
 Same trigger, same width, the matching element. Read the compare output and open `compare.png`
 (reference above, ours below). For every `✗`: if it is one of the intended differences from step
 1c, write "intended: <the note>" next to it; otherwise fix the code and run both commands again.
-Stop when only intended differences are left, or after **5 rounds** (then write what is still
-different and why in the row).
+Stop when only intended differences are left, or after **5 rounds**. After 5 rounds the row is not
+`Done` and does not stay `To do` either (the next run would only repeat the same 5 rounds): set it
+`Asked`, with what still differs (the numbers), why, and the question for the user: keep it as it is, or
+what to change.
 
 Then the reduced-motion check: the same probe with `--reduced` must report nothing moving (an
 instant state change for toggles is fine).
@@ -211,16 +213,19 @@ then, as what you say about each row: the reference selector, trigger and width 
 folder), our selector, the target values, and the intended differences with the row's words that ask
 for each. It reads the row and the reference itself first, makes its own list of everything that
 moves, then measures both and reports. Fix every finding (a part it found moving that you did not
-build is a finding, not an opinion) and re-check those rows (once more at most). Give the checker the description
+build is a finding, not an opinion) and re-check those rows (once more at most; start that second
+checker with `model: "sonnet"`, because it only measures the fixes). Give the checker the description
 `<Page>: <what>` (e.g. `Home: postcard motion`), which the user's live page shows, and **wait for its
 report**: never end your turn while it is running. Never mark a row checked that the agent did
 not check.
 
 ## 6. Record and report
 
-- The row: Status `Done (<date>, <file that does it>)` with one line of proof ("ours vs reference:
-  start 300 vs 300ms, 735 vs 735ms, curve within 3%; distance 25% of the reference as the note
-  asks"), or `Asked` / `Won't do` with the reason.
+- The row: Status `Done (<date>, <file that does it>; motion checker passed <date>)` with one line of
+  proof ("ours vs reference: start 300 vs 300ms, 735 vs 735ms, curve within 3%; distance 25% of the
+  reference as the note asks"), or `Asked` / `Won't do` with the reason. Write "motion checker passed"
+  only when the checker in step 5 checked this row and has no finding left on it: the QA agent reads
+  those words and does not check the row a second time while its files are unchanged.
 - References column: keep the full URLs and add the measured values (the numbers themselves: the
   probe folders are deleted below).
 - `BLOCKS.md`: any new option on a block (e.g. a reveal `distance` prop).
@@ -233,7 +238,7 @@ not check.
 ```
 STATUS: done | question
 ROWS:
-- <row ID and a few words>: <Done | Asked | Won't do | Not finished>
+- <row ID and a few words>: <Done | Asked | Won't do>
   moves: <plain words: what moves now, and where on the page to look>
   proof: <ours vs reference, e.g. "starts 300 vs 300ms, lasts 735 vs 735ms, curve within 3%">
   intended: <differences the designer asked for, or "none">

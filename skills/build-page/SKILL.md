@@ -36,6 +36,10 @@ rules live in COMPONENT-GUIDE.md, and the agents follow them.
   the user.
 - Wait for each agent to finish. Continue one with `SendMessage`, so it keeps what it already read; if that
   is not possible, start a new one with every answer so far.
+- **The local site is yours.** Before **every** agent you start (not only the first), check that
+  `http://localhost:3000/` answers; if it does not, start `pnpm dev` again and wait for 200. An agent that
+  reports the site does not answer has no question for the user: start the site, then continue that
+  agent, or start a new one for the same job. That does not count as a failure.
 
 **Live page:** start with `node "${CLAUDE_PLUGIN_ROOT}/live/live.mjs" open --once` from the project's
 root. It shows the user who is doing what. Give every agent you start the description
@@ -74,13 +78,15 @@ when the page is `Complete` or a stop below applies.
 
 Read the row's plan file (`docs/build-kit/pages/<slug>.md`, if any) and
 `docs/build-kit/pages/header-footer.md`, skip the stages already done, and start at the first
-that is not:
+that is not. A section row that says `Blocked (…)` already has its question written on it: never start a
+build agent for it without the answer. Go on with the rows it does not block, and ask its question the
+next time you stop (at once, when nothing else can go on):
 
 | # | Stage | Who does it | Done when |
 |---|---|---|---|
 | 1 | **Header and footer** (always first: no section is built before them): their plan, then the header, then the footer | **`flux:plan-agent`**, then **`flux:section-builder`** twice (2a) | header-footer.md is `Built` |
 | 2 | **Plan:** Step 0, P1 to P3, your question to the user for the approval, then P4. Rows still `Later` are planned too, unless the user limited the scope | **`flux:plan-agent`** (2a) | The plan is no longer a `Draft` and every row has an approved decision |
-| 3 | **Sections:** every row with status `To do`, top to bottom. Each section is finished before the next one starts: built, then its animations that have a reference video or website | **`flux:section-builder`**, a new one for each row, then **`flux:animation-agent`** for that section when it has such rows (2b) | Every row `Built` |
+| 3 | **Sections:** every row with status `To do`, top to bottom, and every `Blocked` row once the user has answered its question. Each section is finished before the next one starts: built, then its animations that have a reference video or website | **`flux:section-builder`**, a new one for each row, then **`flux:animation-agent`** for that section when it has such rows (2b) | Every row `Built` |
 | 4 | **Finish the page:** migration check, list of real content, whole-page check (P6 to P8) | **`flux:section-builder`**, job `finish` (2b) | The list of real content is in the plan |
 | 5 | **Animation & behaviour:** every notes row with Phase `animation` that is still `To do`: the rows with no reference, the ones for the whole page (loader, smooth scroll, header on scroll), and the ones **in header-footer.md** | **`flux:animation-agent`** (2c) | Every such row `Done`, `Asked` or `Won't do` |
 | 6 | **QA:** it checks, fixes and reports by itself, and marks the page Complete. The user does not check. The header and footer are checked with the first page. What passed QA and has not changed is skipped | **`flux:qa-agent`** (2c) | QA result ✅ or ⚠ (nothing broken left), plan and INDEX.md say `Complete` |
@@ -149,11 +155,14 @@ at the end of the run (only the one you started).
    - **Shared files** it will touch, and the blocks already built on this page
    - **Answers:** what the user decided about an earlier question
 3. Read its report:
-   - `STATUS: built`: check that the plan row (and INDEX.md) says so. Tell the user in one line: "Events
-     built (1440 ✓, 393 ✓)". Keep its LEFT-DIFFERENCES, REAL-CONTENT and RULE-ADJUSTMENTS for the hand-over.
-   - `STATUS: blocked`: keep its question and go on with the next rows that don't depend on it.
-     When no other row can go on, ask all the kept questions together. With the answer, start a
-     **new** build agent for that row and add the answer to its input.
+   - `STATUS: built`: check that the plan row (and INDEX.md) says so, and that each of its LEFT-DIFFERENCES
+     is on that row too. Tell the user in one line: "Events built (1440 ✓, 393 ✓)". Keep its
+     LEFT-DIFFERENCES, REAL-CONTENT and RULE-ADJUSTMENTS for the hand-over.
+   - `STATUS: blocked`: check that the plan row says `Blocked (<date>): <the question>` (the question must
+     be in the file, not only in this chat), and go on with the next rows that don't depend on it.
+     When no other row can go on, ask all the open questions together. With the answer, start a
+     **new** build agent for that row and add the answer to its input. A report that only says the site
+     does not answer is not this case: see "The local site is yours".
    - No report, or the report doesn't match the files (the row is not `Built`): start a new one
      for that row once more, then treat it as blocked.
 
@@ -165,8 +174,8 @@ at the end of the run (only the one you started).
    files.
    - Rows with **no** video or website link wait for stage 5, as do rows for the whole page (loader,
      smooth scroll, header on scroll) and the rows in header-footer.md.
-   - The animation agent reports a question: keep it, and go on with the next section. It never stops
-     the page.
+   - The animation agent reports a question: check that its row says `Asked` with the question, and go on
+     with the next section. It never stops the page.
    - The section stays `Built` whatever the animation agent reports: its look was proved in Step 8b.
 
 The last job of a page is `finish`, with the description `<Page>: finish the page`.
@@ -188,7 +197,8 @@ Keep both reports for the hand-over.
 The agents write them; you only check that they match the report. Something is missing: continue that agent
 and ask it to write it.
 
-- The plan file: the row's Status, the notes rows.
+- The plan file: the row's Status, the notes rows. Every open question is on its row (`Blocked (…)` on a
+  section, `Asked` on a notes row), and every difference an agent could not remove is on the section's row.
 - `docs/build-kit/pages/INDEX.md`: the page's Plan link and Status (`Planned`,
   `In progress (n of m built)`, `Built`, `Complete`).
 - `docs/build-kit/pages/BLOCKS.md`: as its header says (new `Planned` blocks after approval,
@@ -198,5 +208,7 @@ and ask it to write it.
 
 End with what was done, the `/flux:qa` summary (what it fixed, what is left, the report path), anything waiting on the user (approvals, private links, missing content
 videos, conflicts, every notes row marked `Asked`), one line when the agents' reports had `LESSONS-NEW` (*"The
-agents wrote down n draft lessons. `/flux:learn` shows them to you."*), and the next command, e.g. *"Next: `/flux:build-page stay`"*. Never tell the user to start a new chat; the
+agents wrote down n draft lessons. `/flux:learn` shows them to you."*; when
+`grep -c '· Draft' ~/.claude/flux-kit/LESSONS-INBOX.md` gives 15 or more, say instead that n drafts are
+waiting, that every agent reads all of them before it starts, and that `/flux:learn` keeps the list short), and the next command, e.g. *"Next: `/flux:build-page stay`"*. Never tell the user to start a new chat; the
 next run resumes from the files, in this chat or any other.

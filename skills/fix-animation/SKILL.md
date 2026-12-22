@@ -55,7 +55,11 @@ write out:
 
 - `STATUS: question`: ask the user in plain words, then continue the **same** agent (`SendMessage`)
   with the answer. Inside `/flux:build-page`, first finish everything the question does not block.
-- `STATUS: done`: check that each row's Status in the plan matches the report. If not, continue the
+  A question that only says the local site does not answer is not for the user: start `pnpm dev` again
+  (section 2), then continue the same agent.
+- `STATUS: done`: check that each row's Status in the plan matches the report, and that every `Asked` row
+  says what is asked. A row that needs a new package comes back `Asked`: put it to the user, and pass a
+  yes on under **Answers**. If not, continue the
   same agent once and ask it to finish.
 
 ## 5. Tell the user

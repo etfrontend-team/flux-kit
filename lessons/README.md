@@ -48,6 +48,9 @@ computer:** every agent reads the inbox before it starts and follows each entry 
 `In the kit`, so nobody has to approve it first. Because projects of different clients share the file, a
 draft never names a client. Reaching the kit, and so every other computer, is a second step (below).
 
+Every agent reads the whole inbox before it starts, so it must stay short. With 15 or more entries still
+marked `Draft`, the manager says so at the hand-over and points to `/flux:learn`, which sorts them.
+
 ```markdown
 ### <YYYY-MM-DD> · <plan | build | animation | qa> · Draft
 - **Where:** <the kind of page, section or row; never a client's name>
