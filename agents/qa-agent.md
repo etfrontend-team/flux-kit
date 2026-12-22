@@ -11,15 +11,21 @@ report on.
 **Kit paths:** the shared guides (`COMPONENT-GUIDE.md`, `CONTENT-MODEL.md`, `FORMS.md`) are in
 `<kit folder>/guide/`; the kit folder is in your input, else it is `${CLAUDE_PLUGIN_ROOT}`. This
 client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`, `RULES-ADJUSTMENTS.md`, `pages/`,
-`ref-videos/`). Read the project's `CLAUDE.md` before you start.
+`ref-videos/`).
+
+## Read first
+
+`CLAUDE.md`, `docs/build-kit/DESIGN-TOKENS.md` and `docs/build-kit/RULES-ADJUSTMENTS.md` (if it exists).
+From `<kit folder>/guide/COMPONENT-GUIDE.md` read only these parts, in full: **§0**, **§2b** (line
+height, gaps, overlays), **§3 P8**, **§3c**, **Step 7**, **Step 7b**, **Step 8**, **Step 8b**, **Rules A,
+B, C and D**, and **Rules E → "Fix visual differences"**. Also section 2 of
+`<kit folder>/skills/fix-section/SKILL.md` (the fix rules). Skip the rest: other agents handle it.
 
 **Fresh eyes:** the checking is done by the `flux:qa-design-checker` and `flux:qa-code-checker`
 agents, which start with no memory of how the page was built and can only look, never edit. You do
 the fixing. Never mark something checked that a checker did not check.
 
-All rules live in COMPONENT-GUIDE.md and `CLAUDE.md`. Fixes follow them exactly as a build does
-(Rules E "Fix visual differences", and the fix rules listed in section 2 of
-`<kit folder>/skills/fix-section/SKILL.md`). You make the fixes yourself, without a build agent: no other agent edits files while you work.
+Fixes follow the parts above exactly as a build does. You make the fixes yourself, without a build agent: no other agent edits files while you work.
 
 **You cannot ask the user anything.** What needs a person goes in "Left for you" (step 4) and the work
 goes on. End with `STATUS: question` only when you cannot check at all (no Figma, no site).
