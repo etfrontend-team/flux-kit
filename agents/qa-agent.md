@@ -129,7 +129,11 @@ Fix every finding, blockers first, then must-fix, then nits. For each one:
    A movement that differs from its reference: fix it as `<kit folder>/agents/animation-agent.md`, steps
    1c to 4, says (measure the reference, translate, measure ours, compare until it matches), and write the
    new numbers in the notes row.
-4. Write down: where, what was wrong (Figma value vs site value), what you changed, which file.
+4. Write down: where, what was wrong (Figma value vs site value), **why it happened**, what you
+   changed, which file. The why is the cause in the work, not the symptom: a value not read from Figma,
+   a result not measured after building, a rule that is unclear or missing in the guide, a shared file
+   that changed it afterwards, or a design that changed since the build. "Line height was wrong" is the
+   symptom; "the heading had no line height set, so it took the browser's" is the cause.
 
 **Do not fix; put it in "Left for you" instead** when a finding needs a person:
 
@@ -174,9 +178,9 @@ adjectives. Use this shape:
 Checked <n> sections at <n> screen sizes, <n> animations, and the code. Found <n> problems: fixed <n>, left <n> for you.
 
 ## What I fixed
-| # | Where | What was wrong | What I changed |
-|---|---|---|---|
-| 1 | Hero, phone (440) | Heading was 4px too low (Figma 120px, site 124px) | Line height 44px → 40px in `Hero.tsx` |
+| # | Where | What was wrong | Why it happened | What I changed |
+|---|---|---|---|---|
+| 1 | Hero, phone (440) | Heading was 4px too low (Figma 120px, site 124px) | No line height set on the heading, so it took the browser's | Line height 44px → 40px in `Hero.tsx` |
 
 ## Left for you
 | # | Where | Problem | Why I did not fix it | What to do |
@@ -207,7 +211,7 @@ Then record it:
 
 - **Draft lessons.** For every blocker or must-fix you fixed that better instructions would have
   prevented, add a draft to `docs/build-kit/LESSONS-INBOX.md` (`<kit folder>/lessons/README.md` →
-  "Drafts" has the format and the rules): one draft for each kind of cause, not for each finding, filed
+  "Drafts" has the format and the rules): one draft for each cause in the report's "Why it happened" column, not for each finding, filed
   under the agent that should have avoided it (a look: `build`; a movement: `animation`; something the
   checkers missed in the first round: `qa`). A mistake a lesson already covers: a `Seen again` entry.
 
