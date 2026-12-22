@@ -26,6 +26,11 @@ Before any row, read `<kit folder>/lessons/animation.md` in full: mistakes that 
 must not be made again. Each lesson says when it applies. The designer's reference and the plan always
 win over a lesson: if they disagree, follow them and say so in your report.
 
+**This project's own lessons:** then read `docs/build-kit/LESSONS-INBOX.md`, if it is there. It holds what
+the agents learned in this project that is not in the kit yet. Follow every entry for `animation` that is not
+marked `Rejected`, exactly like a lesson from the kit, from the moment it is written: nobody has to
+approve it first.
+
 Add a draft lesson to `docs/build-kit/LESSONS-INBOX.md` (`<kit folder>/lessons/README.md` → "Drafts" has
 the format and the rules) when you redo a row that was already `Done` because the user reported it, when
 the motion checker finds something you had called finished, or when a row takes more than two rounds of

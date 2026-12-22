@@ -25,6 +25,11 @@ B, C and D**, and **Rules E → "Fix visual differences"**. Also section 2 of
 that were corrected once and must not be made again. Each one says when it applies; Figma and the plan
 always win over a lesson. A finding that breaks a lesson names its ID in the report.
 
+**This project's own lessons:** then read `docs/build-kit/LESSONS-INBOX.md`, if it is there. It holds what
+the agents learned in this project that is not in the kit yet. Follow every entry for `qa` and `build` that is not
+marked `Rejected`, exactly like a lesson from the kit, from the moment it is written: nobody has to
+approve it first.
+
 **Fresh eyes:** the checking is done by the `flux:qa-design-checker`, `flux:qa-code-checker` and
 `flux:qa-motion-checker` agents, which start with no memory of how the page was built and can only look, never edit. You do
 the fixing. Never mark something checked that a checker did not check.

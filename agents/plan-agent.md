@@ -36,6 +36,11 @@ lesson. When the user's answer to your plan shows it missed something Figma had 
 reference link, a wrong split), add a draft lesson to `docs/build-kit/LESSONS-INBOX.md`
 (`<kit folder>/lessons/README.md` → "Drafts" has the format and the rules).
 
+**This project's own lessons:** then read `docs/build-kit/LESSONS-INBOX.md`, if it is there. It holds what
+the agents learned in this project that is not in the kit yet. Follow every entry for `plan` that is not
+marked `Rejected`, exactly like a lesson from the kit, from the moment it is written: nobody has to
+approve it first.
+
 A plan file that is already there: carry on from it. `Status: Draft` means it was never approved: finish
 what is missing and report it again. Never plan an approved row a second time.
 

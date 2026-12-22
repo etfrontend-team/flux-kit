@@ -22,7 +22,8 @@ spacing mistake QA fixed is a lesson for `build`.
    slides up". Write where to look and what to measure ("take the line height from Figma on every text"),
    so the value comes fresh from each design. A draft that cannot be written this way is not a lesson.
 3. **Says when it applies** ("Applies to"), so an agent skips it everywhere else.
-4. **True in any project.** No client, page or section name in the rule; where it was seen goes in "Seen".
+4. **True in any project.** No client, page or section name in the rule, and never a client's name
+   anywhere in a lesson: the kit is shared.
 5. **Short list.** At most 30 lessons a file. A long list is where the wrong one gets applied.
 
 ## A lesson (in the files here)
@@ -33,7 +34,7 @@ spacing mistake QA fixed is a lesson for `build`.
 - **Applies to:** <when; e.g. "every element that holds text">
 - **Why:** <what went wrong, with the numbers, and the cause>
 - **Check:** <how a checker proves it with a measurement or a file line>
-- **Seen:** <YYYY-MM-DD, project and page>; again: <YYYY-MM-DD, …>
+- **Seen:** <YYYY-MM-DD, the kind of page or section, never a client's name>; again: <YYYY-MM-DD, …>
 ```
 
 IDs: `P-n` plan, `B-n` build, `A-n` animation, `Q-n` QA, numbered in order and never reused.
@@ -42,7 +43,9 @@ IDs: `P-n` plan, `B-n` build, `A-n` animation, `Q-n` QA, numbered in order and n
 
 Agents never write here. They add a **draft** at the end of the project's
 `docs/build-kit/LESSONS-INBOX.md` (make the file, with the heading `# Lessons inbox`, if it is not
-there), and `/flux:learn` shows the drafts to the user, who approves, rewords or rejects each one:
+there). **A draft works at once in its own project:** every agent reads the inbox before it starts and
+follows each entry that is not `Rejected`, so nobody has to approve it first. Reaching the kit, and so
+every other project, is a second step (below).
 
 ```markdown
 ### <YYYY-MM-DD> · <plan | build | animation | qa> · Draft
@@ -70,9 +73,13 @@ something, or a one-off slip the agent's own check caught in the first round.
 
 ## The life of a lesson
 
-1. **Draft** in a project's inbox.
-2. **Lesson** in a file here, after the user approved it in `/flux:learn` and the pull request was merged.
-3. **Seen again** after it was written: the note does not work. Move it into the agent's own steps
+1. **Draft** in a project's inbox. The agents of that project follow it from that moment.
+2. **Sent:** when a page is finished, the manager sends the drafts to the kit's repository as a pull
+   request, without asking (`skills/learn/SKILL.md` → "Automatic"). `/flux:learn` does the same by hand,
+   showing each one to the user first.
+3. **Lesson** in a file here, once a person merged that pull request. Merging is the review: reword or
+   remove a lesson in the pull request before merging it.
+4. **Seen again** after it was written: the note does not work. Move it into the agent's own steps
    (`agents/*.md`) or the guide, at the step where the decision is made; and if it can be measured, into
    the tool (`tools/`), which checks it every time.
-4. **Graduated:** once it is in the steps or the tool, delete it from the lessons file. The file stays short.
+5. **Graduated:** once it is in the steps or the tool, delete it from the lessons file. The file stays short.

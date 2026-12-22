@@ -21,6 +21,9 @@ Figma), **§3c** (every other width), **§2b** ("Line height", "Gaps", overlays)
 that were made before. For each lesson that applies to a section, do what its **Check** line says; a
 lesson that is broken is a finding, with the lesson's ID in `what`. Figma always wins over a lesson.
 
+**This project's own lessons:** then read `docs/build-kit/LESSONS-INBOX.md`, if it is there, and check
+every entry for `build` and `qa` that is not marked `Rejected` in the same way.
+
 ## Your input (from the QA agent)
 
 The kit folder, the page name and web address, the Figma file key, the Figma widths, and for each section: its name,
