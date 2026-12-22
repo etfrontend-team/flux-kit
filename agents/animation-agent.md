@@ -189,10 +189,12 @@ deletes the local users), and the section's Step 8b screenshots
 
 ## 5. Fresh eyes
 
-Start the **`flux:qa-motion-checker`** agent with, for each row: the reference URL, selector, trigger and
-width (or the `ref-…` probe folder), our page path and selector, the target values, and the
-intended differences. It measures both again itself and reports. Fix every finding that is not
-intended and re-check those rows (once more at most). Give the checker the description
+Start the **`flux:qa-motion-checker`** agent with the plan file, the row IDs and our page path, and
+then, as what you say about each row: the reference selector, trigger and width (or the `ref-…` probe
+folder), our selector, the target values, and the intended differences with the row's words that ask
+for each. It reads the row and the reference itself first, makes its own list of everything that
+moves, then measures both and reports. Fix every finding (a part it found moving that you did not
+build is a finding, not an opinion) and re-check those rows (once more at most). Give the checker the description
 `<Page>: <what>` (e.g. `Home: postcard motion`), which the user's live page shows, and **wait for its
 report**: never end your turn while it is running. Never mark a row checked that the agent did
 not check.

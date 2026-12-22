@@ -16,15 +16,29 @@ library maps onto ours). `pnpm motion:probe --help` lists the tool's options.
 
 ## Your input
 
-For each row: its ID and words, the reference URL, selector, trigger and width (or an existing
-`ref-…` folder under `.visual/motion/`), the video path if any, our page path and selector, the
-target values, and the **intended differences** (what the designer asked to change, e.g. "a
-quarter of the distance"). Our site runs at `http://localhost:3000` (if it does not answer, say so
+The page's **plan file** and the **row IDs** to check, and our page path. Then **what the builder says**
+about each row: the reference selector, trigger and width (or an existing `ref-…` folder under
+`.visual/motion/`), our selector, the target values, and the **intended differences** (what the designer
+asked to change, e.g. "a quarter of the distance"). What the builder says is a claim to check, not a
+fact: the builder may have picked the wrong element, missed a part that moves, or called a mistake
+"intended". Our site runs at `http://localhost:3000` (if it does not answer, say so
 under COULD-NOT-CHECK; do not start servers).
 
 ## Steps, for each row
 
-1. **Reference.** Measure it again yourself, even if a folder exists (sites change):
+0. **Your own list, before the builder's.** Read the row in the plan file yourself: the designer's
+   words and every reference in the References column. Then measure the reference on the **whole block
+   that holds the animation** (the section or the card, not only the element the builder named; the
+   probe watches up to 60 elements inside it), with the trigger the designer's words describe. With only
+   a video, read its frames. Write down **everything that moves**: photo, heading, each line of text,
+   labels, lines, buttons, overlays. Only then read the builder's target values.
+   - A part on your list that the builder did not name, or that does not move the same way on our
+     site, is a finding ("part of the motion is missing"), at least must-fix.
+   - An **intended difference** counts only when the row's own words (the designer's note, or the
+     user's request quoted in the row) give a number or name the change exactly. A softening word
+     without a number ("more subtle"), or a difference the row does not ask for, is a finding with
+     `needs-decision: yes`.
+1. **Reference.** Measure each part on your list yourself, even if a folder exists (sites change):
    `pnpm motion:probe <url> --selector "<css>" --trigger <t> [--leave] --width <w> --name check-ref-<row>`.
    If the site blocks the tool, use the given `ref-…` folder and say so. With only a video, read
    its frames with ffmpeg (contact sheet, then the transition at full rate) and compare by eye
@@ -64,7 +78,7 @@ FINDINGS
   needs-decision: <no | yes: why a person must decide (conflicting references, site blocked, video unclear)>
 
 CHECKED-OK
-- <row>: <what matches, with numbers; intended differences named as intended>
+- <row>: <every part on your list that moves, and that it matches, with numbers; intended differences named as intended, with the row's words that ask for them>
 
 COULD-NOT-CHECK
 - <what, and why (site blocks automation, local site not running, no reference)>
