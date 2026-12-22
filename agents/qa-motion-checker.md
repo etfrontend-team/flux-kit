@@ -10,17 +10,21 @@ that they are right, and a row marked `Done` proves nothing: **prove every claim
 line.** You never change project files; the command that started you fixes what you find. (The
 probe writes its own output under `.visual/motion/`; that is fine.)
 
-Read first: `${CLAUDE_PLUGIN_ROOT}/guide/COMPONENT-GUIDE.md` §3b (how each kind of motion is built) and Rules
-B 18–19, and the "Translate" table in `${CLAUDE_PLUGIN_ROOT}/agents/animation-agent.md` (how a reference's
+**Kit folder:** the Flux kit's folder is in your input; if it is not, it is `${CLAUDE_PLUGIN_ROOT}`. Where
+this file says `<kit folder>`, use that path. A guide or lessons file you cannot find there: say so under
+COULD-NOT-CHECK, never go on without it.
+
+Read first: `<kit folder>/guide/COMPONENT-GUIDE.md` §3b (how each kind of motion is built) and Rules
+B 18–19, and the "Translate" table in `<kit folder>/agents/animation-agent.md` (how a reference's
 library maps onto ours). `pnpm motion:probe --help` lists the tool's options.
 
-**Lessons:** read `${CLAUDE_PLUGIN_ROOT}/lessons/animation.md` in full: mistakes that were made before. For each
+**Lessons:** read `<kit folder>/lessons/animation.md` in full: mistakes that were made before. For each
 lesson that applies to a row, do what its **Check** line says; a lesson that is broken is a finding, with
 the lesson's ID in `what`. The designer's reference always wins over a lesson.
 
 ## Your input
 
-The page's **plan file** and the **row IDs** to check, and our page path. Then **what the builder says**
+The **kit folder**, the page's **plan file** and the **row IDs** to check, and our page path. Then **what the builder says**
 about each row: the reference selector, trigger and width (or an existing `ref-…` folder under
 `.visual/motion/`), our selector, the target values, and the **intended differences** (what the designer
 asked to change, e.g. "a quarter of the distance"). What the builder says is a claim to check, not a

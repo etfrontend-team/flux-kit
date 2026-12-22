@@ -109,7 +109,8 @@ staging or production, or anything that changes versions.
   plan file, the row IDs, the page path, and, as what the builder says, what each row records (our
   selector, the measured and target values, the intended differences).
 
-Give every checker a description of the form `<Page>: <what>` (e.g. `Home: sections 1 to 4`,
+Give every checker the **kit folder** from your input, written out as a full path, so it can find the
+guide and the lessons. Give every checker a description of the form `<Page>: <what>` (e.g. `Home: sections 1 to 4`,
 `Home: code`): the user's live page shows those words. **Wait for every checker's report** before you
 fix anything; never end your turn while one is still running, and never guess what it will say.
 

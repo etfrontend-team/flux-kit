@@ -200,7 +200,8 @@ deletes the local users), and the section's Step 8b screenshots
 
 ## 5. Fresh eyes
 
-Start the **`flux:qa-motion-checker`** agent with the plan file, the row IDs and our page path, and
+Start the **`flux:qa-motion-checker`** agent with the kit folder (the full path), the plan file, the row
+IDs and our page path, and
 then, as what you say about each row: the reference selector, trigger and width (or the `ref-…` probe
 folder), our selector, the target values, and the intended differences with the row's words that ask
 for each. It reads the row and the reference itself first, makes its own list of everything that
