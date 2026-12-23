@@ -84,6 +84,6 @@ something, or a one-off slip the agent's own check caught in the first round.
 3. **Lesson** in a file here, once that pull request is merged. Everyone has it after `/flux:update`, and
    `/flux:learn` then marks the inbox entry `In the kit`.
 4. **Seen again** after it was written: the note does not work. Move it into the agent's own steps
-   (`agents/*.md`) or the guide, at the step where the decision is made; and if it can be measured, into
+   (`agents/*.md`) or the guide (the part that holds that step: `guide/COMPONENT-GUIDE.md` lists them), at the step where the decision is made; and if it can be measured, into
    the tool (`tools/`), which checks it every time.
 5. **Graduated:** once it is in the steps or the tool, delete it from the lessons file. The file stays short.

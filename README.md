@@ -164,6 +164,11 @@ Sending needs the GitHub tool, once per computer: `brew install gh`, then `gh au
 Everything the kit writes down about a client is in `docs/build-kit/` inside the project: design settings,
 page plans and QA reports (`pages/qa/`).
 
+A page plan is one short overview (`pages/home.md`) and one small file for each section
+(`pages/home/03-rooms.md`), so an agent that builds one section reads only that section. Plans made
+before version 1.14.0 are one file each, and keep working as they are. After every agent, a small script
+(`scripts/plan-check.mjs`) checks that nothing is missing from these files or saved in the wrong one.
+
 **This folder is only on your computer. It is not in git**, so don't delete it.
 
 ---

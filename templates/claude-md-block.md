@@ -1,8 +1,8 @@
 ## Starter build conventions
 
 Written by the Flux kit; `/flux:update` refreshes this section and `/flux:delete` removes it.
-The shared guides (`COMPONENT-GUIDE.md`, `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`) live in
-the plugin's `guide/` folder (its path is given at the start of each chat). This client's own files
+The shared guides (`COMPONENT-GUIDE.md` and its parts `GUIDE-*.md`, one for each job, `PLAN-FILES.md`,
+`FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`) live in the plugin's `guide/` folder (its path is given at the start of each chat). This client's own files
 live in `docs/build-kit/`.
 
 - `/flux:start` runs the whole site (setup, then page after page); the commands below do one part.
@@ -23,9 +23,12 @@ live in `docs/build-kit/`.
 - **Design-token gate:** no section or page build starts until `docs/build-kit/DESIGN-TOKENS.md` exists, all
   five boxes in its Checklist are ticked, and the Figma file being built is in its Sources
   (see FIGMA-TOKENS.md → "The gate").
-- Build everything with COMPONENT-GUIDE.md; `/flux:build-page`, `/flux:build-section` and `/flux:fix-section`
+- Build everything with COMPONENT-GUIDE.md (it says which of its parts holds what); `/flux:build-page`, `/flux:build-section` and `/flux:fix-section`
   hand the header, the footer and each section to the build agent (`section-builder`), one at a time.
 - Page builds resume from `docs/build-kit/pages/<slug>.md`; mark each section's Status there when built.
+  A plan is in parts: that file is the overview, and each section has a small file of its own in
+  `pages/<slug>/` (PLAN-FILES.md says what is where). An agent reads the overview and its own section's
+  file only. A plan made before kit 1.14.0 is one file and stays one.
 - Pages are found through `docs/build-kit/pages/INDEX.md` and blocks through `pages/BLOCKS.md`
   (check it before deciding any section); `/flux:setup` writes them; `/flux:build-page`, `/flux:build-section` and `/flux:fix-section` use
   them, and every build keeps both up to date.

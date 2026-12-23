@@ -3,7 +3,7 @@
 Not a command: `/flux:setup` runs these steps through the setup agent.
 `<kit folder>` is the Flux kit's own folder: the agent that reads this was given its path.
 
-> **Kit paths:** the shared guides are in `<kit folder>/guide/` (`COMPONENT-GUIDE.md`,
+> **Kit paths:** the shared guides are in `<kit folder>/guide/` (`COMPONENT-GUIDE.md` and its parts `GUIDE-*.md`,
 > `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever these steps name one, read it
 > there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no

@@ -6,9 +6,9 @@ argument-hint: "<page> [row or section] [reference URL or video] [what to change
 
 # /flux:fix-animation
 
-> **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md`,
-> `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names one, read it
-> there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
+> **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md` and its parts
+> `GUIDE-*.md`, `PLAN-FILES.md`, `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names
+> one, read it there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no
 > `## Starter build conventions` section, the project is not set up: tell the user to run
 > `/flux:setup` first, and stop.
@@ -23,8 +23,12 @@ if it prints `STOP`, do what that says instead.
 ## 1. Find the rows
 
 1. Match the page in `docs/build-kit/pages/INDEX.md` (no match, or two: list the closest and ask) and
-   read its plan file (`docs/build-kit/pages/<slug>.md`). "Header", "footer" or "menu": the plan file is
-   `pages/header-footer.md`, and the page is `Header and footer`.
+   find its plan (`docs/build-kit/pages/<slug>.md`). "Header", "footer" or "menu": the plan is
+   `pages/header-footer.md`, and the page is `Header and footer`. A plan is in parts
+   (`${CLAUDE_PLUGIN_ROOT}/guide/PLAN-FILES.md`): notes rows are in the overview and in each section's file
+   in `pages/<slug>/`. List them all with
+   `grep -n '^| *N[0-9]' docs/build-kit/pages/<slug>.md docs/build-kit/pages/<slug>/*.md`, which also says
+   which file each row is in. No such folder: the plan is the one file.
 2. Take the notes rows with Phase `animation` that are still `To do`, or `Asked` and now
    answered by the user, or the row or section the user
    named (a section with several rows takes them all, `Done` ones too). Nothing to do: say so and stop.
@@ -48,7 +52,7 @@ write out:
 
 - **Kit folder:** `${CLAUDE_PLUGIN_ROOT}`
 - **Page:** name, web address, plan file path
-- **Rows:** each row in full, and whether to redo it if it is already `Done`; or "no row yet"
+- **Rows:** each row in full with the file it is in, and whether to redo it if it is already `Done`; or "no row yet"
 - **Extra:** reference URLs or videos and what the user wants changed, in their words
 - **Answers:** what the user decided about rows marked `Asked`
 
@@ -58,7 +62,8 @@ write out:
   with the answer. Inside `/flux:build-page`, first finish everything the question does not block.
   A question that only says the local site does not answer is not for the user: start `pnpm dev` again
   (section 2), then continue the same agent.
-- `STATUS: done`: check that each row's Status in the plan matches the report, and that every `Asked` row
+- `STATUS: done`: do the two checks in `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md`, section 3 (the plan check script, and the report's `READ:` line). Then
+  check that each row's Status in the plan matches the report, and that every `Asked` row
   says what is asked. A row that needs a new package comes back `Asked`: put it to the user, and pass a
   yes on under **Answers**. If not, continue the
   same agent once and ask it to finish.

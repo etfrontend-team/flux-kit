@@ -6,9 +6,9 @@ argument-hint: "[section name or figma node link] [what is wrong]"
 
 # /flux:fix-section
 
-> **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md`,
-> `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names one, read it
-> there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
+> **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md` and its parts
+> `GUIDE-*.md`, `PLAN-FILES.md`, `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names
+> one, read it there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no
 > `## Starter build conventions` section, the project is not set up: tell the user to run
 > `/flux:setup` first, and stop.
@@ -50,15 +50,17 @@ It follows these rules (tell it so):
   class or variant when only this page should change (P2 note). Say which was chosen.
 - A changed field is a schema change: migration (Step 7) and seed update (Step 7b).
 - Re-run Step 8b on the fixed section **and on that block on every other page in Used on**.
-- Add a dated line to the section's row in the plan (what was wrong, what changed), and update BLOCKS.md
-  if options were added.
+- Add a dated line to the section's record in the plan (`## Record` in the section's own file; in a plan
+  that is one file, on the section's row): what was wrong, what changed. Update BLOCKS.md if options were added.
 
 `STATUS: blocked`: ask the user its question (nothing selected, or not built yet: suggest
 `/flux:build-section`), then start a new one with the answer.
 
 ## 3. Check and report
 
-Check its report: Step 8b on the fixed section and on every other page in Used on, and the dated line in
+Before you accept its report, do the two checks in `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md`, section 3
+(the plan check script, and the report's `READ:` line).
+Then check its report: Step 8b on the fixed section and on every other page in Used on, and the dated line in
 the plan. Something is missing: continue the agent and ask for it. Tell the user what was
 fixed, at which widths it was checked, and any other page that was affected. When the page's plan has a
 `QA:` line (it passed QA before this fix), add one line: "The build agent checked its own fix.

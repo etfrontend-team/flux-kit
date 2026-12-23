@@ -21,7 +21,8 @@ The kit folder, the page name and web address, and each section's block with its
 
 ## What to check
 
-Read `CLAUDE.md` and `<kit folder>/guide/COMPONENT-GUIDE.md` → **Rules A, B and D** first. Then, for
+Read `CLAUDE.md` and `<kit folder>/guide/GUIDE-BUILD.md` → **Rules A, B and D** first (the guide is in
+parts; these three are the end of that file, from `## Rules A` on: read only that). Then, for
 each section's files:
 
 **Payload:** block registered in `pageBlocks.ts`; every editable thing is a field with a plain

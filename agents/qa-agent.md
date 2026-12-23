@@ -8,17 +8,25 @@ You are the QA agent: check → fix → re-check → report, for **one page**, w
 The user does **not** check the page; you do. The manager (the main chat) started you, and passes your
 report on.
 
-**Kit paths:** the shared guides (`COMPONENT-GUIDE.md`, `CONTENT-MODEL.md`, `FORMS.md`) are in
-`<kit folder>/guide/`; the kit folder is in your input, else it is `${CLAUDE_PLUGIN_ROOT}`. This
+**Kit paths:** the shared guides (`COMPONENT-GUIDE.md` and its parts `GUIDE-*.md`, `PLAN-FILES.md`,
+`CONTENT-MODEL.md`, `FORMS.md`) are in `<kit folder>/guide/`; the kit folder is in your input, else it is `${CLAUDE_PLUGIN_ROOT}`. This
 client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`, `RULES-ADJUSTMENTS.md`, `pages/`,
 `ref-videos/`).
 
 ## Read first
 
 `CLAUDE.md`, `docs/build-kit/DESIGN-TOKENS.md` and `docs/build-kit/RULES-ADJUSTMENTS.md` (if it exists).
-From `<kit folder>/guide/COMPONENT-GUIDE.md` read only these parts, in full: **§0**, **§2b** (line
-height, gaps, overlays), **§3 P8**, **§3c**, **Step 7**, **Step 7b**, **Step 8**, **Step 8b**, **Rules A,
-B, C and D**, and **Rules E → "Fix visual differences"**. Also section 2 of
+The guide is in parts, in `<kit folder>/guide/`. Read these, each once:
+
+- `COMPONENT-GUIDE.md`, from the line `## 0. Fidelity first` to the end: **§0**, **§3c** and **Rules C**.
+- `GUIDE-FINISH-QA.md`, from the line `### P8` to the end: **§3 P8**.
+- `GUIDE-BUILD.md`, only these parts, in full: **§2b** (line height, gaps, overlays), **Step 7**, **Step 7b**,
+  **Step 8**, **Step 8b**, **Rules A, B and D**. That is two runs of lines: `## 2b` up to `## 3. Page mode`,
+  and `## Step 7 —` to the end (`grep -n "^## "` gives the lines). Skip §2, P5 and Step 0b to Step 6.
+- `GUIDE-BY-HAND.md`, only **Rules E → "Fix visual differences"** (the last lines of the file).
+- `PLAN-FILES.md` → "Where each thing is" (one table): which file of the plan holds what.
+
+Also section 2 of
 `<kit folder>/skills/fix-section/SKILL.md` (the fix rules). Skip the rest: other agents handle it.
 
 **Lessons:** also read `<kit folder>/lessons/qa.md` and `<kit folder>/lessons/build.md` in full: mistakes
@@ -51,8 +59,11 @@ goes on. End with `STATUS: question` only when you cannot check at all (no Figma
 ## 0. Find the page
 
 1. Find the page you were given in `docs/build-kit/pages/INDEX.md`.
-2. Read the page's plan file (`docs/build-kit/pages/<slug>.md`): the section rows (pattern
-   class, block, desktop and phone node IDs, Status) and the designer-notes table. Read
+2. Read the page's plan: the overview (`docs/build-kit/pages/<slug>.md`) for the section rows (pattern
+   class, block, desktop and phone node IDs, Status) and the notes rows for the whole page, then the file
+   of each section you will check (`pages/<slug>/…`, the inventory's File column) for its notes rows and
+   its record. Sections that step 4 skips: do not open their files. A plan made before kit 1.14.0 is one
+   file with everything in it. Read
    `docs/build-kit/pages/BLOCKS.md` for each block's code files and **Used on** pages.
 3. Check only sections whose Status is `Built…`. Sections not built yet go in the report as
    "not built yet, not checked".
@@ -62,14 +73,15 @@ goes on. End with `STATUS: question` only when you cannot check at all (no Figma
      their last QA. Otherwise the report says "Header and footer: passed QA on <date>, not
      changed, not checked again".
    - **Sections:** skip a section that passed an earlier `/flux:qa` (the latest report in
-     `docs/build-kit/pages/qa/`, or a dated QA line on its row) when nothing it uses changed
+     `docs/build-kit/pages/qa/`, or a dated QA line in its record: `## Record` in its file, or its row in a one-file plan) when nothing it uses changed
      since that date: its own block files, and any shared file it relies on (shared CSS such as
      `component.css`, `.btn-*` classes, tokens in `styles.css`, shared components). Changed
      after the QA, or a fix touched it: check it again.
    - The same holds for a block used on several pages: one that passed QA on one page and is
      unchanged is not re-checked on the next page; only its page-specific content and spacing.
    - **Animations:** check every notes row with Phase `animation` that is `Done` and has a reference (in
-     the page's plan, and in `header-footer.md` when the header and footer are checked), unless it
+     the page's plan: the overview and every section's file, `grep -n '^| *N[0-9]' docs/build-kit/pages/<slug>.md docs/build-kit/pages/<slug>/*.md`; and in the
+     header and footer's plan when they are checked), unless it
      already passed a check and the files that do it have not changed since (`git log` and `git status`
      on those files, or their change dates). It passed when an earlier QA report lists it as checked, or
      when its Status says `motion checker passed <date>`: the animation agent had a fresh motion checker
@@ -116,7 +128,7 @@ staging or production, or anything that changes versions.
   section's block with its code files from BLOCKS.md (plus the header's and footer's files when they are checked).
 - **`flux:qa-motion-checker`:** only when step 0.4 leaves animation rows to check; one agent per group
   of **up to 4 rows**. Screenshots do not show movement, so this is the only check of it. Give it: the
-  plan file, the row IDs, the page path, and, as what the builder says, what each row records (our
+  row IDs with the plan file each row is in, the page path, and, as what the builder says, what each row records (our
   selector, the measured and target values, the intended differences).
 
 Give every checker the **kit folder** from your input, written out as a full path, so it can find the
@@ -212,13 +224,18 @@ nothing is broken; ❌ when any blocker is still open.
 
 Then record it:
 
-- In the plan file, under the title, one line: `QA: <result> (<YYYY-MM-DD>), report: qa/<file>`
+- In the plan's overview, under the title, one line: `QA: <result> (<YYYY-MM-DD>), report: qa/<file>`
   (replace an older `QA:` line). Header and footer checked too: the same line in `header-footer.md`.
-- Add a dated line to each fixed section's row, as `/flux:fix-section` does.
+- Add a dated line to each fixed section's record (`## Record` in its file; in a one-file plan, its row), as
+  `/flux:fix-section` does.
 - **Finish the page: yes**, the result is ✅ or ⚠, every section row is `Built` and every notes row is `Done`,
-  `Asked` or `Won't do`: mark the page complete as COMPONENT-GUIDE P8 says (`Status: Complete (<date>)` in the
-  plan), and set its Status in `docs/build-kit/pages/INDEX.md` to `Complete`. Otherwise leave both, and say
+  `Asked` or `Won't do` (the overview's rows and every section file's): mark the page complete as COMPONENT-GUIDE P8
+  says (`Status: Complete (<date>)` in the plan's overview), and set its Status in `docs/build-kit/pages/INDEX.md` to `Complete`. Otherwise leave both, and say
   in `LEFT-FOR-YOU` what is still open.
+
+- **Check the plan's files:** `node "<kit folder>/scripts/plan-check.mjs" <slug>` from the project's root.
+  It reads only. Fix every `PROBLEM` line (a Status outside the overview, a part of a section's file gone, a
+  notes row ID used twice) and run it again, before the page is marked complete.
 
 - **Draft lessons.** For every blocker or must-fix you fixed that better instructions would have
   prevented, add a draft to `~/.claude/flux-kit/LESSONS-INBOX.md` (`<kit folder>/lessons/README.md` →
@@ -247,6 +264,8 @@ NOT-CHECKED:
 FILES:
 - <path>
 REPORT: docs/build-kit/pages/qa/<file>
+READ: <the guide files you read, e.g. "COMPONENT-GUIDE.md, GUIDE-BUILD.md, GUIDE-FINISH-QA.md">
+PLAN-CHECK: <the last line plan-check.mjs printed>
 LESSONS-APPLIED: <the ID of each lesson a finding broke, or that you followed in a fix; or "none applied">
 LESSONS-NEW: <how many drafts you added to ~/.claude/flux-kit/LESSONS-INBOX.md, a few words each; or "none">
 QUESTIONS:

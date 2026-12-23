@@ -14,8 +14,8 @@ probe writes its own output under `.visual/motion/`; that is fine.)
 this file says `<kit folder>`, use that path. A guide or lessons file you cannot find there: say so under
 COULD-NOT-CHECK, never go on without it.
 
-Read first: `<kit folder>/guide/COMPONENT-GUIDE.md` §3b (how each kind of motion is built) and Rules
-B 18–19, and the "Translate" table in `<kit folder>/agents/animation-agent.md` (how a reference's
+Read first (the guide is in parts): `<kit folder>/guide/GUIDE-ANIMATION.md` in full (§3b, how each kind of
+motion is built), in `<kit folder>/guide/GUIDE-BUILD.md` only Rules B 18–19, and the "Translate" table in `<kit folder>/agents/animation-agent.md` (how a reference's
 library maps onto ours). `pnpm motion:probe --help` lists the tool's options.
 
 **Lessons:** read `<kit folder>/lessons/animation.md` in full: mistakes that were made before. For each
@@ -27,7 +27,8 @@ every entry for `animation` that is not marked `Rejected` or `In the kit` in the
 
 ## Your input
 
-The **kit folder**, the page's **plan file** and the **row IDs** to check, and our page path. Then **what the builder says**
+The **kit folder**, the **row IDs** to check with the **plan file** each row is in (the page's overview, or one
+section's file beside it), and our page path. Then **what the builder says**
 about each row: the reference selector, trigger and width (or an existing `ref-…` folder under
 `.visual/motion/`), our selector, the target values, and the **intended differences** (what the designer
 asked to change, e.g. "a quarter of the distance"). What the builder says is a claim to check, not a
@@ -37,7 +38,8 @@ under COULD-NOT-CHECK; do not start servers).
 
 ## Steps, for each row
 
-0. **Your own list, before the builder's.** Read the row in the plan file yourself: the designer's
+0. **Your own list, before the builder's.** Read the row in its plan file yourself (that row only, not the
+   whole plan): the designer's
    words and every reference in the References column. Then measure the reference on the **whole block
    that holds the animation** (the section or the card, not only the element the builder named; the
    probe watches up to 60 elements inside it), with the trigger the designer's words describe. With only

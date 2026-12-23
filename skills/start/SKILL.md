@@ -69,7 +69,8 @@ Tell the user the site's pages are built, and list in plain words:
 
 - `Ask` rows in INDEX.md: what is unclear, one question for each;
 - every notes row still `Asked` in the page plans and `header-footer.md`, as a question, also on `Complete`
-  pages. With an answer, the agent that owns it does it (a movement: `/flux:fix-animation <page> <row>`; a
+  pages (`grep -rn 'Asked' docs/build-kit/pages --include='*.md' --exclude-dir=qa` finds them in the overviews and
+  in the section files beside them). With an answer, the agent that owns it does it (a movement: `/flux:fix-animation <page> <row>`; a
   look: `/flux:fix-section`);
 - what each QA report left for a person;
 - content and videos still missing (each plan's list of real content).

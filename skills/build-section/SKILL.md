@@ -6,9 +6,9 @@ argument-hint: "[page: section names | figma node link]"
 
 # /flux:build-section
 
-> **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md`,
-> `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names one, read it
-> there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
+> **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md` and its parts
+> `GUIDE-*.md`, `PLAN-FILES.md`, `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names
+> one, read it there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no
 > `## Starter build conventions` section, the project is not set up: tell the user to run
 > `/flux:setup` first, and stop.
@@ -16,7 +16,7 @@ argument-hint: "[page: section names | figma node link]"
 Builds the chosen sections only. You are the **manager**: you talk to the user and run the agents, and you
 never do their work yourself. Read "The manager's rule" in
 `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md` first; it holds here too. All the build rules live in
-COMPONENT-GUIDE.md, and the agents follow them.
+COMPONENT-GUIDE.md and its parts, and the agents follow them.
 
 **Live page:** start with `node "${CLAUDE_PLUGIN_ROOT}/live/live.mjs" open --once` from the project's
 root. It shows the user who is doing what. Give every agent you start the description
@@ -33,7 +33,7 @@ the chosen sections. Tell the user the header and footer must be built first, an
 
 ## 2. Find and plan the sections
 
-**`<page>: <names>`, and the plan file has every one of them approved** (`To do`, or `Built`): nothing to
+**`<page>: <names>`, and the plan's overview (`pages/<slug>.md`) has every one of them approved** (`To do`, or `Built`): nothing to
 plan, go to 3. A row that is already `Built`: say so, and suggest `/flux:fix-section`.
 
 **Anything else** (no plan yet, rows still `Later`, a Figma link, or no argument, which means what is

@@ -6,15 +6,16 @@ argument-hint: "[page name | refresh-map]"
 
 # /flux:build-page
 
-> **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md`,
-> `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names one, read it
-> there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
+> **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md` and its parts
+> `GUIDE-*.md`, `PLAN-FILES.md`, `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names
+> one, read it there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no
 > `## Starter build conventions` section, the project is not set up: tell the user to run
 > `/flux:setup` first, and stop.
 
 You are the **manager**. This command works out *what is next* and *which agent does it*. All the build
-rules live in COMPONENT-GUIDE.md, and the agents follow them.
+rules live in COMPONENT-GUIDE.md and its parts (`GUIDE-*.md`, one for each job), and the agents follow them.
+You read none of those parts yourself.
 
 ## The manager's rule
 
@@ -79,7 +80,10 @@ when the page is `Complete` or a stop below applies.
 
 Read the row's plan file (`docs/build-kit/pages/<slug>.md`, if any) and
 `docs/build-kit/pages/header-footer.md`, skip the stages already done, and start at the first
-that is not. A section row that says `Blocked (…)` already has its question written on it: never start a
+that is not. **A plan is in parts** (`${CLAUDE_PLUGIN_ROOT}/guide/PLAN-FILES.md`): these two files are the
+overviews, with every Status, and they are all you read to see where things stand. Each section has a small
+file of its own in `pages/<slug>/`, which its agent reads. A plan made before kit 1.14.0 has no such folder:
+everything is in the one file, and it works as before. A section row that says `Blocked (…)` already has its question written on it: never start a
 build agent for it without the answer. Go on with the rows it does not block, and ask its question the
 next time you stop (at once, when nothing else can go on):
 
@@ -152,14 +156,17 @@ at the end of the run (only the one you started).
    - **Guide folder:** `${CLAUDE_PLUGIN_ROOT}/guide`
    - **Page:** name, web address, plan file path
    - **Figma:** file key, Figma widths (INDEX.md "Widths:"), and the session ID if the plan agent gave one
-   - **This section:** its plan row in full (pattern class, decision, block, desktop and phone node
-     IDs, P2b decisions) and its designer-notes rows in full. For the header or footer: its rows of
-     `## Parts`
+   - **This section:** the path of its own file (the inventory's File column, e.g.
+     `docs/build-kit/pages/home/03-rooms.md`); the agent reads its plan row, P2b decisions and
+     designer-notes rows there, so don't copy them. For the header or footer: its rows of `## Parts`, and
+     the path of its half's file (`pages/header-footer/header.md` or `footer.md`). **A one-file plan** (no
+     folder `pages/<slug>/`): its plan row in full (pattern class, decision, block, desktop and phone node
+     IDs, P2b decisions) and its designer-notes rows in full, as before
    - **Shared files** it will touch, and the blocks already built on this page
    - **Answers:** what the user decided about an earlier question
 3. Read its report:
-   - `STATUS: built`: check that the plan row (and INDEX.md) says so, and that each of its LEFT-DIFFERENCES
-     is on that row too. Tell the user in one line: "Events built (1440 ✓, 393 ✓)". Keep its
+   - `STATUS: built`: check that the plan row in the overview (and INDEX.md) says so, and that each of its
+     LEFT-DIFFERENCES is in the section's record too (`## Record` in its file; a one-file plan: on that row). Tell the user in one line: "Events built (1440 ✓, 393 ✓)". Keep its
      LEFT-DIFFERENCES, REAL-CONTENT and RULE-ADJUSTMENTS for the hand-over.
    - `STATUS: blocked`: check that the plan row says `Blocked (<date>): <the question>` (the question must
      be in the file, not only in this chat), and go on with the next rows that don't depend on it.
@@ -170,7 +177,8 @@ at the end of the run (only the one you started).
      for that row once more, then treat it as blocked.
 
 4. **Its animations, right away** (job `section` only). After `STATUS: built`, look at this section's notes
-   rows with Phase `animation` that are `To do`. Those whose References column holds a **video or a website
+   rows with Phase `animation` that are `To do` (`grep -n "animation" <the section's file>`; a one-file
+   plan: its rows in the notes table). Those whose References column holds a **video or a website
    link** go to the animation agent now, before the next section: follow
    `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 3 and 4, for these rows only, with the
    description `<Page>: <section> motion`. The build agent has finished, so still only one agent edits
@@ -188,7 +196,7 @@ The last job of a page is `finish`, with the description `<Page>: finish the pag
 **One agent that edits files at a time**, in this order: build agents, then animation, then QA.
 
 - **Stage 5:** follow `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 1 to 4, for every
-  row still `To do` (what 2b step 4 did not already give to the animation agent). The rows in header-footer.md go to an agent of their own, with the page
+  row still `To do`, in the overview and in every section's file (what 2b step 4 did not already give to the animation agent). The rows in header-footer.md go to an agent of their own, with the page
   `Header and footer` and that plan file.
 - **Stage 6:** follow `${CLAUDE_PLUGIN_ROOT}/skills/qa/SKILL.md`, sections 3 and 4, with **Finish the page:
   yes**.
@@ -200,8 +208,27 @@ Keep both reports for the hand-over.
 The agents write them; you only check that they match the report. Something is missing: continue that agent
 and ask it to write it.
 
-- The plan file: the row's Status, the notes rows. Every open question is on its row (`Blocked (…)` on a
-  section, `Asked` on a notes row), and every difference an agent could not remove is on the section's row.
+**Two checks on every report, before you accept it** (plan, build, animation and QA agents):
+
+1. **The plan's files:** run `node "${CLAUDE_PLUGIN_ROOT}/scripts/plan-check.mjs" <slug>` from the project's
+   root (`header-footer` for the header and footer). It reads only and takes a second. `OK`: go on. A
+   `PROBLEM` line (a section file with a part missing, a Status written outside the overview, a notes row ID
+   used twice): continue the **same** agent with those lines and ask it to fix them; never fix them yourself.
+   Never start the next agent on a plan that does not pass.
+2. **What it read:** the report's `READ:` line must name the guide files of its job. A file is missing:
+   continue the same agent, ask it to read that file and to check its work against it.
+
+   | Agent | `READ:` must name |
+   |---|---|
+   | Plan agent | `COMPONENT-GUIDE.md`, `GUIDE-PLAN.md`, `PLAN-FILES.md`, `GUIDE-BUILD.md` (Step 1, Step 2) |
+   | Build agent | `COMPONENT-GUIDE.md`, `GUIDE-BUILD.md`; job `finish`: `GUIDE-FINISH-QA.md` too; job `fix`: `GUIDE-BY-HAND.md` too |
+   | Animation agent | `GUIDE-ANIMATION.md`, `GUIDE-PLAN.md` (P1b), `GUIDE-BUILD.md` |
+   | QA agent | `COMPONENT-GUIDE.md`, `GUIDE-BUILD.md`, `GUIDE-FINISH-QA.md` |
+
+- The plan: the row's Status in the overview, the notes rows in the section's file. Every open question is
+  on its row (`Blocked (…)` on a section, `Asked` on a notes row), and every difference an agent could not
+  remove is in the section's record. Check with `grep` on the one file the agent named; don't read the
+  other sections' files.
 - `docs/build-kit/pages/INDEX.md`: the page's Plan link and Status (`Planned`,
   `In progress (n of m built)`, `Built`, `Complete`).
 - `docs/build-kit/pages/BLOCKS.md`: as its header says (new `Planned` blocks after approval,

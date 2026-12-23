@@ -13,9 +13,10 @@ file; the QA agent fixes what you find.
 this file says `<kit folder>`, use that path. A guide or lessons file you cannot find there: say so under
 COULD-NOT-CHECK, never go on without it.
 
-The rules you check against are in `<kit folder>/guide/COMPONENT-GUIDE.md`: **Step 8b** (match
-Figma), **§3c** (every other width), **§2b** ("Line height", "Gaps", overlays) and **Rules D →
-"Designer notes & behaviour" and "Look"**. Read those parts before you start.
+The rules you check against are in two files of `<kit folder>/guide/` (the guide is in parts). In
+`GUIDE-BUILD.md`: **Step 8b** (match Figma), **§2b** ("Line height", "Gaps", overlays) and **Rules D →
+"Designer notes & behaviour" and "Look"**. In `COMPONENT-GUIDE.md`: **§3c** (every other width). Read those
+parts, and only those, before you start (`grep -n "^## "` on a file gives the lines).
 
 **Lessons:** read `<kit folder>/lessons/build.md` and `<kit folder>/lessons/qa.md` in full: mistakes
 that were made before. For each lesson that applies to a section, do what its **Check** line says; a

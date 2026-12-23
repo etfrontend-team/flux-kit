@@ -106,14 +106,32 @@ function headerAndFooter(text) {
   ]
 }
 
+/**
+ * The files of one plan. Since kit 1.14.0 a plan is an overview (pages/<slug>.md) and one small file for
+ * each section (pages/<slug>/*.md); an older plan is the overview alone, with everything in it.
+ */
+function sectionFiles(slug) {
+  const dir = path.join(GUIDE, 'pages', slug)
+  try {
+    return fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => read(path.join(dir, f)))
+  } catch {
+    return [] // no folder: a one-file plan
+  }
+}
+
 function readPlan(slug) {
   const text = read(path.join(GUIDE, 'pages', `${slug}.md`))
   if (!text) return null
   const all = tables(text)
+  // Every Status is in the overview, so the inventory is read there only.
   const inventory = all.find((t) => t.head.some((h) => /section/.test(h)) && t.head.includes('status'))
-  const notes = all.find((t) => t.head.includes('phase') && t.head.includes('status'))
+  // Notes rows are in the overview (whole page) and in each section's file: count them all.
+  const parts = sectionFiles(slug)
+  const notes = [text, ...parts].flatMap((t) => tables(t)).filter((t) => t.head.includes('phase') && t.head.includes('status'))
+  // A Status belongs in the overview only. One in a section's file means the two may disagree (plan-check.mjs says where).
+  const strayStatus = parts.some((t) => /^[*\s]*Status:/im.test(t))
   // plain() drops the "#" heading, so the number column is keyed ''.
-  const motion = (notes?.rows ?? []).filter((r) => /animation/i.test(r.phase))
+  const motion = notes.flatMap((t) => t.rows).filter((r) => /animation/i.test(r.phase))
   return {
     sections: (inventory?.rows ?? [])
       .filter((r) => /^\d/.test(r[''] ?? ''))
@@ -127,7 +145,7 @@ function readPlan(slug) {
     qa: clip(text.match(/^QA:\s*(.+)$/m)?.[1]?.replace(/, report:.*/, ''), 90),
     complete: /^Status:\s*\**\s*Complete/im.test(text),
     // The file is there but its section table was not found: the page says so, never shows wrong numbers quietly.
-    unread: !inventory,
+    unread: !inventory || strayStatus,
   }
 }
 
@@ -257,6 +275,10 @@ function fileName(full) {
   if (/\/pages\/INDEX\.md$/.test(full)) return 'the page list'
   if (/\/pages\/BLOCKS\.md$/.test(full)) return 'the block list'
   if (/\/pages\/[\w-]+\.md$/.test(full)) return `the ${file.slice(0, -3).replace('header-footer', 'header and footer').replace(/-/g, ' ')} plan`
+  if (/\/pages\/qa\/[^/]+\.md$/.test(full)) return 'the QA report'
+  // One section's file of a plan in parts: pages/home/03-rooms.md -> "the home plan (rooms)"
+  const part = full.match(/\/pages\/([\w-]+)\/(?:\d+-)?([\w-]+)\.md$/)
+  if (part) return `the ${part[1].replace('header-footer', 'header and footer').replace(/-/g, ' ')} plan (${part[2].replace(/-/g, ' ')})`
   if (file === 'DESIGN-TOKENS.md') return 'the design settings'
   if (file === 'SKILL.md' || /\/guide\/[\w-]+\.md$/.test(full)) return 'the build guide'
   return file

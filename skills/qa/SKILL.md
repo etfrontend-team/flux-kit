@@ -6,9 +6,9 @@ argument-hint: "<page> or <page>: <sections>"
 
 # /flux:qa
 
-> **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md`,
-> `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names one, read it
-> there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
+> **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md` and its parts
+> `GUIDE-*.md`, `PLAN-FILES.md`, `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names
+> one, read it there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no
 > `## Starter build conventions` section, the project is not set up: tell the user to run
 > `/flux:setup` first, and stop.
@@ -51,7 +51,9 @@ Never while another agent is editing files. Start **one** `flux:qa-agent` with t
   A question that only says the local site does not answer is not for the user: start `pnpm dev` again
   (section 2), then continue the same agent.
 - `STATUS: done`: check that the report file exists and the plan has its `QA:` line. If either is
-  missing, continue the same agent once and ask it to finish. With **Finish the page: yes** and a ✅ or ⚠, the
+  missing, continue the same agent once and ask it to finish. Then do the two checks in
+  `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md`, section 3 (the plan check script, and the report's
+  `READ:` line), before you accept the report. With **Finish the page: yes** and a ✅ or ⚠, the
   plan and INDEX.md must say `Complete` too.
 
 ## 5. Tell the user
