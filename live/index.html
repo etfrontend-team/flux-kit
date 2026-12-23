@@ -73,6 +73,8 @@ nav>*{flex:none}
 #next{gap:2px;padding:14px 6px 8px;border:1px solid var(--line);border-radius:10px}
 #next h3{padding:0 12px 4px;font-size:13px;line-height:18px;font-weight:400;color:var(--soft)}
 #next .row{min-height:32px;padding:4px 12px}
+/* A page already started stands out from the ones not started */
+#next .row.part{background:color-mix(in srgb,var(--work) 14%,transparent)}#next .row.part:hover,#next .row.part[aria-pressed=true]{background:color-mix(in srgb,var(--work) 26%,transparent)}
 .row.etc b{font-weight:400;color:var(--soft)}.row.etc svg{width:16px;height:16px;color:var(--soft)}
 .step{width:100%;min-height:40px;padding:0 6px;display:flex;align-items:center;gap:10px;border:0;border-radius:8px;background:none;text-align:left}
 .step:hover{background:var(--card)}
@@ -131,13 +133,14 @@ summary span{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;f
 .row b{flex:1;min-width:min-content;max-width:calc(100% - 20px);font-weight:500;line-height:20px;overflow-wrap:break-word}.row span{flex:none;margin-left:auto;font-size:14px;line-height:19px}
 .row.done i{background:var(--done);border-color:var(--done)}.row.done span{color:var(--done)}
 .row.work,.row.ask{min-height:46px}.row.work b,.row.ask b,.row.part b{font-weight:600}
-/* The page in work is outlined, not filled: the tree is where the eye should go. */
-.row.work{border-color:var(--work);background:color-mix(in srgb,var(--work) 12%,transparent)}.row.work i{background:var(--work);border-color:var(--work)}.row.work span{color:var(--work)}
+/* No outlines in the list: the page in work has a light tint, the page you look at a soft fill. */
+.row.work{background:color-mix(in srgb,var(--work) 12%,transparent)}.row.work i{background:var(--work);border-color:var(--work)}.row.work span{color:var(--work)}
 .row.ask{background:var(--ask);color:#101113}.row.ask i{background:currentColor;border-color:currentColor}
-.row.part{border-color:var(--work)}.row.part i{border-color:var(--work)}
+.row.part i{border-color:var(--work)}
 .row.skip b{color:var(--soft)}
 [aria-pressed=true]{--ring:0 0 0 2px var(--gap,var(--card)),0 0 0 4px var(--ink)}
-.row,.box{box-shadow:var(--ring,none)}
+.row[aria-pressed=true]:not(.work,.ask){background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.box{box-shadow:var(--ring,none)}
 #happened{border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
 .note{padding:10px 12px;border-radius:10px;background:var(--bg);font-size:14px;line-height:20px}
 #unread{border:1px solid var(--ask-ring)}
@@ -164,6 +167,8 @@ h1.fail span{background:var(--fail);color:var(--card)}
 #why{margin-top:4px;font-size:16px;line-height:23px;max-width:60ch;text-wrap:pretty}
 #page-name{font-size:14px;line-height:20px;font-weight:400;color:var(--soft)}
 .btn{min-height:40px;padding:0 14px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:10px;white-space:nowrap}
+/* The way back from a page you opened: on the left, where you clicked, and over the tree */
+.btn.home{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;background:var(--work);border-color:var(--work);color:var(--on-work)}.btn.home svg{width:18px;height:18px}
 .n{position:absolute;animation:appear .3s ease}
 #flow.ready:not(.drag) .n,#flow.ready:not(.drag) #bench{transition:left .45s ease,top .45s ease,width .3s ease,height .3s ease}
 #bench{position:absolute;font-size:13px;line-height:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);white-space:nowrap}
@@ -267,6 +272,7 @@ dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px
     <div id="head">
     <div class="id"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ff5a1f"/><path d="M17 45C35 45 29 19 47 19" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="17" cy="45" r="7.500" fill="#fff"/><circle cx="47" cy="19" r="7.500" fill="#fff"/></svg><div><p id="project"></p><p class="live" id="live"><i class="dot"></i><span class="num"><span id="state">Connecting</span><span id="age"></span></span></p></div></div>
     <div id="overall" hidden><p class="split num"><span id="count"></span><span id="rest"></span></p><div class="meter" id="meter" aria-hidden="true"></div></div>
+    <button class="btn home" data-do="back" id="return" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span></span></button>
     </div>
     <p class="note" id="lessons" hidden></p>
     <p class="note" id="unread" hidden></p>
@@ -798,7 +804,8 @@ function draw() {
   $('page-name').textContent = p ? `You are looking at: ${shared(p) ? p.name : `${p.name} page`}` : ''
   $('page-name').hidden = live
   $('back').hidden = live && !view.pick
-  $('back').textContent = busy || S.needs ? 'Back to current work' : 'Back to the last page'
+  $('return').hidden = live
+  $('back').textContent = $('return').lastChild.textContent = busy || S.needs ? 'Back to current work' : 'Back to the last page'
   $('open').hidden = !saved.closed
   // Activity starts open during setup, when there is room for it, and closed after that
   if (early !== !setupDone()) { early = !setupDone(); $('happened').open = early }
@@ -1069,10 +1076,11 @@ document.addEventListener('click', (e) => {
   if (!b || dragged || !S) return
   const { pick, page, fold, go } = b.dataset, act = b.dataset.do
   flow.classList.add('glide')
-  if (page) { Object.assign(view, { page: page === (livePage() && idOf(livePage())) ? '' : page, pick: '' }); saved.closed = free = showAll = false }
+  // A second click on the page you opened goes back to the current work
+  if (page) { Object.assign(view, { page: page === (livePage() && idOf(livePage())) || (page === view.page && !view.pick) ? '' : page, pick: '' }); saved.closed = free = showAll = false }
   else if (fold) saved.folds[foldKey(fold)] = !saved.folds[foldKey(fold)]
   else if (pick) { view.pick = !view.page && pick === focus() ? '' : pick; saved.closed = false }
-  else if (act === 'back') { Object.assign(view, { page: '', pick: '' }); free = false }
+  else if (act === 'back') { Object.assign(view, { page: '', pick: '' }); free = showAll = false; query = $('find').value = '' }
   else if (act === 'open') saved.closed = false
   else if (go) { showAll = true; saved.groups[`todo:${go}`] = true } // a step with several pages: the list, open at that group
   else if (act === 'all') showAll = true
