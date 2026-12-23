@@ -574,9 +574,32 @@ function card(p, key, all) {
   set('side', `<div class="top"><button class="x" data-do="close" data-id="x" aria-label="Close the details">${icon('close')}</button><div><p class="word">${word}</p><h2>${esc(d.name)}</h2></div>
     <div><p>${d.label}</p><p class="now">${esc(d.now)}</p></div>${d.since ? `<p class="clock">${timer(d.since)}</p>` : ''}</div>
     <div class="more"><div>${d.what ? `<p class="soft">${esc(d.what)}</p>` : ''}<dl class="num">${d.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${d.go ? `<button class="btn" data-page="${esc(d.go)}" data-id="go">Show the next page</button>` : ''}</div>
-    ${d.list?.length ? `<div><h3>Sections</h3><ul class="secs">${d.list.map((x) => { const c = secState(p, x); return `<li class="${c}"><i>${c === 'done' ? TICK : ''}</i><span>${esc(x.name)}</span>${c === 'work' || c === 'ask' ? `<em>${c === 'work' ? WORD.work : 'Question'}</em>` : ''}</li>` }).join('')}</ul></div>` : ''}
-    ${d.steps.length ? `<div><h3>Recent steps</h3><ol class="steps">${d.steps.map((s, i) => `<li${d.since && i === last ? ' class="on"' : ''}><span class="num">${clock(s.t)}</span><span>${esc(s.text)}</span></li>`).join('')}</ol></div>` : ''}</div>`)
+    ${d.steps.length ? `<div><h3>Recent steps</h3><ol class="steps">${d.steps.map((s, i) => `<li${d.since && i === last ? ' class="on"' : ''}><span class="num">${clock(s.t)}</span><span>${esc(s.text)}</span></li>`).join('')}</ol></div>` : ''}
+    ${d.list?.length ? `<div><h3>Sections</h3><ul class="secs">${d.list.map((x) => { const c = secState(p, x); return `<li class="${c}"><i>${c === 'done' ? TICK : ''}</i><span>${esc(x.name)}</span>${c === 'work' || c === 'ask' ? `<em>${c === 'work' ? WORD.work : 'Question'}</em>` : ''}</li>` }).join('')}</ul></div>` : ''}</div>`)
+  keepUp(`${p ? idOf(p) : ''}|${key}|${/^(ask|fail)$/.test(d.st) ? d.st : ''}`, Boolean(d.since && d.steps.length))
 }
+
+// The details scroll by themselves, only as far as needed to show the newest step. Scroll away to read and they stay
+// where you are; scroll back to that step and they follow again. Another box, or a question for you, starts fresh.
+const side = $('side')
+let following = true, sideTop = 0, sideOf = ''
+/** Where the panel has to stand for the newest step to be in view: 0 when it fits without scrolling. */
+function stepTop() {
+  const on = side.querySelector('.steps .on')
+  if (!on) return 0
+  const end = on.getBoundingClientRect().bottom - side.getBoundingClientRect().top + side.scrollTop + 24
+  return clamp(end - side.clientHeight, 0, side.scrollHeight - side.clientHeight)
+}
+function keepUp(what, live) {
+  if (what !== sideOf) { sideOf = what; following = true; if (!live) side.scrollTop = sideTop = 0 } // its top says what it is, or what you are asked
+  if (live && following) side.scrollTo({ top: stepTop(), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })
+}
+side.addEventListener('scroll', () => {
+  const top = side.scrollTop, goal = stepTop(), off = Math.abs(top - goal)
+  if (off < 24) following = true
+  else if (off > Math.abs(sideTop - goal)) following = false // only you move away from the step: following moves towards it
+  sideTop = top
+})
 
 // ---------- Drawing ----------
 
@@ -784,7 +807,8 @@ function draw() {
   drawNodes(saved.closed ? '' : key)
   $('side').hidden = saved.closed
   $('app').classList.toggle('wide', saved.closed)
-  if (!saved.closed) card(p, key, all)
+  if (saved.closed) sideOf = '' // opened again, it starts fresh
+  else card(p, key, all)
   place()
   toast()
   favicon(Boolean(S.needs))
