@@ -43,22 +43,36 @@ button{font:inherit;color:inherit;margin:0;cursor:pointer}
 .soft{color:var(--soft)}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
 code{font:500 .92em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
-#app{display:grid;grid-template-columns:272px minmax(0,1fr) 320px}
-#app.wide{grid-template-columns:272px minmax(0,1fr)}
+#app{--nav:272px;display:grid;grid-template-columns:var(--nav) minmax(0,1fr) 320px}
+#app.wide{grid-template-columns:var(--nav) minmax(0,1fr)}
+/* The edge of the left side: drag it (or use the arrow keys) to make the left side wider or narrower */
+#grip{position:fixed;z-index:2;left:calc(var(--nav) - 4px);top:0;width:9px;height:100vh;cursor:col-resize;touch-action:none}
+#grip::after{content:"";position:absolute;left:3px;top:0;width:3px;height:100%;background:var(--work);opacity:0;transition:opacity .15s}
+#grip:hover::after,#grip:focus-visible::after,body.sizing #grip::after{opacity:1}
+#grip:focus-visible{outline:0}
+body.sizing,body.sizing *{cursor:col-resize!important;user-select:none;-webkit-user-select:none}
 
 /* Left: the project, what is done, and every page of the site */
 nav,#side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--card)}
-nav{border-right:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:18px}
+nav{border-right:1px solid var(--line);padding:0 20px 20px;display:flex;flex-direction:column;gap:24px;scroll-padding-top:140px}
+/* The project and its progress stay at the top; the steps scroll under them and fade out at the edge */
+#head{position:sticky;top:0;z-index:1;display:flex;flex-direction:column;gap:20px;padding:24px 0 12px;margin-bottom:-12px;background:var(--card)}
+#head::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:linear-gradient(var(--card),transparent);pointer-events:none}
 nav>*{flex:none}
 /* Top: the project and one line of state */
 .id{display:flex;align-items:center;gap:10px}.id>svg{flex:none;width:30px;height:30px}.id>div{flex:1}
 #project{font-weight:600;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live{display:flex;align-items:baseline;gap:7px;font-size:13px;line-height:18px;color:var(--soft)}
 .eye{display:flex;justify-content:space-between;gap:12px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
-#overall{display:flex;flex-direction:column;gap:6px}
+#overall{display:flex;flex-direction:column;gap:8px}
 .split{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:18px;color:var(--soft)}
 #home,#all,#next,#every{display:flex;flex-direction:column}
-#home{gap:18px}#all{gap:12px}#next{gap:6px}
+#home{gap:24px}#all{gap:16px}
+/* Under the line: one box with the pages that come next, and the way to all of them */
+#next{gap:2px;padding:14px 6px 8px;border:1px solid var(--line);border-radius:10px}
+#next h3{padding:0 12px 4px;font-size:13px;line-height:18px;font-weight:400;color:var(--soft)}
+#next .row{min-height:32px;padding:4px 12px}
+.row.etc b{font-weight:400;color:var(--soft)}.row.etc svg{width:16px;height:16px;color:var(--soft)}
 /* The box round the main line of the details on the right (the card that used it on the left is now the line of steps) */
 .now{display:flex;flex-direction:column;gap:10px;padding:14px 8px 8px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
 .step{width:100%;min-height:40px;padding:0 6px;display:flex;align-items:center;gap:10px;border:0;border-radius:8px;background:none;text-align:left;box-shadow:var(--ring,none);--gap:var(--bg)}
@@ -68,8 +82,8 @@ nav>*{flex:none}
 .step.work b,.step.ask b,.step.wait b,.step.done b,.step.fail b,.step.quiet b,.step.halt b{color:var(--ink)}.step.work b,.step.ask b,.step.fail b{font-weight:600}
 .step.work .s,.step.work em,.step.quiet .s,.step.halt .s{color:var(--work)}.step.done .s{color:var(--done)}.step.ask .s,.step.ask em{color:var(--ask-ring)}.step.fail .s,.step.fail em{color:var(--fail)}.step.wait .s{color:var(--ink)}
 /* The line: setup, the header and footer, then each group of pages, numbered in order. The step in work is open. */
-#line{display:flex;flex-direction:column}
-#line>li{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr);gap:0 10px}
+#line{display:flex;flex-direction:column;margin-top:-9px}
+#line>li{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr);gap:0 10px;padding-bottom:10px}#line>li:last-child{padding-bottom:0}
 #line>li:not(:last-child)::before{content:"";position:absolute;left:10px;top:35px;bottom:-5px;width:2px;background:var(--line)}
 /* The state of a step is a shape as well as a colour: a tick (done), a filled number (in work), a ? or ! (needs you, stopped) */
 .no{width:22px;height:22px;margin-top:9px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--wire);font-size:12px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums;color:var(--soft)}
@@ -84,29 +98,33 @@ nav>*{flex:none}
 .head b{flex:1;min-width:min-content;font-weight:500;line-height:20px;overflow-wrap:break-word}.head span{flex:none;margin-left:auto;font-size:13px;line-height:18px;color:var(--soft)}
 #line>.open .head b,#line>.work .head b,#line>.ask .head b,#line>.fail .head b{font-weight:600}
 #line>.work .head span{color:var(--work)}#line>.done .head span{color:var(--done)}
-.in{margin:2px 0 12px;padding:6px;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.in>b{padding:4px 6px 0;font-weight:600;overflow-wrap:anywhere}.in>p{padding:0 6px 4px;font-size:14px;line-height:20px;color:var(--soft)}
-.rank{flex:none;width:18px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
-.wide-btn{width:100%;min-height:44px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:500;background:none;border:1px solid var(--line);border-radius:10px}
-.wide-btn:hover{background:var(--bg)}.wide-btn svg{width:16px;height:16px;color:var(--soft)}
-.find{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--soft)}
+.in{margin:6px 0 6px;padding:12px 8px 10px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.in>b{padding:0 6px;font-weight:600;overflow-wrap:anywhere}.in>p{padding:0 6px 2px;font-size:14px;line-height:20px;color:var(--soft)}
+/* The top of the list of all pages: an arrow back to the steps, then the title */
+.sub{display:flex;align-items:center;gap:5px;margin:-10px 0 -6px -11px}.sub h3{font-size:15px;font-weight:600}
+.back{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:10px;background:none}.back:hover{background:var(--bg)}.back svg{width:18px;height:18px}
+.find{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--soft)}
 .find svg{width:18px;height:18px}.find input{flex:1;border:0;outline:0;background:none;color:var(--ink);font:inherit}
-.find:focus-within{outline:3px solid var(--work);outline-offset:2px}
+.find:focus-within{border-color:var(--work);box-shadow:0 0 0 1px var(--work)}.find input:focus-visible{outline:0}
 details[open]+#latest{display:none}
-#latest{margin-top:-14px;padding:0 4px;font-size:14px;line-height:20px;color:var(--soft);overflow-wrap:anywhere}
+#latest{margin-top:-20px;padding:0 6px 0 38px;font-size:14px;line-height:20px;color:var(--soft);overflow-wrap:anywhere}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--wire);flex:none}
 .live.on .dot{background:var(--work);animation:pulse 1.6s ease-in-out infinite}.live.ask .dot{background:var(--ask);box-shadow:0 0 0 1px var(--ask-line)}.live.fail .dot{background:var(--fail)}.live.done .dot{background:var(--done)}
 .meter{display:flex;gap:3px;height:6px}
 .meter i{border-radius:4px;min-width:6px;background:var(--line)}
 .meter .done{background:var(--done)}.meter .work{background:var(--work)}.meter .ask{background:var(--ask)}
-#pages{display:flex;flex-direction:column;gap:20px}
-#pages h3{font-size:15px;font-weight:600;color:var(--soft);margin-bottom:12px}
-#pages ul{display:grid;gap:4px}
-summary{min-height:40px;display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;border-radius:8px;list-style:none}
+/* The list of all pages stands on the columns of the steps: every sign is centred 11px in, every name starts 38px in */
+#pages{display:flex;flex-direction:column;gap:16px}
+#pages h3{padding:0 6px;font-size:13px;line-height:18px;font-weight:400;color:var(--soft);margin-bottom:4px}
+#pages ul{display:grid;gap:2px}
+#pages .row{min-height:36px;padding:4px;gap:2px 22px}#pages .row b{max-width:calc(100% - 32px)}
+#pages .row span{font-size:13px;line-height:18px}
+#pages details .row b{font-weight:400}#pages details[open]{padding-bottom:8px}
+summary{min-height:40px;padding-right:6px;display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;border-radius:8px;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary::before{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 3px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+summary::before{content:"";flex:none;width:7px;height:7px;margin:0 15px 0 6px;border:solid var(--soft);border-width:0 2px 2px 0;transform:translateX(-2px) rotate(-45deg)}
 details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
-summary span{margin-left:auto;font-size:14px;font-weight:400;color:var(--soft)}
+summary span{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;font-weight:400;color:var(--soft)}
 .row{width:100%;min-height:40px;padding:6px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;text-align:left;border-radius:10px;border:2px solid transparent;background:none}
 .row:hover{background:var(--bg)}
 .row i{flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--wire)}
@@ -121,7 +139,7 @@ summary span{margin-left:auto;font-size:14px;font-weight:400;color:var(--soft)}
 .row.skip b{color:var(--soft)}
 [aria-pressed=true]{--ring:0 0 0 2px var(--gap,var(--card)),0 0 0 4px var(--ink)}
 .row,.box{box-shadow:var(--ring,none)}
-#happened{border-top:1px solid var(--line);padding-top:6px;margin-top:auto}
+#happened{border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
 .note{padding:10px 12px;border-radius:10px;background:var(--bg);font-size:14px;line-height:20px}
 #unread{border:1px solid var(--ask-ring)}
 #feed li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding-block:5px;font-size:14px;line-height:20px;overflow-wrap:anywhere}
@@ -230,13 +248,14 @@ dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px
 @keyframes appear{from{opacity:0}}
 @keyframes settle{0%,55%{opacity:0}}
 @media(max-width:1099px){
-  #app,#app.wide{grid-template-columns:260px minmax(0,1fr);grid-template-rows:minmax(420px,72vh) auto}
-  nav{grid-row:1/3;position:static;height:auto;min-height:100vh}
+  #app{--nav:260px}
+  #app,#app.wide{grid-template-columns:var(--nav) minmax(0,1fr);grid-template-rows:minmax(420px,72vh) auto}
+  nav{grid-row:1/3;position:static;height:auto;min-height:100vh;overflow:visible}
   #flow{height:auto}#app.wide #flow{grid-row:1/3;height:100vh}
   #side{grid-column:2;position:static;height:auto;border-left:0;border-top:1px solid var(--line)}
 }
 @media(max-width:799px){
-  #app,#app.wide{display:flex;flex-direction:column}
+  #app,#app.wide{display:flex;flex-direction:column}#grip{display:none}
   nav,#side{position:static;height:auto;min-height:0;border:0;border-bottom:1px solid var(--line)}
   #side{order:1}#flow,#app.wide #flow{order:2;height:80vh}
 }
@@ -245,24 +264,26 @@ dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px
 </head>
 <body>
 <div id="app">
-  <nav aria-label="Pages">
+  <nav id="nav" aria-label="Pages">
+    <div id="head">
     <div class="id"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ff5a1f"/><path d="M17 45C35 45 29 19 47 19" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="17" cy="45" r="7.500" fill="#fff"/><circle cx="47" cy="19" r="7.500" fill="#fff"/></svg><div><p id="project"></p><p class="live" id="live"><i class="dot"></i><span class="num"><span id="state">Connecting</span><span id="age"></span></span></p></div></div>
     <div id="overall" hidden><p class="split num"><span id="count"></span><span id="rest"></span></p><div class="meter" id="meter" aria-hidden="true"></div></div>
+    </div>
     <p class="note" id="lessons" hidden></p>
     <p class="note" id="unread" hidden></p>
     <div id="home">
       <ol id="line" aria-label="Steps of the work"></ol>
-      <section id="next" hidden><h3 class="eye">Next up</h3><ul id="next-list"></ul></section>
-      <div id="every" hidden></div>
+      <section id="next" hidden><h3 id="next-title"></h3><ul id="next-list"></ul><div id="every"></div></section>
     </div>
     <section id="all" aria-label="All pages" hidden>
-      <button class="wide-btn" data-do="less" data-id="less"><span>Back to the steps</span></button>
+      <div class="sub"><button class="back" data-do="less" data-id="less" aria-label="Back to the steps"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h3 id="all-title">All pages</h3></div>
       <label class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4 4"/></svg><input id="find" type="search" placeholder="Find a page" aria-label="Find a page" autocomplete="off"></label>
       <div id="pages"></div>
     </section>
     <details id="happened"><summary>Activity</summary><ul id="feed"></ul></details>
     <p id="latest"></p>
   </nav>
+  <div id="grip" role="separator" aria-orientation="vertical" aria-label="Width of the left side. Arrow keys change it." tabindex="0"></div>
   <main id="flow">
     <div id="world">
       <svg id="wires" aria-hidden="true"></svg>
@@ -675,10 +696,14 @@ function list(p) {
   // Now and next: the pages that come after the one in work, in the order of the site
   const soon = all.filter((x) => x !== live && !/^(done|skip)$/.test(stage(x))).slice(0, 3)
   $('home').hidden = showAll; $('all').hidden = !showAll
-  $('next').hidden = !soon.length
-  set('next-list', soon.map((x) => row(x, stage(x) === 'ask' ? 'ask' : stage(x) === 'part' ? 'part' : 'todo', stage(x) === 'ask' ? 'Needs your answer' : stage(x) === 'part' ? word(x) || WORD.part : '', `<span class="rank">${all.indexOf(x) + 1}</span>`)).join(''))
-  $('every').hidden = !all.length
-  set('every', `${all.length ? `<button class="wide-btn" data-do="all" data-id="all"><span>All ${all.length} pages</span>${MARK.next.replace('<svg class="i"', '<svg class="i" aria-hidden="true"')}</button>` : ''}`)
+  $('all-title').textContent = `All ${all.length} pages`
+  // The box under the line: up to three pages, the step they belong to, and a row that opens the list of all pages
+  const later = all.filter((x) => x !== live && !/^(done|skip)$/.test(stage(x))).length - soon.length
+  $('next').hidden = !all.length
+  $('next-title').hidden = !soon.length
+  $('next-title').textContent = soon.length ? `Up next in step ${2 + common.length + [...new Set(all.map((x) => x.group))].indexOf(soon[0].group)}` : ''
+  set('next-list', soon.map((x) => row(x, stage(x) === 'ask' ? 'ask' : stage(x) === 'part' ? 'part' : 'todo', stage(x) === 'ask' ? 'Needs your answer' : stage(x) === 'part' ? word(x) || WORD.part : '', '')).join(''))
+  set('every', `<button class="row etc" data-do="all" data-id="all"><b>${soon.length && later > 0 ? `and ${later} more` : `All ${all.length} pages`}</b>${MARK.next.replace('<svg class="i"', '<svg class="i" aria-hidden="true"')}</button>`)
 
   // Every page. With words in the search box: the pages whose name or address has them, in one flat list.
   if (query) {
@@ -691,7 +716,7 @@ function list(p) {
     const pending = names.map((g, i) => { const xs = by.todo.filter((x) => x.group === g); return group(`todo:${g}`, names.length > 1 ? g : WORD.todo, xs.length, !big || !i || xs.some((x) => x === p || stage(x) === 'ask'), rows(xs, (x) => (stage(x) === 'ask' ? row(x, 'ask', 'Needs your answer') : row(x, 'todo', '')))) }).join('')
     set('pages', part(S.needs ? 'Waiting for you' : WORD.work, by.work, (x) => row(x, S.needs ? 'ask' : 'work', word(x)))
       + part(WORD.part, by.part, (x) => row(x, 'part', word(x)))
-      + part('On every page', common, commonRow)
+      + (common.length ? `<section>${rows(common, commonRow)}</section>` : '')
       + (n('todo') && names.length > 1 ? `<section><h3>${WORD.todo}</h3>${pending}</section>` : pending)
       + (n('done') ? group('done', WORD.done, n('done'), n('done') <= 5 || by.done.includes(p), rows(by.done, (x) => row(x, 'done', ''))) : '')
       + (skipped.length ? group('skip', WORD.skip, skipped.length, false, rows(skipped, (x) => row(x, 'skip', ''))) : ''))
@@ -1038,6 +1063,19 @@ document.addEventListener('click', (e) => {
   if (act === 'close') $('open').focus({ preventScroll: true })
   if (act === 'all' || go) $('find').focus({ preventScroll: true })
 })
+// The width of the left side: drag its edge, or use the arrow keys on it. A double click puts it back. Kept for the project.
+const NAV = [220, 520]
+const widen = (w) => { saved.nav = w ? Math.round(Math.max(NAV[0], Math.min(NAV[1], innerWidth / 2, w))) : 0; saved.nav ? $('app').style.setProperty('--nav', `${saved.nav}px`) : $('app').style.removeProperty('--nav') }
+$('grip').addEventListener('pointerdown', (e) => { e.preventDefault(); $('grip').setPointerCapture(e.pointerId); document.body.classList.add('sizing') })
+$('grip').addEventListener('pointermove', (e) => { if ($('grip').hasPointerCapture(e.pointerId)) widen(e.clientX) })
+$('grip').addEventListener('pointerup', () => { document.body.classList.remove('sizing'); keep() })
+$('grip').addEventListener('pointercancel', () => document.body.classList.remove('sizing'))
+$('grip').addEventListener('dblclick', () => { widen(0); keep() })
+$('grip').addEventListener('keydown', (e) => {
+  const by = { ArrowLeft: -16, ArrowRight: 16 }[e.key]
+  if (!by && e.key !== 'Home') return
+  e.preventDefault(); widen(by ? $('nav').offsetWidth + by : 0); keep()
+})
 $('find').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); if (S) draw() })
 new ResizeObserver(() => S && place()).observe(flow)
 
@@ -1065,7 +1103,7 @@ function poll() {
       raw = text; const first = !S
       S = window.FLUX_STATE.progress ? window.FLUX_STATE : null
       if (S && version && S.page_version !== version) return location.reload() // the kit has a newer page
-      if (S) { version = S.page_version; if (first) { recall(); $('world').hidden = false; setTimeout(() => flow.classList.add('ready'), 100) } draw() }
+      if (S) { version = S.page_version; if (first) { recall(); widen(saved.nav); $('world').hidden = false; setTimeout(() => flow.classList.add('ready'), 100) } draw() }
     }
     tick()
     setTimeout(poll, 1500)
