@@ -139,6 +139,8 @@ function readPlan(slug) {
         n: r[''],
         // "Hero: inset video, kicker…" and "Where to stay (3 tiles)" -> the short name only
         name: clip(col(r, 'figma section') || col(r, 'section'), 120).split(/:| \(|, /)[0],
+        // The whole cell and the section's file: "Urban hideaway stay (rooms)" is often called just "Rooms" in a task
+        also: clip(`${col(r, 'figma section') || col(r, 'section')} ${col(r, 'file')}`, 200),
         status: /^built/i.test(r.status) ? 'built' : /^(ask|block)/i.test(r.status) ? 'ask' : /^later/i.test(r.status) ? 'later' : 'todo',
       })),
     motion: { total: motion.length, done: motion.filter((r) => /^(done|asked|won.?t)/i.test(r.status)).length },

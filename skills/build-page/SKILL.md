@@ -45,7 +45,7 @@ You read none of those parts yourself.
 
 **Live page:** start with `node "${CLAUDE_PLUGIN_ROOT}/live/live.mjs" open --once` from the project's
 root. It shows the user who is doing what. Give every agent you start the description
-`<Page>: <what>` (a section by its name in the plan, e.g. `Home: What's On`), because the page shows those words. If it fails, go on without it;
+`<Page>: <what>` (a section by its exact name in the plan's Figma section column, up to any `:`, `(` or `,`, e.g. `Home: What's On`), because the page shows those words and highlights that section. If it fails, go on without it;
 if it prints `STOP`, do what that says instead.
 
 ## 0. Arguments
