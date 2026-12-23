@@ -1,6 +1,7 @@
 ---
 name: start
 description: The one command that builds a client's whole site - the manager. Works out from the project's files what is done and what is next, then runs setup, plans each page, and starts the setup, build, animation and QA agents in order, page after page, stopping only for the user's decisions. Usage `/flux:start <figma link>` (a new client), `/flux:start` (carry on from where it stopped) or `/flux:start <page>` (this page next). Use when the user wants to start, build, continue or finish the whole site, or asks what is next.
+argument-hint: "[figma link | page name]"
 ---
 
 # /flux:start

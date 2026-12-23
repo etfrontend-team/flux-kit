@@ -1,6 +1,7 @@
 ---
 name: qa
 description: Check a built page by itself, fix every problem it can, and write a plain-language report of what was wrong, what was fixed and what is left for a person. Usage `/flux:qa <page>` (e.g. `/flux:qa home`) or `/flux:qa <page>: <sections>` (e.g. `/flux:qa home: hero, what's on`). Use when the user asks to QA, test, check or review a page or section, or wants a page checked and fixed without checking it themselves. /flux:build-page runs it before marking a page Complete.
+argument-hint: "<page> or <page>: <sections>"
 ---
 
 # /flux:qa

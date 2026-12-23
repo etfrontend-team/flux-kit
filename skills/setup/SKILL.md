@@ -1,6 +1,7 @@
 ---
 name: setup
 description: Set up a new client site in one command - prepares the project, then reads the colours, fonts, sizes, buttons and page list from Figma - using the setup agent, with a live page that shows the work in the browser. Usage `/flux:setup <figma link>` (start, or add another Figma file), `/flux:setup` (continue where it stopped) or `/flux:setup refresh` (rescan after the designer changes colours, fonts or pages). Use when starting a new client, when setup is unfinished, when the design-token gate is closed, or when the user asks to set up the project or the design.
+argument-hint: "[figma link | refresh]"
 ---
 
 # /flux:setup

@@ -1,6 +1,7 @@
 ---
 name: build-page
 description: Build a whole page of the client site from Figma, start to finish in one run (header and footer first if they are not built yet), with no Figma link or instructions needed — it looks the page up in docs/build-kit/pages/INDEX.md and resumes from the page's plan file. Usage `/flux:build-page <page>` (e.g. `/flux:build-page stay`), `/flux:build-page` (show the map and suggest the next page) or `/flux:build-page refresh-map` (rescan Figma for new or changed pages). Use when the user asks to build, continue or finish a page from the Figma design.
+argument-hint: "[page name | refresh-map]"
 ---
 
 # /flux:build-page

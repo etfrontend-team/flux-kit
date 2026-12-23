@@ -1,6 +1,7 @@
 ---
 name: fix-section
 description: Fix a built section so it matches Figma again. Usage `/flux:fix-section` (the section or element selected in Figma), or `/flux:fix-section <figma node link or section name> <what is wrong>`, optionally with a width and the Dev Mode CSS. Finds the section's block through docs/build-kit/pages/BLOCKS.md, fixes it, and re-checks every page that uses that block. Use when a built section looks wrong or the design changed.
+argument-hint: "[section name or figma node link] [what is wrong]"
 ---
 
 # /flux:fix-section

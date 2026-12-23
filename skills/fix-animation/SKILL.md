@@ -1,6 +1,7 @@
 ---
 name: fix-animation
 description: Build or fix an animation so it moves exactly like the designer's reference video and/or reference website, rebuilt in the project's own animation library whatever library the reference uses (GSAP, Webflow, CSS, Framer, anime.js…). Usage `/flux:fix-animation <page>` (every animation row of the page still To do), `/flux:fix-animation <page> <row or section>` (e.g. `/flux:fix-animation home N12`, `/flux:fix-animation home events`), or `/flux:fix-animation <page> <section> <reference URL or video> [what to change]`. Measures the reference with `pnpm motion:probe`, reads its real values, rebuilds it, measures ours, compares and repeats until it matches, then has the qa-motion-checker agent confirm. Use when an animation is missing, looks wrong, or must match a reference.
+argument-hint: "<page> [row or section] [reference URL or video] [what to change]"
 ---
 
 # /flux:fix-animation

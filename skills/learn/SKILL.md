@@ -1,6 +1,7 @@
 ---
 name: learn
 description: Review the draft lessons the agents wrote down while building, fixing and checking, and send the ones the user approves to the Flux kit, so the same mistake is not made again in any chat, on any teammate's computer or in any project. Usage `/flux:learn` (review the drafts) or `/flux:learn <a lesson in your own words>` (add one yourself, then review). Use when the user asks to train or teach the agents, to save a lesson or a correction for next time, or to see what the agents learned.
+argument-hint: "[a lesson in your own words]"
 ---
 
 # /flux:learn

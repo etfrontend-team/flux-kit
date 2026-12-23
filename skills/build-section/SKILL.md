@@ -1,6 +1,7 @@
 ---
 name: build-section
 description: Build only some sections of a page from Figma, not the whole page. Usage `/flux:build-section` (builds what is selected in Figma), `/flux:build-section <page>: <section names>` (e.g. `/flux:build-section home: wellness tabs, events`) or `/flux:build-section <figma node link>`. Looks the page up in docs/build-kit/pages/INDEX.md, plans just those sections if needed, and builds them following the build guide. Use when the user wants one or a few sections built, not a whole page.
+argument-hint: "[page: section names | figma node link]"
 ---
 
 # /flux:build-section
