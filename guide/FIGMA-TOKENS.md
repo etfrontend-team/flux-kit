@@ -31,7 +31,7 @@ them instead of reading them out of Figma again.
 
 > Design tokens are not finished, so I haven't started the build.
 > Missing: step <n> — <what is missing>.
-> Please complete this first: run `/flux:setup-design <figma link>` (or `/flux:setup-design` to continue
+> Please complete this first: run `/flux:setup <figma link>` (or `/flux:setup` to continue
 > where it stopped).
 
 Skipping the gate is allowed only when the user explicitly says so. Then log it in
@@ -61,7 +61,7 @@ instead of turning up as different tokens in different sections.
 
 ## For Claude: the procedure
 
-`/flux:setup-design` runs these steps in order and resumes from the Checklist; the steps are the same
+`/flux:setup` runs these steps in order and resumes from the Checklist; the steps are the same
 when asked in words.
 
 ### T1 — Set up

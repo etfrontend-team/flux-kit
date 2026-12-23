@@ -87,7 +87,7 @@ const path = positionals[0].startsWith('/') ? positionals[0] : `/${positionals[0
 const nth = Number(args.nth)
 if (!Number.isInteger(nth) || nth < 1) fail('--nth counts from 1')
 
-/** The Figma frame widths `/setup-design` wrote into the page map ("Widths: desktop 1440, phone 440."). */
+/** The Figma frame widths `/flux:setup` wrote into the page map ("Widths: desktop 1440, phone 440."). */
 function figmaWidths(): number[] {
   if (!existsSync(PAGE_INDEX)) return FALLBACK_FIGMA_WIDTHS
   const line = readFileSync(PAGE_INDEX, 'utf8').match(/^.*Widths:([^\n]*)/m)?.[1] ?? ''

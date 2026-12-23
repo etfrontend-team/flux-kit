@@ -1,20 +1,18 @@
----
-name: setup-design
-description: Set up a client's design once, before any page is built — reads the colours, fonts, sizes, headings and buttons from Figma, writes them into the CSS and docs/build-kit/DESIGN-TOKENS.md, and writes the page map (docs/build-kit/pages/INDEX.md) and an empty block list (BLOCKS.md). Usage `/flux:setup-design <figma link>` (start, or add another Figma file), `/flux:setup-design` (continue where it stopped) or `/flux:setup-design refresh` (rescan after the designer changes colours, fonts or pages). Use when starting a new client, when the design-token gate is closed, or when the user shares a new Figma file for the site.
----
+# Setup, part 2: the design
 
-# /flux:setup-design
+Not a command: `/flux:setup` runs these steps through the setup agent.
+`<kit folder>` is the Flux kit's own folder: the agent that reads this was given its path.
 
-> **Kit paths:** the shared guides are in `${CLAUDE_PLUGIN_ROOT}/guide/` (`COMPONENT-GUIDE.md`,
-> `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever this command names one, read it
+> **Kit paths:** the shared guides are in `<kit folder>/guide/` (`COMPONENT-GUIDE.md`,
+> `FIGMA-TOKENS.md`, `CONTENT-MODEL.md`, `FORMS.md`): wherever these steps name one, read it
 > there. This client's own files are in `docs/build-kit/` (`DESIGN-TOKENS.md`,
 > `RULES-ADJUSTMENTS.md`, `pages/`, `ref-videos/`). If `CLAUDE.md` has no
-> `## Starter build conventions` section, the project is not set up: tell the user to run
-> `/flux:setup-project` first, and stop.
+> `## Starter build conventions` section, the project is not set up: do
+> `SETUP-PROJECT.md` first.
 
 A thin driver over **FIGMA-TOKENS.md**
-(steps T1–T8). All the rules live there: this skill only works out *which step comes next* and
-runs it. Never skip or shorten a step because this skill was used.
+(steps T1–T8). All the rules live there: these steps only work out *which step comes next* and
+run it. Never skip or shorten a step because these steps were used.
 
 ## 0. Arguments
 
@@ -31,9 +29,9 @@ runs it. Never skip or shorten a step because this skill was used.
   decide, new pages, missing frames. Never change a token or the map without the user agreeing.
 
 If DESIGN-TOKENS.md exists but its Sources belong to another client's Figma file (a file key
-that isn't the one the user is setting up, and no `/flux:setup-design <link>` for it), stop and ask:
+that isn't the one the user is setting up, and no `/flux:setup <link>` for it), stop and ask:
 the previous client's files were probably not cleared. If the user says they are an old client's,
-run `/flux:setup-project` with `--new-client` (it moves them to the temp folder); never delete them
+run `<kit folder>/scripts/setup-project.sh --new-client` from the project root (it moves them to the temp folder); never delete them
 another way.
 
 ## 1. Figma connector

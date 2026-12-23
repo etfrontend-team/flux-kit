@@ -48,11 +48,25 @@ Open the project in Claude Code and type this with your Figma link:
 /flux:start https://www.figma.com/design/...
 ```
 
-The kit then works in this order:
+The kit then works through these steps in order:
 
-1. **Setup:** asks if you want smooth scrolling, then reads the colours, fonts and page list from Figma.
-2. **Header and footer:** shows you a plan, then builds them.
-3. **Each page:** shows you a plan, builds the sections one by one (a section with a reference video or website gets its animation right after it is built), adds the other animations, then checks the page and fixes problems.
+| Step | What the kit does | Your part |
+|---|---|---|
+| 1. Prepare the project | Adds its tools, its build rules (in `CLAUDE.md`) and the `docs/build-kit/` folder | Say if you want smooth scrolling |
+| 2. Read the design | Reads the colours, fonts, sizes, headings and buttons from Figma and writes them into the CSS | Say which Figma pages are the real design, and decide colours or sizes that are almost the same |
+| 3. Page map | Lists every page and its Figma frames | Check the page names and addresses |
+| 4. Header and footer | Plans them, then builds them, once for the whole site | Approve the plan |
+| 5. Plan a page | Writes the page's sections and the designer's notes into a plan | Approve the plan |
+| 6. Build the page | Builds the sections one by one and compares each with Figma at every screen width | Nothing, unless it asks |
+| 7. Animations | Measures the designer's reference video or website and rebuilds the same motion. A section with a reference gets its animation right after it is built | Nothing, unless it asks |
+| 8. QA | Checker agents look for problems, the QA agent fixes them and writes a report | Read the short summary |
+| 9. Next page | Marks the page Complete, then does steps 5 to 8 for the next page | Approve the next plan |
+
+Steps 1 to 3 are the **setup**. They run once per project.
+
+**Example: a hotel site with a Home and a Stay page.** You type the command. The kit sets up the project
+and shows you the page map. You approve the header and footer plan, and it builds them. You approve the
+Home plan, and it builds, animates and checks Home. Then it does the same for Stay, and stops.
 
 **Your part:** answer its questions and approve each plan. It never adds a new package to the site without asking you.
 
@@ -64,6 +78,8 @@ The kit then works in this order:
 /flux:setup https://www.figma.com/design/...
 /flux:build-page home
 ```
+
+`/flux:setup` is the only setup command. It does steps 1 to 3 above.
 
 ---
 
@@ -85,7 +101,7 @@ Closed it? Type `/flux:live`.
 | Type this | What it does |
 |---|---|
 | `/flux:start <figma link>` | Builds the whole website |
-| `/flux:setup <figma link>` | Only prepares the project and reads the design |
+| `/flux:setup <figma link>` | Only the setup: prepares the project and reads the design. `/flux:setup refresh` reads it again after the designer changes colours, fonts or pages |
 | `/flux:build-page home` | Builds one page |
 | `/flux:build-section home: hero, events` | Builds only some sections |
 

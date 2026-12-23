@@ -69,7 +69,7 @@ if [ -z "$NOTES" ] && [ -d "$DIR" ]; then
   echo "  It is not in git, so this is the only copy. To remove it too: add --notes"
 fi
 if [ -e .claude/skills/build-page ]; then
-  echo "NOTE: an old copied kit is also here (.claude/skills). /flux:setup-project removes that one."
+  echo "NOTE: an old copied kit is also here (.claude/skills). /flux:setup removes that one."
 fi
 if [ -z "$YES" ]; then echo "Nothing was changed. To remove: add --yes"; exit 0; fi
 if [ -z "$paths$cmds$section" ]; then exit 0; fi

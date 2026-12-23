@@ -21,7 +21,7 @@ const STATE = path.join(LIVE, 'state.js')
 const LOCK = path.join(LIVE, '.lock')
 const PREFIX = 'window.FLUX_STATE='
 // Only the kit's own commands: another plugin can have a "setup" or "qa" too.
-const KIT_COMMANDS = /^\/?(?:flux:)?(start|setup|setup-project|setup-design|build-page|build-section|fix-section|fix-animation|qa|learn)$/
+const KIT_COMMANDS = /^\/?(?:flux:)?(start|setup|build-page|build-section|fix-section|fix-animation|qa|learn)$/
 
 // The names people read. Who does work is an "agent", who only looks is a "checker".
 // Keep them the same as BOX in index.html and "Who does the work" in README.md.
@@ -498,7 +498,7 @@ function init() {
   fs.mkdirSync(LIVE, { recursive: true })
   // Same file setup-project.sh writes: the whole folder stays out of git.
   const ignore = path.join(GUIDE, '.gitignore')
-  if (!/^\*$/m.test(read(ignore))) fs.writeFileSync(ignore, '# Local only: keeps this folder (and this file) out of git. Written by /flux:setup-project.\n*\n')
+  if (!/^\*$/m.test(read(ignore))) fs.writeFileSync(ignore, '# Local only: keeps this folder (and this file) out of git. Written by /flux:setup.\n*\n')
   refreshPage()
 }
 

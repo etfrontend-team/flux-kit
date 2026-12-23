@@ -26,7 +26,8 @@ client's files in `docs/build-kit/` (page plans, colours, QA reports).
 - **`RECORD-OLD`**: the installed copy could not be updated. Say why, from the lines above it, and that
   the kit in use is still the newest one, so nothing is broken.
 - **`NO-PROJECT`**: only the kit was updated. Don't set the project up; `/flux:setup` does that.
-- **`OLD-KIT`**: follow `${CLAUDE_PLUGIN_ROOT}/skills/setup-project/SKILL.md`, section 2, for it.
+- **`OLD-KIT`**: follow `${CLAUDE_PLUGIN_ROOT}/guide/SETUP-PROJECT.md`, section 2, for it (`<kit folder>` there is
+  `${CLAUDE_PLUGIN_ROOT}`).
 - **`moved`**: this client's files are now in `docs/build-kit/` (it was `docs/build-guide/`). Say so, and that a
   live page that is still open must be opened again with `/flux:live`. A `NOTE` about comments that still
   name the old folder: offer to correct those comments.

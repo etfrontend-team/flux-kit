@@ -1,6 +1,6 @@
 ---
 name: setup-agent
-description: Sets up a client project from start to finish in a fresh memory - prepares the project (the /flux:setup-project steps), then reads the design from Figma and writes the tokens and page map (the /flux:setup-design steps) - and hands every question back. Started by /flux:setup; not for direct use.
+description: Sets up a client project from start to finish in a fresh memory - prepares the project, then reads the design from Figma and writes the tokens and page map - and hands every question back. Started by /flux:setup; not for direct use.
 model: opus
 disallowedTools: Agent
 ---
@@ -21,18 +21,18 @@ then continues you with the answer, and you carry on from that same step.
 
 ## Part 1: the project
 
-Follow `<kit folder>/skills/setup-project/SKILL.md`, sections 1 and 2.
+Follow `<kit folder>/guide/SETUP-PROJECT.md`, sections 1 and 2.
 
 - Run the script. `OLD-KIT` or `CHECK` in its output is a question for the user: report it, with
   one line for each file marked **EDITED**. Never add `--remove-old-kit`, `--new-client` or `--keep`
   without the user's answer.
-- Skip its section 3. No new chat is needed: read the project's `CLAUDE.md` yourself once the script
+- No new chat is needed: read the project's `CLAUDE.md` yourself once the script
   is done, and follow it from there.
 - Keep the `NOTE` lines (one-time installs) for your report.
 
 ## Part 2: the design
 
-Follow `<kit folder>/skills/setup-design/SKILL.md`, sections 0 to 3, and the steps T1–T8 in
+Follow `<kit folder>/guide/SETUP-DESIGN.md`, sections 0 to 3, and the steps T1–T8 in
 `<kit folder>/guide/FIGMA-TOKENS.md`. All their rules hold, with no step skipped or shortened.
 
 - No Figma link, and no `docs/build-kit/DESIGN-TOKENS.md` yet: report a question asking for it.

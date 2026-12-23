@@ -17,7 +17,7 @@ live in `docs/build-kit/`.
   hand the header, the footer and each section to the build agent (`section-builder`), one at a time.
 - Page builds resume from `docs/build-kit/pages/<slug>.md`; mark each section's Status there when built.
 - Pages are found through `docs/build-kit/pages/INDEX.md` and blocks through `pages/BLOCKS.md`
-  (check it before deciding any section); `/flux:setup-design` writes them; `/flux:build-page`, `/flux:build-section` and `/flux:fix-section` use
+  (check it before deciding any section); `/flux:setup` writes them; `/flux:build-page`, `/flux:build-section` and `/flux:fix-section` use
   them, and every build keeps both up to date.
 - Designer notes are requirements: every page plan runs COMPONENT-GUIDE P1b (Figma comments, notes
   beside the frames, state/loader frames, motion) into the plan's notes table, and the animation

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Sets up the project in the current folder for the Flux kit (`flux` plugin). Safe to run again: it
-# updates, never duplicates. Run by /flux:setup-project; by hand:
+# updates, never duplicates. Run by /flux:setup; by hand:
 #   sh <kit>/scripts/setup-project.sh [--new-client | --keep] [--remove-old-kit]
 #
 # 0. Moves this client's files from docs/build-guide/ (the folder's name before 1.5.0) to docs/build-kit/
@@ -168,7 +168,7 @@ add_ignore "/.visual/" "pnpm visual:shoot and motion:probe output (local, re-mad
 # out of git, so the project's root .gitignore needs no line for it.
 mkdir -p "$GUIDE"
 if [ ! -f "$GUIDE/.gitignore" ] || ! grep -qx '\*' "$GUIDE/.gitignore"; then
-  printf '# Local only: keeps this folder (and this file) out of git. Written by /flux:setup-project.\n*\n' > "$GUIDE/.gitignore"
+  printf '# Local only: keeps this folder (and this file) out of git. Written by /flux:setup.\n*\n' > "$GUIDE/.gitignore"
   echo "docs/build-kit/.gitignore  added (the folder stays out of git)"
 fi
 
