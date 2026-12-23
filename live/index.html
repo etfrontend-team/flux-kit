@@ -57,20 +57,35 @@ nav>*{flex:none}
 .eye{display:flex;justify-content:space-between;gap:12px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 #overall{display:flex;flex-direction:column;gap:6px}
 .split{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:18px;color:var(--soft)}
-/* Now: the page the work is on (or the one you picked), with its steps in order */
 #home,#all,#next,#every{display:flex;flex-direction:column}
-#home{gap:18px}#all{gap:12px}#next{gap:6px}#every{gap:8px;border-top:1px solid var(--line);padding-top:14px}
+#home{gap:18px}#all{gap:12px}#next{gap:6px}
+/* The box round the main line of the details on the right (the card that used it on the left is now the line of steps) */
 .now{display:flex;flex-direction:column;gap:10px;padding:14px 8px 8px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
-.now.work{border-color:var(--work)}.now.ask{border-color:var(--ask-ring)}.now.fail{border-color:var(--fail)}.now.done{border-color:var(--done-line)}
-.now>.eye,.now>div{padding-inline:6px}
-.now h2{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.015em;overflow-wrap:anywhere}
-.now p{font-size:14px;line-height:20px;color:var(--soft);text-wrap:pretty}
 .step{width:100%;min-height:40px;padding:0 6px;display:flex;align-items:center;gap:10px;border:0;border-radius:8px;background:none;text-align:left;box-shadow:var(--ring,none);--gap:var(--bg)}
 .step:hover{background:var(--card)}
 .step .s{flex:none;width:18px;height:18px;display:grid;place-items:center;color:var(--soft)}.step .o{width:12px;height:12px;border:2px solid var(--wire);border-radius:50%}
 .step b{flex:1;font-weight:400;color:var(--soft)}.step em{flex:none;font-style:normal;font-size:13px;color:var(--soft)}
 .step.work b,.step.ask b,.step.wait b,.step.done b,.step.fail b,.step.quiet b,.step.halt b{color:var(--ink)}.step.work b,.step.ask b,.step.fail b{font-weight:600}
 .step.work .s,.step.work em,.step.quiet .s,.step.halt .s{color:var(--work)}.step.done .s{color:var(--done)}.step.ask .s,.step.ask em{color:var(--ask-ring)}.step.fail .s,.step.fail em{color:var(--fail)}.step.wait .s{color:var(--ink)}
+/* The line: setup, the header and footer, then each group of pages, numbered in order. The step in work is open. */
+#line{display:flex;flex-direction:column}
+#line>li{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr);gap:0 10px}
+#line>li:not(:last-child)::before{content:"";position:absolute;left:10px;top:35px;bottom:-5px;width:2px;background:var(--line)}
+/* The state of a step is a shape as well as a colour: a tick (done), a filled number (in work), a ? or ! (needs you, stopped) */
+.no{width:22px;height:22px;margin-top:9px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--wire);font-size:12px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums;color:var(--soft)}
+.no svg{width:13px;height:13px;stroke-width:3.4}
+#line>.done>.no{border:0;background:var(--done);color:var(--card)}
+#line>.work>.no{border:0;background:var(--work);color:var(--on-work)}
+#line>.ask>.no{border-color:var(--ask-line);background:var(--ask);color:#101113}
+#line>.fail>.no{border:0;background:var(--fail);color:var(--card)}
+#line>.part>.no{border-color:var(--work);color:var(--ink)}
+.head{width:100%;min-height:40px;padding:4px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;border:0;border-radius:8px;background:none;text-align:left;box-shadow:var(--ring,none)}
+.head:hover{background:var(--bg)}
+.head b{flex:1;min-width:min-content;font-weight:500;line-height:20px;overflow-wrap:break-word}.head span{flex:none;margin-left:auto;font-size:13px;line-height:18px;color:var(--soft)}
+#line>.open .head b,#line>.work .head b,#line>.ask .head b,#line>.fail .head b{font-weight:600}
+#line>.work .head span{color:var(--work)}#line>.done .head span{color:var(--done)}
+.in{margin:2px 0 12px;padding:6px;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.in>b{padding:4px 6px 0;font-weight:600;overflow-wrap:anywhere}.in>p{padding:0 6px 4px;font-size:14px;line-height:20px;color:var(--soft)}
 .rank{flex:none;width:18px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
 .wide-btn{width:100%;min-height:44px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:500;background:none;border:1px solid var(--line);border-radius:10px}
 .wide-btn:hover{background:var(--bg)}.wide-btn svg{width:16px;height:16px;color:var(--soft)}
@@ -236,12 +251,12 @@ dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px
     <p class="note" id="lessons" hidden></p>
     <p class="note" id="unread" hidden></p>
     <div id="home">
-      <section class="now" id="now" aria-label="Now"></section>
+      <ol id="line" aria-label="Steps of the work"></ol>
       <section id="next" hidden><h3 class="eye">Next up</h3><ul id="next-list"></ul></section>
       <div id="every" hidden></div>
     </div>
     <section id="all" aria-label="All pages" hidden>
-      <button class="wide-btn" data-do="less" data-id="less"><span>Back to now and next</span></button>
+      <button class="wide-btn" data-do="less" data-id="less"><span>Back to the steps</span></button>
       <label class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4 4"/></svg><input id="find" type="search" placeholder="Find a page" aria-label="Find a page" autocomplete="off"></label>
       <div id="pages"></div>
     </section>
@@ -589,32 +604,49 @@ const isSec = (a, s) => { const j = squash(job(a).thing), n = squash(s.name); re
 const bars = (parts) => parts.map(([c, k]) => (k ? `<i class="${c}" style="flex:${k} 1 0"></i>` : '')).join('')
 const TICK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7"/></svg>'
 
-// The left side shows "now and next" by itself, or every page with a search box when you ask for it
+// The left side shows the steps of the whole work on one line, or every page with a search box when you ask for it
 let showAll = false, query = ''
 const SIGN = (st, next) => MARK[next ? 'next' : st] || '<i class="o"></i>'
 const SHORT = { work: WORD.work, wait: WORD.wait, ask: 'Needs you', quiet: WORD.quiet, halt: WORD.halt, fail: WORD.fail }
 const STEPS = [['plan', 'Plan'], ['build', 'Build'], ['anim', 'Animate'], ['qa', 'Check']]
 
-/** The card at the top: the page the work is on (or the one you picked) and its steps in order. During setup, the setup steps. */
-function nowCard(p, all, key) {
-  const say = status(), live = p === livePage(), setup = !setupDone() && !view.page
-  const eye = !live ? 'Viewing' : { work: 'Now', ask: 'Needs you', fail: 'Stopped', quiet: 'No update', done: 'Finished', pause: 'Paused', ready: 'Next' }[say.tone]
-  const step = (k, name, st, word, next) => `<li><button class="step ${st}" data-pick="${k}" data-id="step:${k}" aria-pressed="${key === k}"><span class="s" aria-hidden="true">${SIGN(st, next)}</span><b>${name}</b><em>${esc(word)}</em></button></li>`
-  let title, sub, steps
-  if (setup) {
-    const g = S.progress, d = g.design, busy = ON.test(all.setup.st), items = [['Project prepared', g.ready, ''], ['Colours and fonts', d.done >= d.total, `${d.done} of ${d.total}`], ['Page list', g.map, '']], at = items.findIndex((x) => !x[1])
-    title = 'Setup'; sub = pages().length ? '' : 'Your pages appear here after setup.'
-    steps = items.map(([name, ok, part], i) => { const st = ok ? 'done' : i === at && busy ? all.setup.st : 'todo'; return step('setup', name, st, ok ? WORD.done : SHORT[st] || part || WORD.todo, !ok && i === at && !busy) })
-  } else if (!p) {
-    title = 'No pages yet'; sub = say.sub; steps = []
-  } else {
-    const secs = sections(p), st = stage(p)
-    title = shared(p) ? p.name : p.name
-    sub = live && /^(work|ask|fail|quiet)$/.test(say.tone) ? say.title : st === 'done' ? (shared(p) ? 'Built, used on every page' : 'Built, animated and checked') : st === 'skip' ? 'Skipped' : secs.length ? `${built(p)} of ${secs.length} sections built` : st === 'todo' ? WORD.todo : p.status
-    steps = STEPS.slice(0, shared(p) ? 2 : 4).map(([k, name]) => step(k, name, all[k].st, SHORT[all[k].st] || all[k].sub, all[k].next))
+/**
+ * The line of numbered steps: setup, the header and footer, then each group of pages, in the order of the site.
+ * The step the work is on (or the one you picked) is open: it shows what happens in it now and what comes after.
+ */
+function rail(p, all, key) {
+  const live = livePage(), busy = live && status().tone !== 'quiet' && (running().length || S.manager.state === 'working' || S.needs), setup = !setupDone() && !view.page
+  const hot = (x) => (x === live && busy && stage(x) !== 'done' ? (S.needs ? (S.needs.kind === 'stopped' ? 'fail' : 'ask') : 'work') : '')
+  const of = (x) => (stage(x) === 'done' ? 'done' : hot(x) || { ask: 'ask', part: 'part' }[stage(x)] || 'todo')
+  const said = { work: WORD.work, ask: 'Needs you', fail: WORD.fail, part: WORD.part }
+  // Inside the open step: the first thing that is not done as a button, then the rest in one sentence
+  const inside = (title, items) => {
+    const left = items.filter((x) => x.st !== 'done'), at = left.find((x) => ON.test(x.st)) || left[0]
+    if (!at) return ''
+    const rest = left.filter((x) => x !== at).map((x) => x.name.toLowerCase()), then = rest.length > 1 ? `${rest.slice(0, -1).join(', ')} and ${rest.at(-1)}` : rest[0]
+    return `<div class="in">${title ? `<b>${esc(title)}</b>` : ''}<button class="step ${at.st}" data-pick="${at.k}" data-id="step:${at.k}" aria-pressed="${key === at.k}"><span class="s" aria-hidden="true">${SIGN(at.st, at.next)}</span><b>${at.name}</b><em>${esc(at.word)}</em></button>${then ? `<p>Then ${then}</p>` : ''}</div>`
   }
-  $('now').className = `now ${live || setup ? { work: 'work', ask: 'ask', fail: 'fail', done: 'done' }[say.tone] || '' : ''}`
-  set('now', `<h3 class="eye"><span>${setup && live ? (ON.test(all.setup.st) ? 'Now' : eye) : eye}</span>${p && !setup && !shared(p) ? `<span class="num" style="letter-spacing:0;text-transform:none;font-weight:400">Page ${real().indexOf(p) + 1} of ${real().length}</span>` : ''}</h3><div><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>${steps.length ? `<ul>${steps.join('')}</ul>` : ''}`)
+  const ofPage = (x) => inside(x === p && !shared(x) && squash(x.name) !== squash(x.group) ? x.name : '', STEPS.slice(0, shared(x) ? 2 : 4).map(([k, name]) => ({ k, name, st: all[k].st, word: SHORT[all[k].st] || all[k].sub, next: all[k].next })))
+  const steps = []
+
+  const s = setupParts(), g = S.progress, d = g.design, run = ON.test(all.setup.st)
+  const parts = [['Project prepared', g.ready, ''], ['Colours and fonts', d.done >= d.total, `${d.done} of ${d.total}`], ['Page list', g.map, '']], at = parts.findIndex((x) => !x[1])
+  const setupSt = setupDone() ? 'done' : all.setup.st === 'ask' ? 'ask' : all.setup.st === 'fail' ? 'fail' : run ? 'work' : s.got ? 'part' : 'todo'
+  steps.push({ name: 'Setup', st: setupSt, word: setupDone() ? WORD.done : `${s.got} of ${s.total}`, attr: 'data-pick="setup" data-id="line:setup"', open: setup,
+    body: setup ? inside('', parts.map(([name, ok, part], i) => { const st = ok ? 'done' : i === at && run ? all.setup.st : 'todo'; return { k: 'setup', name, st, word: ok ? WORD.done : SHORT[st] || part || WORD.todo, next: !ok && i === at && !run } })) : '' })
+
+  for (const x of pages().filter(shared)) steps.push({ name: x.name, st: of(x), word: stage(x) === 'done' ? 'Built' : said[of(x)] || '', attr: `data-page="${esc(idOf(x))}" data-id="line:${esc(idOf(x))}"`, open: !setup && x === p, body: !setup && x === p ? ofPage(x) : '' })
+
+  const every = real()
+  for (const name of [...new Set(every.map((x) => x.group))]) {
+    const xs = every.filter((x) => x.group === name), n = xs.length, ok = xs.filter((x) => stage(x) === 'done').length, open = !setup && xs.includes(p)
+    const st = ok === n ? 'done' : xs.map(hot).find(Boolean) || (xs.some((x) => stage(x) === 'ask') ? 'ask' : ok || xs.some((x) => stage(x) === 'part') ? 'part' : 'todo')
+    const word = st === 'done' ? WORD.done : open ? `Page ${every.indexOf(p) + 1} of ${every.length}` : ok ? `${ok} of ${n} done` : `${n} ${n === 1 ? 'page' : 'pages'}`
+    // A group of one page opens that page. A bigger group opens the list of all pages at that group.
+    steps.push({ name, st, word, attr: n === 1 ? `data-page="${esc(idOf(xs[0]))}" data-id="line:${esc(name)}"` : `data-go="${esc(name)}" data-id="line:${esc(name)}"`, open, body: open ? ofPage(p) : '' })
+  }
+  const sign = (x, i) => (x.st === 'done' ? TICK : x.st === 'ask' ? '?' : x.st === 'fail' ? '!' : i + 1)
+  set('line', steps.map((x, i) => `<li class="${x.st}${x.open ? ' open' : ''}"${x.open ? ' aria-current="step"' : ''}><span class="no" aria-hidden="true">${sign(x, i)}</span><div><button class="head" ${x.attr}><b>${esc(x.name)}</b>${x.word ? `<span class="num">${x.word}</span>` : ''}</button>${x.body}</div></li>`).join(''))
 }
 
 /** A group of pages you can fold. It starts open or closed, then stays how you left it. */
@@ -645,8 +677,8 @@ function list(p) {
   $('home').hidden = showAll; $('all').hidden = !showAll
   $('next').hidden = !soon.length
   set('next-list', soon.map((x) => row(x, stage(x) === 'ask' ? 'ask' : stage(x) === 'part' ? 'part' : 'todo', stage(x) === 'ask' ? 'Needs your answer' : stage(x) === 'part' ? word(x) || WORD.part : '', `<span class="rank">${all.indexOf(x) + 1}</span>`)).join(''))
-  $('every').hidden = !pages().length
-  set('every', `<ul>${common.map(commonRow).join('')}</ul>${all.length ? `<button class="wide-btn" data-do="all" data-id="all"><span>All ${all.length} pages</span>${MARK.next.replace('<svg class="i"', '<svg class="i" aria-hidden="true"')}</button>` : ''}`)
+  $('every').hidden = !all.length
+  set('every', `${all.length ? `<button class="wide-btn" data-do="all" data-id="all"><span>All ${all.length} pages</span>${MARK.next.replace('<svg class="i"', '<svg class="i" aria-hidden="true"')}</button>` : ''}`)
 
   // Every page. With words in the search box: the pages whose name or address has them, in one flat list.
   if (query) {
@@ -723,7 +755,7 @@ function draw() {
   $('open').hidden = !saved.closed
   // Activity starts open during setup, when there is room for it, and closed after that
   if (early !== !setupDone()) { early = !setupDone(); $('happened').open = early }
-  nowCard(p, all, saved.closed ? '' : key)
+  rail(p, all, saved.closed ? '' : key)
   list(p)
   drawNodes(saved.closed ? '' : key)
   $('side').hidden = saved.closed
@@ -987,13 +1019,14 @@ document.addEventListener('click', (e) => {
   if (part) { saved.groups[part] = !sum.parentElement.open; keep(); return }
   const b = e.target.closest('button')
   if (!b || dragged || !S) return
-  const { pick, page, fold } = b.dataset, act = b.dataset.do
+  const { pick, page, fold, go } = b.dataset, act = b.dataset.do
   flow.classList.add('glide')
   if (page) { Object.assign(view, { page: page === (livePage() && idOf(livePage())) ? '' : page, pick: '' }); saved.closed = free = showAll = false }
   else if (fold) saved.folds[foldKey(fold)] = !saved.folds[foldKey(fold)]
   else if (pick) { view.pick = !view.page && pick === focus() ? '' : pick; saved.closed = false }
   else if (act === 'back') { Object.assign(view, { page: '', pick: '' }); free = false }
   else if (act === 'open') saved.closed = false
+  else if (go) { showAll = true; saved.groups[`todo:${go}`] = true } // a step with several pages: the list, open at that group
   else if (act === 'all') showAll = true
   else if (act === 'less') { showAll = false; query = $('find').value = '' }
   else if (act === 'close') saved.closed = true
@@ -1003,7 +1036,7 @@ document.addEventListener('click', (e) => {
   else return
   keep(); draw()
   if (act === 'close') $('open').focus({ preventScroll: true })
-  if (act === 'all') $('find').focus({ preventScroll: true })
+  if (act === 'all' || go) $('find').focus({ preventScroll: true })
 })
 $('find').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); if (S) draw() })
 new ResizeObserver(() => S && place()).observe(flow)
