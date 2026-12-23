@@ -106,7 +106,9 @@ next time you stop (at once, when nothing else can go on):
 Long work is not a reason to stop. Chats are summarised automatically and the plan file holds
 every decision (COMPONENT-GUIDE §0 rule 5), so the run keeps going.
 
-At the start, tell the user in one line which stage the run starts at and why.
+At the start, tell the user in one line which stage the run starts at and why. Every message to the user
+is short and in plain words: what is done, what you need from them, what happens next. No jargon, no step
+numbers, nothing said twice.
 
 ## 2a. The plan, and the header and footer
 

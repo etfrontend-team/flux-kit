@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flux progress</title>
-<link rel="icon" id="icon" href="data:,">
+<!-- The Flux mark: a line that flows from one point to the next, like the lines between the agents, on the orange tile.
+     The script redraws it as a PNG (every browser shows that) and adds a yellow dot when you are needed. -->
+<link rel="icon" id="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3CradialGradient id='g' cx='.3' cy='.2' r='1'%3E%3Cstop stop-color='%23ff8a4c'/%3E%3Cstop offset='1' stop-color='%23ee4a0d'/%3E%3C/radialGradient%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M17 45C35 45 29 19 47 19' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='17' cy='45' r='7.500' fill='%23fff'/%3E%3Ccircle cx='47' cy='19' r='7.500' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" id="touch-icon" href="data:,">
 <!-- Copied from the Flux kit (live/index.html). Change it there, not here: the copy is refreshed.
      It reloads state.js (written by live/live.mjs) every 1.5 seconds. No network is used. -->
 <style>
@@ -26,6 +29,8 @@
   --ask-line:light-dark(#101113,#ffd60a);
   --ask-ring:light-dark(#b58400,#ffd60a);
   --track:light-dark(#e2e4e7,#33363b);
+  --fail:light-dark(#c62828,#ff7b72);
+  --fail-bg:light-dark(#fdecec,#3a1d1d);
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -58,7 +63,7 @@ nav>*{flex:none}
 #project{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live p+p{margin-top:2px;display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:20px;color:var(--soft)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--wire);flex:none}
-.live.on .dot{background:var(--work);animation:pulse 1.6s ease-in-out infinite}.live.ask .dot{background:var(--ask);box-shadow:0 0 0 1px var(--ask-line)}
+.live.on .dot{background:var(--work);animation:pulse 1.6s ease-in-out infinite}.live.ask .dot{background:var(--ask);box-shadow:0 0 0 1px var(--ask-line)}.live.fail .dot{background:var(--fail)}.live.done .dot{background:var(--done)}
 .block{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:12px}
 .block>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--soft)}
 .block h2{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.015em;color:var(--ink)}
@@ -105,20 +110,34 @@ summary span{margin-left:auto;font-size:14px;font-weight:400;color:var(--soft)}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 #flow.glide:not(.drag) #world{transition:transform .35s ease}
 #wires{position:absolute;left:0;top:0;width:10px;height:10px;overflow:visible;pointer-events:none;fill:none;stroke-width:2;stroke-linecap:round}
-#wires .todo{stroke:var(--wire);opacity:.75}#wires .done{stroke:var(--done)}#wires .work{stroke:var(--work)}#wires .ask{stroke:var(--ask-line)}
+#wires path{stroke:var(--wire);opacity:.75}#wires .done{stroke:var(--done);opacity:1}#wires .work{stroke:var(--work);opacity:1}#wires .ask{stroke:var(--ask-line);opacity:1}#wires .wait{stroke:var(--ink);opacity:1}#wires .fail{stroke:var(--fail);opacity:1}
+/* Boxes glide to their new place; the lines come back when they have arrived. */
+#wires.settle{animation:settle .7s ease}
 #wires .work,#wires .ask{stroke-width:3;stroke-dasharray:6 6;animation:flow .7s linear infinite}
 /* The title is a strip over the top of the tree: a tree too tall for the window slides under it, out of sight, never through the words. */
 #bar{position:absolute;left:0;right:0;top:0;padding:18px 20px 22px 28px;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 20px;background:linear-gradient(var(--bg) calc(100% - 18px),transparent)}
 #bar>div{flex:1 1 260px}#bar .acts{flex:none;display:flex;gap:8px}
 h1{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.015em}
-h1.ask span{background:var(--ask);color:#101113;padding:3px 10px;border-radius:8px;margin-left:-4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#page-name{font-size:16px;line-height:24px;font-weight:400;color:var(--soft)}
+h1.ask span,h1.fail span{background:var(--ask);color:#101113;padding:3px 10px;border-radius:8px;margin-left:-4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+h1.fail span{background:var(--fail);color:var(--card)}
+/* Under the title: why it is like this and what happens next. */
+#why{margin-top:4px;font-size:16px;line-height:23px;max-width:60ch;text-wrap:pretty}
+#page-name{font-size:14px;line-height:20px;font-weight:400;color:var(--soft)}
 .btn{min-height:40px;padding:0 14px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:10px;white-space:nowrap}
-.n{position:absolute}
+.n{position:absolute;animation:appear .3s ease}
+#flow.ready:not(.drag) .n,#flow.ready:not(.drag) #bench{transition:left .45s ease,top .45s ease,width .3s ease,height .3s ease}
+#bench{position:absolute;font-size:13px;line-height:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);white-space:nowrap}
 .box{width:100%;height:100%;padding:0 18px 0 9px;display:flex;align-items:center;gap:12px;text-align:left;border-radius:16px;border:2px solid var(--wire);background:var(--card);touch-action:none;cursor:inherit;--gap:var(--bg)}
 .box .t{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--bg);color:var(--soft)}
 .box .t svg{width:22px;height:22px}
 .box .w{flex:1;display:flex;flex-direction:column}
+/* The state of a box as a shape, so it never depends on colour alone: a turning ring (working), three dots
+   (waiting), ? (needs you), ! (stopped by an error), two bars (no update, or stopped early), a tick (done). */
+.box .s{flex:none;width:18px;height:18px;display:grid;place-items:center}.box .s:empty{display:none}
+.s svg{width:18px;height:18px;stroke-width:2.4}
+.s .spin{width:16px;height:16px;border:2.5px solid color-mix(in srgb,currentColor 28%,transparent);border-top-color:currentColor;border-radius:50%;animation:spin .9s linear infinite}
+.s .g{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font:700 12px/1 ui-sans-serif,system-ui,sans-serif}
+.manager .s{position:absolute;top:12px;right:12px}
 .box b{font-weight:600;line-height:20px}.box em{font-style:normal;font-size:14px;line-height:19px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .manager .box{flex-direction:column;justify-content:center;gap:4px;padding:0 8px;border-radius:24px}
 .manager .t{background:none;color:var(--ink)}.manager .t svg{width:34px;height:34px}.manager .w{flex:none;align-items:center;max-width:100%}
@@ -127,7 +146,14 @@ h1.ask span{background:var(--ask);color:#101113;padding:3px 10px;border-radius:8
 .sec .t:empty{display:none}
 .sec .w{flex-direction:row;align-items:center;gap:8px}
 .sec b{flex:1;font-weight:500;line-height:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.idle .box{padding:0 10px 0 7px;gap:9px;border-radius:13px}
+.idle .t{width:32px;height:32px;border-radius:9px}.idle .t svg{width:18px;height:18px}
+.idle b{font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.idle em{font-size:13px;line-height:17px}
 .todo .box{border-style:dashed;background:var(--bg)}.todo .t{background:var(--card)}
+.wait .box{border-color:var(--ink)}.wait .box .s{color:var(--ink)}
+.fail .box{border-color:var(--fail);background:var(--fail-bg)}.fail .box .t,.fail .box .s,.fail .box em{color:var(--fail)}
+.quiet .box,.halt .box{border-color:var(--work);border-style:dashed;background:repeating-linear-gradient(135deg,var(--card) 0 10px,var(--bg) 10px 20px)}.quiet .box .s,.halt .box .s{color:var(--work)}
+.done .box .s{color:var(--done)}
 .todo.sec b{color:var(--soft)}
 .done .box{border-color:var(--done-line)}.done .box .t{background:var(--done-bg);color:var(--done)}.done .box em{color:var(--done)}
 .work .box{background:var(--work);border-color:var(--work)}.work .box,.work .box em{color:var(--on-work)}
@@ -142,12 +168,17 @@ h1.ask span{background:var(--ask);color:#101113;padding:3px 10px;border-radius:8
 #tools{position:absolute;left:28px;bottom:16px;display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:default}
 #tools button{min-width:44px;height:44px;padding:0 14px;border:0;background:none;font-weight:500;border-radius:12px}
 #tools span{min-width:42px;text-align:center;font-size:14px;color:var(--soft)}
+/* A short message when an agent finishes or a section is built. It goes away by itself; the Activity list keeps it. */
+#toast{position:absolute;right:20px;bottom:16px;max-width:min(360px,calc(100% - 40px));min-height:46px;padding:10px 16px 10px 12px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--done-line);border-radius:12px;font-size:14px;line-height:20px;cursor:default;animation:appear .3s ease}
+#toast svg{color:var(--done);width:20px;height:20px;stroke-width:2.6}#toast.stop{border-color:var(--work)}#toast.stop svg{color:var(--work)}
 
 /* Right: the details of the box you clicked, or of the one that is working */
 #side{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:18px}
 #side>*{flex:none}
 .top{position:relative;padding:16px 20px 18px;border-radius:14px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
 .done>.top{background:var(--done-bg)}.done>.top .word{color:var(--done)}
+.fail>.top{background:var(--fail-bg)}.fail>.top .word{color:var(--fail)}
+.wait>.top{box-shadow:inset 0 0 0 2px var(--ink)}.quiet>.top,.halt>.top{box-shadow:inset 0 0 0 2px var(--work)}
 .work>.top{background:var(--work);color:var(--on-work)}
 .ask>.top{background:var(--ask);color:#101113}
 .word{font-weight:600;padding-right:44px}
@@ -161,10 +192,18 @@ h1.ask span{background:var(--ask);color:#101113;padding:3px 10px;border-radius:8
 dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px}dt{color:var(--soft)}dd{overflow-wrap:anywhere}
 .steps{display:grid;gap:6px}.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;overflow-wrap:anywhere}
 .steps .on{font-weight:600;color:var(--work)}
+.secs{width:100%;display:grid;gap:4px}.secs li{display:flex;align-items:center;gap:10px;min-height:26px}
+.secs i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--wire);display:grid;place-items:center}
+.secs .done i{border:0;background:var(--done);color:var(--card)}.secs .done svg{width:12px;height:12px;stroke-width:3.4}
+.secs .work i{border:5px solid var(--work)}.secs .work span{font-weight:600}.secs .ask i{border-color:var(--ask-ring);background:var(--ask)}
+.secs .todo span{color:var(--soft)}.secs em{margin-left:auto;font-style:normal;font-size:14px;color:var(--soft)}
 
 @keyframes pulse{50%{opacity:.25}}
 @keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--work) 60%,transparent)}75%,100%{box-shadow:0 0 0 12px transparent}}
 @keyframes flow{to{stroke-dashoffset:-12}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes appear{from{opacity:0}}
+@keyframes settle{0%,55%{opacity:0}}
 @media(max-width:1099px){
   #app,#app.wide{grid-template-columns:260px minmax(0,1fr);grid-template-rows:minmax(420px,72vh) auto}
   nav{grid-row:1/3;position:static;height:auto;min-height:100vh}
@@ -194,10 +233,12 @@ dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px
   <main id="flow">
     <div id="world">
       <svg id="wires" aria-hidden="true"></svg>
-      <div id="nodes" role="group" aria-label="The steps as a tree: the manager, its agents, then their sections and checkers"></div>
+      <div id="bench" hidden>Idle agents</div>
+      <div id="nodes" role="group" aria-label="The manager and the agents that work now, with their sections and checkers. Under them, the agents that are idle."></div>
     </div>
-    <div id="bar"><div><h1 id="say" aria-live="polite"><span>Starting</span></h1><h2 id="page-name"></h2></div><div class="acts"><button class="btn" data-do="back" id="back" hidden>Back to current work</button><button class="btn" data-do="open" id="open" hidden>Show details</button></div></div>
+    <div id="bar"><div><h1 id="say" aria-live="polite"><span>Starting</span></h1><p id="why"></p><h2 id="page-name"></h2></div><div class="acts"><button class="btn" data-do="back" id="back" hidden>Back to current work</button><button class="btn" data-do="open" id="open" hidden>Show details</button></div></div>
     <div id="tools"><button data-do="out" aria-label="Zoom out">−</button><span class="num" id="zoom">100%</span><button data-do="in" aria-label="Zoom in">+</button><button data-do="fit">Fit</button><button data-do="tidy">Tidy up</button></div>
+    <div id="toast" role="status" hidden></div>
   </main>
   <aside id="side" aria-label="Details" hidden></aside>
 </div>
@@ -222,7 +263,7 @@ ICON.mcheck = ICON.qmcheck = ICON.anim
 const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`
 
 // The boxes, in order. A new agent in the kit needs a box here and its type in TYPE.
-const CHAIN = ['manager', 'setup', 'plan', 'build', 'anim', 'qa', 'next']
+const CHAIN = ['manager', 'setup', 'plan', 'build', 'anim', 'qa']
 const HELPERS = { mcheck: 'anim', dcheck: 'qa', ccheck: 'qa', qmcheck: 'qa' }
 // The names people read: an "agent" does work, a "checker" only looks. Keep them the same as NAMES in
 // live.mjs and "Who does what" in README.md.
@@ -233,14 +274,25 @@ const BOX = {
   build: ['Build agent', 'Builds the header, the footer and the sections, one at a time.'],
   anim: ['Animation agent', 'Adds the animations and matches them to the reference. A section with a reference video or website gets its animation right after it is built.'],
   qa: ['QA agent', 'Checks the page and fixes what is wrong.'],
-  next: ['Next page', 'The same steps start again for this page.'],
   mcheck: ['Motion checker', 'Compares the animations with the reference for the Animation agent.'],
   dcheck: ['Design checker', 'Compares the page with Figma for the QA agent.'],
   ccheck: ['Code checker', 'Checks the code against the project rules for the QA agent.'],
   qmcheck: ['Motion checker', 'Compares the animations with the reference for the QA agent.'],
 }
 // One word for each state, the same everywhere on the page
-const WORD = { todo: 'Not started', next: 'Next', work: 'Working', done: 'Done', rest: 'Idle', skip: 'Skipped', part: 'In progress' }
+const WORD = { todo: 'Not started', next: 'Next', work: 'Working', wait: 'Waiting', quiet: 'No update', halt: 'Stopped early', fail: 'Stopped', done: 'Done', rest: 'Idle', skip: 'Skipped', part: 'In progress' }
+// The shape that goes with each state, so a state never depends on colour alone
+const MARK = {
+  work: '<i class="spin"></i>', ask: '<i class="g">?</i>', fail: '<i class="g">!</i>',
+  wait: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg>',
+  quiet: '<svg class="i" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>',
+  done: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.500 4.500L19 7"/></svg>',
+  next: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+}
+MARK.halt = MARK.quiet
+// A box with one of these states is in the working area. Every other box waits in the idle row.
+const ON = /^(work|wait|ask|fail|quiet)$/
+const QUIET = 600000 // ten minutes without one event: the page says so; it never keeps showing "working" on a guess
 /** What you have to do: answer, allow a step, or start the work again after it stopped. */
 const askWord = () => ({ permission: 'Needs permission', stopped: 'Stopped' })[S.needs?.kind] || 'Needs your answer'
 const nameOf = (a) => BOX[TYPE[a.type]]?.[0] || 'Helper agent'
@@ -288,15 +340,27 @@ function stage(p) {
 const pages = () => S.progress.pages
 const real = () => pages().filter((p) => !shared(p) && stage(p) !== 'skip')
 const running = () => S.agents.filter((a) => !a.end)
+const kidsOf = (a) => running().filter((b) => b.by === a.id)
+/** When this agent, or a helper it waits for, last did something. */
+const seen = (a) => Math.max(a.seen || a.start, ...kidsOf(a).map(seen))
+const silent = () => Date.now() - S.updated > QUIET
+const stale = (a) => silent() || Date.now() - seen(a) > QUIET
+const waitsFor = (kids) => `Waiting for ${kids.length > 1 ? `${kids.length} ${kids.every((k) => HELPERS[TYPE[k.type]]) ? 'checkers' : 'helpers'}` : `the ${nameOf(kids[0])}`.replace('the Helper', 'a helper')}`
+const mins = (t) => since(t).replace(/ \d+ s$/, '')
 const tops = () => running().filter((a) => !running().some((b) => b.id === a.by))
 const named = (name) => name && pages().find((p) => [p.name, p.path].some((v) => v && squash(v) === squash(name)))
-const pageOf = (a) => named(job(a).page) || (a.by && S.agents.some((b) => b.id === a.by) ? pageOf(S.agents.find((b) => b.id === a.by)) : null)
+const pageOf = (a) => (a.job && named(job(a).page)) || (a.by && S.agents.some((b) => b.id === a.by) ? pageOf(S.agents.find((b) => b.id === a.by)) : null)
 
-/** The page the work is on now, or was on last. */
+/**
+ * The page the work is on now, or was on last. The newest fact wins: an agent that runs, then the agent whose
+ * question waits for you, then whichever is newer of the page you typed and the page of the last agent.
+ */
 function livePage() {
-  const all = pages(), last = [...S.agents].sort((a, b) => b.start - a.start).map(pageOf).find((p) => p && stage(p) !== 'done')
-  const said = named(S.page)
-  return tops().map(pageOf).find(Boolean) || (said && stage(said) !== 'done' && said) || last || all.find((p) => shared(p) && stage(p) === 'part') || real().find((p) => stage(p) === 'part') || real().find((p) => stage(p) === 'todo') || real()[0] || all[0] || null
+  const all = pages(), asks = S.needs && S.agents.find((a) => a.id === S.needs.agent), ended = lastEnded()
+  const asking = pageOf(asks || {}) || (S.needs && ended?.result === 'question' ? pageOf(ended) : null)
+  const last = [...S.agents].sort((a, b) => b.start - a.start).find(pageOf), said = named(S.page)
+  const recent = said && (!last || (S.pageAt || 0) > last.start) ? stage(said) !== 'done' && said : pageOf(last || {})
+  return tops().map(pageOf).find(Boolean) || asking || recent || all.find((p) => shared(p) && stage(p) === 'part') || real().find((p) => stage(p) === 'part') || real().find((p) => stage(p) === 'todo') || real()[0] || all[0] || null
 }
 const shown = () => pages().find((p) => idOf(p) === view.page) || livePage()
 
@@ -311,6 +375,7 @@ const built = (p) => sections(p).filter((s) => s.status === 'built').length
 /** The box that waits for your answer. */
 function asker() {
   if (!S.needs) return ''
+  if (S.needs.kind === 'stopped') return 'manager'
   const who = S.needs.agent && S.agents.find((a) => a.id === S.needs.agent)
   if (who) return boxOf(who) || 'manager'
   const last = S.agents.filter((a) => a.end && !a.by).sort((a, b) => b.end - a.end)[0]
@@ -321,7 +386,7 @@ function asker() {
 function focus() {
   if (S.needs) return asker()
   const top = tops()[0]
-  if (top) return TYPE[top.type] || 'manager'
+  if (top) return boxOf(top) || 'manager'
   return S.manager.state === 'working' ? 'manager' : 'page'
 }
 const agentsAt = (k, p) => S.agents.filter((a) => boxOf(a) === k && (k === 'setup' || (pageOf(a) || livePage()) === p))
@@ -337,24 +402,33 @@ const isDone = (k, p) => {
 function boxes(p) {
   const live = p === livePage(), ask = live ? asker() : '', out = {}, top = tops()
   for (const k of Object.keys(BOX)) {
-    const run = agentsAt(k, p).filter((a) => !a.end), m = p?.plan?.motion, secs = sections(p)
+    const runs = agentsAt(k, p), run = runs.filter((a) => !a.end), m = p?.plan?.motion, secs = sections(p)
     let st = isDone(k, p) ? 'done' : 'todo', sub = WORD[st]
     if (k === 'manager') {
       const alone = S.manager.state === 'working' && !top.some((a) => TYPE[a.type])
-      st = live && alone ? 'work' : 'rest'; sub = !live ? WORD.rest : alone ? WORD.work : S.needs ? 'Waiting for you' : top.length ? 'Waiting for agents' : WORD.rest
+      if (!live) [st, sub] = ['rest', top.length || alone ? 'On another page' : status().word]
+      else if (alone) [st, sub] = silent() ? ['quiet', `No update for ${mins(S.updated)}`] : ['work', S.manager.doing || 'Thinking']
+      else if (top.length) [st, sub] = ['wait', 'Waiting for agents']
+      else [st, sub] = S.needs ? ['wait', 'Waiting for you'] : ['rest', status().word]
     }
+    if (st === 'done') sub = { plan: 'Plan ready', build: 'All built', anim: 'All done', qa: 'Passed' }[k] || sub
     if (k === 'setup' && st === 'todo') { const s = setupParts(); sub = `${s.got} of ${s.total} done` }
     if (k === 'build' && st === 'todo' && secs.length) sub = `${built(p)} of ${secs.length} built`
     if (k === 'anim' && st === 'todo' && m?.total) sub = `${m.done} of ${m.total} done`
     if (k === 'qa' && st === 'todo' && p?.plan?.qa) sub = 'Needs another check'
-    if (k === 'next') sub = after(p)?.name || (p ? 'This is the last page' : WORD.todo)
-    if (run.length) { st = 'work'; sub = k === 'build' && secs.length ? `${built(p)} of ${secs.length} built` : WORD.work }
-    if (ask === k) { st = 'ask'; sub = askWord() }
+    // Cut off before it finished (you stopped it, or the chat closed), and nothing has taken it up since
+    if (st === 'todo' && runs.length && runs[runs.length - 1].result === 'stopped') [st, sub] = ['halt', WORD.halt]
+    if (run.length) {
+      const kids = run.flatMap(kidsOf), old = run.every(stale)
+      st = old ? 'quiet' : run.every((a) => kidsOf(a).length) ? 'wait' : 'work'
+      sub = old ? `No update for ${mins(Math.max(...run.map(seen)))}` : run.length > 1 ? `${run.length} tasks at the same time` : st === 'wait' ? waitsFor(kids) : run[0].doing || 'Thinking'
+    }
+    if (ask === k) { st = S.needs.kind === 'stopped' ? 'fail' : 'ask'; sub = askWord() }
     out[k] = { st, sub }
   }
   // The first step still to do is the next one, unless something is busy already
-  const first = CHAIN.slice(1, 6).find((k) => out[k].st !== 'done')
-  if (first && out[first].st === 'todo' && out[first].sub === WORD.todo) out[first].sub = WORD.next
+  const first = CHAIN.slice(1).find((k) => out[k].st !== 'done')
+  if (first && out[first].st === 'todo') { out[first].next = true; if (out[first].sub === WORD.todo) out[first].sub = WORD.next }
   return out
 }
 function after(p) { const all = real(), i = all.indexOf(p); return i < 0 ? all.find((x) => stage(x) !== 'done') : all[i + 1] }
@@ -368,8 +442,9 @@ function ofAgent(a, d) {
   const kids = running().filter((b) => b.by === a.id), steps = a.steps || []
   d.facts.push(['Task', esc(job(a).thing.replace(/^[a-z]/, (c) => c.toUpperCase()))], ['Started', clock(a.start)])
   d.steps = kids.length ? [] : steps
-  if (a.end) d.facts.push(['Duration', took(a)])
-  else Object.assign(d, { label: 'Current step', now: kids.length ? `Waiting for ${kids.length === 1 ? `the ${nameOf(kids[0])}` : `${kids.length} checkers`}` : a.doing || 'Thinking', since: a.start })
+  if (a.end) d.facts.push(['Duration', took(a)], ['Ended', a.result === 'stopped' ? 'Stopped before it finished' : a.result === 'question' ? 'With a question for you' : 'Finished'])
+  else if (stale(a)) Object.assign(d, { label: 'Last step', now: a.doing || 'Thinking', since: 0 }), d.facts.push(['Last update', `${mins(seen(a))} ago. It may have stopped: check the chat.`])
+  else Object.assign(d, { label: 'Current step', now: kids.length ? waitsFor(kids) : a.doing || 'Thinking', since: a.start })
   for (const k of kids) d.facts.push([esc(nameOf(k)), esc(k.doing || 'Thinking')])
   return d
 }
@@ -383,16 +458,19 @@ function ofShared(s, d) {
 }
 
 function details(p, key, all) {
-  const d = { st: all[key]?.st || 'todo', name: BOX[key]?.[0] || '', what: BOX[key]?.[1] || '', label: '', now: '', facts: [], steps: [] }
+  const d = { st: all[key]?.st || 'todo', name: BOX[key]?.[0] || '', what: BOX[key]?.[1] || '', label: '', now: '', facts: [], steps: [], list: [] }
   const secs = sections(p), m = p?.plan?.motion, start = p && `<code>/flux:start ${esc(p.name.toLowerCase())}</code>`
   const pageFacts = () => [['Sections', p.plan?.unread ? 'The plan file could not be read' : secs.length ? `${built(p)} of ${secs.length} built` : shared(p) ? 'Not listed' : 'Not planned yet'], ['Animations', m?.total ? `${m.done} of ${m.total} done` : p.plan ? 'None in the plan' : 'Not planned yet'], ['QA', esc((p.plan?.qa || WORD.todo).replace(/^[^\w]+/, ''))]]
   if (key === 'page') {
     if (!p) return { ...d, word: 'New project', name: 'No pages yet', label: 'To start', now: 'Type /flux:start in the chat', what: 'Your pages appear here after setup.' }
     const st = stage(p), idle = p === livePage() && S.manager.state === 'idle' && !running().length
     Object.assign(d, { st: { part: 'todo', skip: 'todo' }[st] || st, name: p.name, what: p.path && p.path !== '—' ? `Web address: ${p.path}` : shared(p) ? 'Used on every page.' : '', facts: shared(p) || st === 'skip' ? [] : pageFacts() })
-    d.word = { ...WORD, part: idle ? 'Paused' : WORD.part, ask: 'Needs your answer' }[st];
+    d.word = { ...WORD, part: idle ? 'Paused' : WORD.part, todo: WORD.todo, ask: 'Needs your answer' }[st];
     [d.label, d.now] = st === 'done' ? ['Result', shared(p) ? 'Built' : 'Built, animated and checked'] : st === 'ask' || st === 'skip' ? ['Reason', p.status.replace(/^\w+\W*/, '').replace(/\)$/, '') || 'No reason given'] : ['Status', st === 'part' ? p.status : 'Work has not started']
     if (st !== 'done' && st !== 'skip') d.facts.push([st === 'part' ? 'To continue' : 'To start', start])
+    const n = st === 'done' && !shared(p) && after(p)
+    if (n) d.facts.push(['Next page', esc(n.name)]), d.go = idOf(n)
+    d.list = shared(p) ? sections(common()) : secs
     return d
   }
   if (key.startsWith('sec:')) {
@@ -407,13 +485,13 @@ function details(p, key, all) {
   if (p && key !== 'manager') d.facts.push(['Page', esc(p.name)])
   const runs = agentsAt(key, p), live = runs.filter((a) => !a.end)
   if (key === 'manager') {
-    Object.assign(d, { label: d.st === 'work' ? 'Current step' : 'Status', now: d.st === 'work' ? S.manager.doing || 'Thinking' : tops().length ? 'Waiting for the agents to finish' : S.needs ? 'Waiting for you' : 'Nothing is running', since: d.st === 'work' ? S.manager.since : 0, steps: d.st === 'work' ? S.manager.steps || [] : [] })
+    const on = d.st === 'work', say = status(), last = lastEnded()
+    Object.assign(d, { label: on ? 'Current step' : 'Status', now: on ? S.manager.doing || 'Thinking' : d.st === 'rest' && p !== livePage() ? 'Working on another page' : say.title, since: on ? S.manager.since : 0, steps: on || d.st === 'quiet' ? S.manager.steps || [] : [] })
+    if (!on && say.sub) d.what = say.sub
     if (S.command) d.facts.push(['Command', `<code>/flux:${esc(`${S.command.name} ${S.command.args || ''}`.trim())}</code>`], ['Started', clock(S.command.start)])
-    for (const a of tops()) d.facts.push([esc(nameOf(a)), esc(a.doing || 'Thinking')])
+    for (const a of tops()) d.facts.push([esc(nameOf(a)), esc(kidsOf(a).length ? waitsFor(kidsOf(a)) : a.doing || 'Thinking')])
+    if (last) d.facts.push(['Last finished', `${esc(nameOf(last))}${last.job ? `: ${esc(job(last).thing)}` : ''}, ${clock(last.end)}`])
     if (d.st === 'rest' && S.manager.state === 'idle') d.facts.push(['To continue', '<code>/flux:start</code>'])
-  } else if (key === 'next') {
-    const n = after(p)
-    Object.assign(d, { name: n?.name || 'No more pages', label: n ? 'Starts when' : 'Result', now: n ? `${p?.name || 'The first page'} is done` : 'This is the last page', go: n && idOf(n) })
   } else if (live.length > 1) {
     Object.assign(d, { label: 'Current step', now: `${live.length} tasks at the same time`, since: Math.min(...live.map((a) => a.start)) })
     for (const a of live) d.facts.push([esc(job(a).thing), esc(a.doing || 'Thinking')])
@@ -427,11 +505,12 @@ function details(p, key, all) {
       qa: ['Starts when', isDone('build', p) && (isDone('anim', p) || !m?.total) ? 'The Manager starts it' : 'The animations are done'],
     }
     const done = { plan: secs.length && !shared(p) ? `${secs.length} sections planned` : 'The plan is ready', setup: `${setupParts().got} of ${setupParts().total} steps are done`, build: secs.length ? `${built(p)} of ${secs.length} sections built` : 'Built', anim: m?.total ? `${m.done} of ${m.total} animations done` : 'No animations in the plan', qa: 'The page passed all checks' };
-    [d.label, d.now] = d.st === 'done' ? ['Result', done[key] || 'Nothing left to fix'] : wait[key] || ['Starts when', `The ${BOX[HELPERS[key]][0]} asks for a check`]
-    if (key === 'plan' && d.st === 'todo') d.facts.push(['To start', start])
+    [d.label, d.now] = d.st === 'done' ? ['Result', done[key] || 'Nothing left to fix'] : d.st === 'halt' ? ['Status', 'Stopped before it finished'] : wait[key] || ['Starts when', `The ${BOX[HELPERS[key]][0]} asks for a check`]
+    if ((key === 'plan' && d.st === 'todo') || d.st === 'halt') d.facts.push(['To continue', p ? start : '<code>/flux:start</code>'])
+    if (key === 'build') d.list = shared(p) ? sections(common()) : secs
     ofAgent(live[0] || runs[runs.length - 1], d)
   }
-  if (d.st === 'ask') Object.assign(d, { label: { permission: 'Permission', stopped: 'Reason' }[S.needs.kind] || 'Question', now: S.needs.text, since: 0, steps: S.needs.kind ? d.steps : [] }), S.needs.kind || d.facts.unshift(['To answer', 'Reply in the chat'])
+  if (d.st === 'ask' || d.st === 'fail') Object.assign(d, { label: { permission: 'Permission', stopped: 'Reason' }[S.needs.kind] || 'Question', now: S.needs.text, since: 0, steps: S.needs.kind ? d.steps : [] }), S.needs.kind || d.facts.unshift(['To answer', 'Reply in the chat'])
   return d
 }
 
@@ -441,20 +520,52 @@ function card(p, key, all) {
   $('side').className = d.st
   set('side', `<div class="top"><button class="x" data-do="close" data-id="x" aria-label="Close the details">${icon('close')}</button><div><p class="word">${word}</p><h2>${esc(d.name)}</h2></div>
     <div><p>${d.label}</p><p class="now">${esc(d.now)}</p></div>${d.since ? `<p class="clock">${timer(d.since)}</p>` : ''}</div>
-    <div class="more"><div>${d.what ? `<p class="soft">${esc(d.what)}</p>` : ''}<dl class="num">${d.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${d.go ? `<button class="btn" data-page="${esc(d.go)}" data-id="go">Show this page</button>` : ''}</div>
+    <div class="more"><div>${d.what ? `<p class="soft">${esc(d.what)}</p>` : ''}<dl class="num">${d.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${d.go ? `<button class="btn" data-page="${esc(d.go)}" data-id="go">Show the next page</button>` : ''}</div>
+    ${d.list?.length ? `<div><h3>Sections</h3><ul class="secs">${d.list.map((x) => { const c = secState(p, x); return `<li class="${c}"><i>${c === 'done' ? TICK : ''}</i><span>${esc(x.name)}</span>${c === 'work' || c === 'ask' ? `<em>${c === 'work' ? WORD.work : 'Question'}</em>` : ''}</li>` }).join('')}</ul></div>` : ''}
     ${d.steps.length ? `<div><h3>Recent steps</h3><ol class="steps">${d.steps.map((s, i) => `<li${d.since && i === last ? ' class="on"' : ''}><span class="num">${clock(s.t)}</span><span>${esc(s.text)}</span></li>`).join('')}</ol></div>` : ''}</div>`)
 }
 
 // ---------- Drawing ----------
 
-function headline() {
-  const top = tops()
-  if (S.needs) { const who = BOX[asker()][0]; return S.needs.kind === 'stopped' ? 'Work has stopped' : asker() === 'plan' ? `The page plan ${askWord().toLowerCase()}` : `${who} ${askWord().toLowerCase()}` }
-  if (top.length === 1) { const a = top[0]; return `${nameOf(a)} ${(SAYS[a.type] || (() => 'is working'))(job(a))}` }
-  if (top.length) return `${top.length} agents are working`
-  if (S.manager.state === 'working') return 'Manager is working on the site'
-  return real().length && real().every((p) => stage(p) === 'done') ? 'All pages are done' : 'Nothing is running'
+/** The last agent of the manager that ended. */
+const lastEnded = () => S.agents.filter((a) => a.end && !a.by && TYPE[a.type]).sort((a, b) => a.end - b.end).pop()
+
+/**
+ * The whole work in one line: what happens now, or why nothing does, and what comes next.
+ * Only from what the chat reported and what the project's files say. One agent that stops never makes it "idle".
+ */
+function status() {
+  const top = tops(), p = livePage(), all = real(), setup = setupParts()
+  const the = (x) => (shared(x) ? 'The header and footer' : `The ${x.name} page`)
+  const go = 'Type /flux:start in the chat to continue.'
+  if (S.needs) {
+    const who = `The ${BOX[asker()][0]}`
+    if (S.needs.kind === 'stopped') return { tone: 'fail', word: 'Stopped', title: S.needs.why === 'limit' || /limit/.test(S.needs.text) ? 'Work stopped: the usage limit is reached' : 'Work stopped by an error', sub: S.needs.text.replace(/^[^.]*\.\s*/, '') }
+    if (S.needs.kind === 'permission') return { tone: 'ask', word: 'Waiting for you', title: 'Waiting for your permission', sub: `${who} wants to run a step. Allow or refuse it in the chat.` }
+    return { tone: 'ask', word: 'Waiting for you', title: 'Waiting for your answer', sub: `${who} has a question. Reply in the chat and the work goes on.` }
+  }
+  if ((top.length || S.manager.state === 'working') && (top.length ? top.every(stale) : silent())) return { tone: 'quiet', word: 'No update', title: `No update for ${mins(S.updated)}`, sub: 'The work may have stopped. Check the chat. If it stopped, type /flux:start to continue.' }
+  if (top.length === 1) { const a = top[0], kids = kidsOf(a); return { tone: 'work', word: WORD.work, title: `${nameOf(a)} ${(SAYS[a.type] || (() => 'is working'))(job(a))}`, sub: kids.length ? waitsFor(kids) : a.doing || '' } }
+  if (top.length) return { tone: 'work', word: WORD.work, title: `${top.length} agents are working`, sub: [...new Set(top.map(nameOf))].join(', ') }
+  if (S.manager.state === 'working') {
+    const last = lastEnded(), fresh = last && last.end >= S.manager.since
+    return { tone: 'work', word: WORD.work, title: fresh ? `${nameOf(last)} ${{ question: 'has a question', stopped: 'stopped' }[last.result] || 'finished'}` : 'Manager is working', sub: fresh ? 'The Manager reads its report and starts the next step.' : S.manager.doing || '' }
+  }
+  // Nothing runs. Say what is finished, why it stopped, and what to do.
+  const closed = S.manager.why === 'closed' ? ' The chat was closed.' : ''
+  if (all.length && all.every((x) => stage(x) === 'done')) return { tone: 'done', word: 'All done', title: 'All pages are done', sub: 'Every page is built, animated and checked. Nothing is left to do.' }
+  if (!setupDone()) return setup.got || S.agents.length ? { tone: 'pause', word: 'Paused', title: 'Setup is paused', sub: `${setup.got} of ${setup.total} setup steps are done.${closed} ${go}` } : { tone: 'ready', word: 'Not started', title: 'Ready to start', sub: 'Type /flux:start and your Figma link in the chat.' }
+  if (!p) return { tone: 'ready', word: 'Not started', title: 'Setup is done', sub: go.replace('continue', 'build the first page') }
+  const st = stage(p), next = shared(p) ? all.find((x) => stage(x) !== 'done') : after(p)
+  if (st === 'done') return { tone: 'done', word: 'Page ready', title: shared(p) ? 'The header and footer are built' : `The ${p.name} page is ready`, sub: next ? `Next: the ${next.name} page. ${go}` : go }
+  if (st === 'ask') return { tone: 'ask', word: 'Waiting for you', title: `${the(p)} waits for your answer`, sub: 'The question is in the page list. Answer it in the chat.' }
+  if (st === 'todo') return { tone: 'ready', word: 'Paused', title: `Next: ${the(p).replace(/^T/, 't')}`, sub: `Nothing is running.${closed} ${go}` }
+  const secs = sections(p), done = isDone('build', p) ? 'All sections are built' : secs.length ? `${built(p)} of ${secs.length} sections are built` : isDone('plan', p) ? 'The plan is ready' : 'The plan is not approved yet'
+  return { tone: 'pause', word: 'Paused', title: `Work on ${the(p).replace(/^T/, 't')} is paused`, sub: `${done}. Your progress is saved.${closed} ${go}` }
 }
+
+/** The state of one section of a page: working only while a Build agent really works on it. */
+const secState = (p, s) => (agentsAt('build', shared(p) || !sections(p).includes(s) ? common() : p).some((a) => !a.end && !stale(a) && isSec(a, s)) ? 'work' : { built: 'done', ask: 'ask' }[s.status] || 'todo')
 
 const isSec = (a, s) => { const j = squash(job(a).thing), n = squash(s.name); return Boolean(j && n) && (j.includes(n) || n.includes(j)) }
 const bars = (parts) => parts.map(([c, k]) => (k ? `<i class="${c}" style="flex:${k} 1 0"></i>` : '')).join('')
@@ -490,7 +601,7 @@ function checklist() {
 const group = (id, title, n, open, body) => `<details data-group="${esc(id)}"${(saved.groups[id] ?? open) ? ' open' : ''}><summary data-id="group:${esc(id)}">${esc(title)}<span>${n}</span></summary>${body}</details>`
 
 function list(p) {
-  const live = livePage(), busy = live && (running().length || S.manager.state === 'working' || S.needs), all = real(), by = { work: [], part: [], todo: [], done: [] }
+  const live = livePage(), busy = live && status().tone !== 'quiet' && (running().length || S.manager.state === 'working' || S.needs), all = real(), by = { work: [], part: [], todo: [], done: [] }
   for (const x of all) { const s = stage(x); by[x === live && busy && s !== 'done' ? 'work' : s === 'ask' ? 'todo' : s].push(x) }
   const n = (k) => by[k].length, asks = all.filter((x) => stage(x) === 'ask' && !by.work.includes(x)).length
   $('site').hidden = !pages().length
@@ -519,16 +630,53 @@ function list(p) {
   set('feed', S.feed.slice(-12).reverse().map((f) => `<li><time class="num soft">${clock(f.t)}</time><span><b>${esc(f.who)}</b> ${esc(f.text.charAt(0).toLowerCase() + f.text.slice(1))}</span></li>`).join('') || '<li class="soft" style="display:block">No activity yet.</li>')
 }
 
-let now = { key: '', tree: [], page: null }, early = null
+/** The Flux mark as a PNG, which every browser shows as a tab icon. The yellow dot, when you are needed, sits in the empty corner. */
+function mark(size, dot) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), u = size / 64
+  c.width = c.height = size
+  g.scale(u, u)
+  const tile = g.createRadialGradient(19, 13, 0, 19, 13, 64)
+  tile.addColorStop(0, '#ff8a4c'); tile.addColorStop(1, '#ee4a0d')
+  g.fillStyle = tile; g.beginPath(); g.roundRect(0, 0, 64, 64, 15); g.fill()
+  g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 7; g.lineCap = 'round'
+  g.beginPath(); g.moveTo(17, 45); g.bezierCurveTo(35, 45, 29, 19, 47, 19); g.stroke()
+  for (const [x, y] of [[17, 45], [47, 19]]) { g.beginPath(); g.arc(x, y, 7.5, 0, 7); g.fill() }
+  if (dot) { g.fillStyle = '#111214'; g.beginPath(); g.arc(50, 50, 14, 0, 7); g.fill(); g.fillStyle = '#ffd60a'; g.beginPath(); g.arc(50, 50, 10, 0, 7); g.fill() }
+  return c.toDataURL('image/png')
+}
+let marked = null
+function favicon(dot) {
+  if (marked === dot) return
+  marked = dot
+  try { $('icon').href = mark(64, dot); if (dot === false) $('touch-icon').href = mark(180, false) } catch {} // the SVG in the page stays
+}
+
+/** A short message for what just ended. Only for news that arrives while you watch, never replayed after a reload. */
+let told = 0, hide = 0
+function toast() {
+  const news = S.feed.filter((f) => /^(done|stop)$/.test(f.kind)).pop()
+  if (!told) told = news?.t || 1
+  if (!news || news.t <= told) return
+  told = news.t
+  $('toast').className = news.kind
+  $('toast').innerHTML = `${news.kind === 'done' ? TICK : MARK.quiet}<span><b>${esc(news.who)}</b> ${esc(news.text.charAt(0).toLowerCase() + news.text.slice(1))}</span>`
+  $('toast').hidden = false
+  clearTimeout(hide); hide = setTimeout(() => { $('toast').hidden = true }, 7000)
+}
+
+let now = { key: '', tree: [], page: null }, early = null, drawn = 0
 function draw() {
+  drawn = Date.now()
   // A new question always comes to the front
   if (S.needs && S.needs.t !== asked) { asked = S.needs.t; Object.assign(view, { page: '', pick: '' }); saved.closed = false; free = false }
-  const p = shown(), live = p === livePage(), all = boxes(p), key = view.pick || (live ? focus() : 'page'), title = headline(), busy = running().length || S.manager.state === 'working'
+  const p = shown(), live = p === livePage(), all = boxes(p), key = view.pick || (live ? focus() : 'page'), say = status(), busy = running().length || S.manager.state === 'working'
   now = { key, tree: tree(p, all), page: p }
   $('project').textContent = $('project').title = S.project
-  $('say').className = S.needs ? 'ask' : ''
-  if ($('say').textContent !== title) $('say').innerHTML = `<span>${esc(title)}</span>`
-  $('page-name').textContent = p ? (shared(p) ? p.name : `${p.name} page`) : ''
+  $('say').className = /^(ask|fail)$/.test(say.tone) ? say.tone : ''
+  if ($('say').textContent !== say.title) $('say').innerHTML = `<span>${esc(say.title)}</span>`
+  $('why').textContent = say.sub
+  $('page-name').textContent = p ? `You are looking at: ${shared(p) ? p.name : `${p.name} page`}` : ''
+  $('page-name').hidden = live
   $('back').hidden = live && !view.pick
   $('back').textContent = busy || S.needs ? 'Back to current work' : 'Back to the last page'
   $('open').hidden = !saved.closed
@@ -542,30 +690,39 @@ function draw() {
   $('app').classList.toggle('wide', saved.closed)
   if (!saved.closed) card(p, key, all)
   place()
-  const href = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='${S.needs ? '%23ffd60a' : busy ? '%23ff5a1f' : '%2385898f'}'/></svg>`
-  if ($('icon').getAttribute('href') !== href) $('icon').setAttribute('href', href)
-  document.title = S.needs ? `● ${title}` : title
+  toast()
+  favicon(Boolean(S.needs))
+  document.title = `${S.needs ? '● ' : ''}${say.title} · Flux`
+  tick()
 }
 
 // ---------- The tree: which boxes it has ----------
 
-const SIZE = { manager: [166, 124], agent: [214, 60], help: [204, 56], sec: [236, 44] }
+const SIZE = { manager: [166, 124], agent: [264, 64], help: [264, 56], sec: [236, 44], idle: [190, 52] }
 const LONG = 8, AHEAD = 3 // a page with more sections than LONG shows only the next AHEAD, and folds the rest
 const foldKey = (k) => (/^(built|later)$/.test(k) ? `${idOf(now.page)}|${k}` : k)
 
+/**
+ * The manager with the agents that work now (or wait for you) beside it, each with what it works on.
+ * Every other agent is in the idle row: an agent that finishes goes back there, and its result stays
+ * on its box, in the Activity list and in the short message.
+ */
 function tree(p, all) {
-  const out = [], add = (k, by, kind, st, name, sub, more) => out.push({ k, by, kind, st, name, sub, ...more })
-  add('manager', '', 'manager', all.manager.st === 'rest' ? 'rest' : all.manager.st, 'Manager', all.manager.sub)
+  const out = [], idle = [], add = (k, by, kind, st, name, sub, more) => out.push({ k, by, kind, st, name, sub, ...more })
+  add('manager', '', 'manager', all.manager.st, 'Manager', all.manager.sub)
   for (const k of CHAIN.slice(1)) {
-    add(k, 'manager', 'agent', all[k].st, BOX[k][0], all[k].sub)
-    if (k === 'build') leaves(p, add)
-    for (const h of Object.keys(HELPERS)) if (HELPERS[h] === k) add(h, k, 'help', all[h].st, BOX[h][0], all[h].sub)
+    const on = ON.test(all[k].st), help = Object.keys(HELPERS).filter((h) => HELPERS[h] === k && ON.test(all[h].st))
+    if (on) add(k, 'manager', 'agent', all[k].st, BOX[k][0], all[k].sub)
+    else if (k !== 'setup' || all[k].st !== 'done') idle.push(k) // setup runs once: when it is done its box is not needed any more
+    if (on && k === 'build') leaves(p, add)
+    for (const h of help) add(h, on ? k : 'manager', 'help', all[h].st, BOX[h][0], all[h].sub)
   }
+  for (const k of idle) add(k, '', 'idle', all[k].st, BOX[k][0], all[k].sub, { next: all[k].next })
   return out
 }
 /** What the Build agent makes: the header, the sections of the page, and the footer, as on the page itself. */
 function leaves(p, add) {
-  const crew = agentsAt('build', common()).filter((a) => !a.end)
+  const crew = agentsAt('build', common()).filter((a) => !a.end && !stale(a))
   const edge = (n) => {
     const s = sections(common()).find((x) => x.n === n)
     if (!s) return
@@ -576,10 +733,10 @@ function leaves(p, add) {
   if (!p || !shared(p)) middle(p, add)
   edge('footer')
 }
-const SECTION = { work: WORD.work, done: WORD.done, ask: 'Question' }
+const SECTION = { work: WORD.work, ask: 'Question' } // a built section shows its tick
 /** The sections of the page. On a long page the built ones and the far ones are one box each. */
 function middle(p, add) {
-  const secs = sections(p), crew = agentsAt('build', p).filter((a) => !a.end), long = secs.length > LONG
+  const secs = sections(p), crew = agentsAt('build', p).filter((a) => !a.end && !stale(a)), long = secs.length > LONG
   const st = (s) => (crew.some((a) => isSec(a, s)) ? 'work' : { built: 'done', ask: 'ask' }[s.status] || 'todo')
   if (!secs.length) return add('none', 'build', 'sec', 'todo', 'Sections appear here', '', { pick: 'build' })
   const done = long ? secs.filter((s) => st(s) === 'done') : [], far = long ? secs.filter((s) => st(s) === 'todo').slice(AHEAD) : []
@@ -605,7 +762,7 @@ function drawNodes(key) {
     let el = NODE.get(x.k)
     if (!el) {
       el = document.createElement('div'); el.dataset.k = x.k
-      el.innerHTML = '<button class="box"><span class="t"></span><span class="w"><b></b><em></em></span></button>'
+      el.innerHTML = '<button class="box"><span class="t"></span><span class="w"><b></b><em></em></span><span class="s" aria-hidden="true"></span></button>'
       el.querySelector('.t').innerHTML = ICON[x.k] ? icon(x.k) : ''
       NODE.set(x.k, el); $('nodes').append(el)
     }
@@ -614,7 +771,9 @@ function drawNodes(key) {
     el.style.width = `${SIZE[x.kind][0]}px`; el.style.height = `${SIZE[x.kind][1]}px`
     if (x.kind === 'sec') text('.t', String(x.n ?? ''))
     text('b', x.name); text('em', x.sub || '')
-    box.title = x.kind === 'sec' ? x.name : ''
+    const sign = x.next ? 'next' : x.st, s = box.querySelector('.s')
+    if (s.dataset.st !== sign) { s.dataset.st = sign; s.innerHTML = MARK[sign] || '' }
+    box.title = x.kind === 'sec' ? x.name : x.sub || ''
     if (x.toggles) { box.dataset.fold = x.k; box.setAttribute('aria-expanded', x.open) }
     else { box.dataset.pick = x.pick || x.k; box.setAttribute('aria-pressed', key === x.k) }
     // Round button on the edge of a box that has a branch
@@ -671,7 +830,12 @@ const COLUMN = [0, SIZE.manager[0] + STEP, SIZE.manager[0] + SIZE.agent[0] + STE
 /** The tidy place of every box, and the place after your drags. A dragged box takes its branch along. */
 function arrange() {
   const list = now.tree.filter((x) => !hiddenBy(x)), home = {}, real = {}, parent = Object.fromEntries(list.map((x) => [x.k, x.by]))
-  for (const i of branch(list[0], list).items) home[i.x.k] = [COLUMN[i.depth], i.y, ...SIZE[i.x.kind]]
+  for (const i of branch(list[0], list.filter((x) => x.kind !== 'idle')).items) home[i.x.k] = [COLUMN[i.depth], i.y, ...SIZE[i.x.kind]]
+  // The idle row, under the working area, four in a line
+  const idle = list.filter((x) => x.kind === 'idle'), [w, h] = SIZE.idle, top = bounds(home)[3] + 78
+  idle.forEach((x, i) => { home[x.k] = [(i % 4) * (w + GAP), top + Math.floor(i / 4) * (h + GAP), w, h] })
+  $('bench').hidden = !idle.length
+  $('bench').style.left = '2px'; $('bench').style.top = `${top - 30}px`
   for (const k of Object.keys(home)) {
     real[k] = [...home[k]]
     for (let up = k; up; up = parent[up]) { const m = saved.moved[moveKey(up)]; if (m) { real[k][0] += m[0]; real[k][1] += m[1] } }
@@ -718,6 +882,12 @@ function place() {
   for (const [k, el] of NODE) { el.style.left = `${at[k][0]}px`; el.style.top = `${at[k][1]}px` }
   const lines = now.tree.filter((x) => x.by && at[x.k]).map((x) => `<path class="${x.st}" d="${wire(at[x.by], at[x.k])}"/>`).join('')
   if ($('wires').dataset.key !== lines) { $('wires').innerHTML = lines; $('wires').dataset.key = lines } // unchanged lines keep moving smoothly
+  // When boxes change places, they glide there first and the lines come back after
+  const shape = now.tree.map((x) => `${x.k}>${x.by}`).join()
+  if (shape !== $('wires').dataset.shape && !grab) {
+    if ($('wires').dataset.shape) { $('wires').classList.remove('settle'); void $('wires').getBoundingClientRect(); $('wires').classList.add('settle') }
+    $('wires').dataset.shape = shape
+  }
   $('world').style.transform = `translate(${pan[0]}px,${pan[1]}px) scale(${zoom})`
   flow.style.backgroundPosition = `${pan[0]}px ${pan[1]}px`
   $('zoom').textContent = `${Math.round(zoom * 100)}%`
@@ -798,11 +968,13 @@ new ResizeObserver(() => S && place()).observe(flow)
 
 function tick() {
   document.querySelectorAll('[data-since]').forEach((e) => { e.textContent = since(+e.dataset.since) })
-  if (!S) { if (tries > 2) { $('state').textContent = 'Idle'; $('say').innerHTML = '<span>Nothing has started. Type <code>/flux:start</code> in the chat.</span>' } return }
-  const busy = !S.needs && (running().length || S.manager.state === 'working'), quiet = Date.now() - S.updated > 600000
-  $('live').className = `live${S.needs ? ' ask' : busy && !quiet ? ' on' : ''}`
-  $('state').textContent = S.needs ? 'Waiting' : busy ? (quiet ? 'No activity' : 'Live') : WORD.rest
-  $('age').textContent = busy && quiet ? `, last update ${since(S.updated).replace(/ \d+ s$/, '')} ago` : `, updated ${ago(S.updated)}`
+  if (!S) { if (tries > 2) { $('state').textContent = 'Not started'; $('say').innerHTML = '<span>Nothing has started yet</span>'; $('why').innerHTML = 'Type <code>/flux:start</code> in the chat.' } return }
+  // Nothing arrives while the work is silent, so the page looks again by itself: "working" turns into "no update"
+  if (Date.now() - drawn > 30000 && !grab && (running().length || S.manager.state === 'working')) return draw()
+  const say = status()
+  $('live').className = `live ${{ work: 'on', ask: 'ask', fail: 'fail', done: 'done' }[say.tone] || ''}`
+  $('state').textContent = say.word
+  $('age').textContent = say.tone === 'quiet' ? `, last update ${mins(S.updated)} ago` : `, updated ${ago(S.updated)}`
 }
 
 // A script tag, not fetch(): browsers block fetch() for a page opened from a file.
@@ -816,7 +988,7 @@ function poll() {
       raw = text; const first = !S
       S = window.FLUX_STATE.progress ? window.FLUX_STATE : null
       if (S && version && S.page_version !== version) return location.reload() // the kit has a newer page
-      if (S) { version = S.page_version; if (first) { recall(); $('world').hidden = false } draw() }
+      if (S) { version = S.page_version; if (first) { recall(); $('world').hidden = false; setTimeout(() => flow.classList.add('ready'), 100) } draw() }
     }
     tick()
     setTimeout(poll, 1500)

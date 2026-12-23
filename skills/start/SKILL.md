@@ -31,6 +31,7 @@ A page this run already worked on and that now only waits for the user, or whose
 again in this run: take the next one.
 
 Tell the user in one or two lines: what is done, and what you start now. Then start; don't ask whether to.
+Every message to the user is short and in plain words: no jargon, no step numbers, nothing said twice.
 
 ## 2. Setup
 

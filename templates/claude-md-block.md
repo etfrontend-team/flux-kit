@@ -10,6 +10,16 @@ live in `docs/build-kit/`.
   agents. It never plans, opens Figma, edits a file, checks or fixes by itself, however small: the plan agent
   plans, the build agent builds (the header and footer too) and fixes, the animation agent animates, the QA
   agent checks.
+- **Talk to the user in plain words.** This holds for everything the user reads: the manager's updates,
+  questions and hand-overs, and what an agent writes under `QUESTIONS`, `SHOW` and `NOTES`.
+  - Short sentences and everyday words. No jargon, no rule or step numbers ("the phone layout", not "§3c"),
+    and a file path only when the user has to open that file.
+  - Only what the user needs: what is done, what you need from them, what happens next. Leave out how you
+    did it, and never say the same thing twice.
+  - An update is one line. A hand-over is at most six lines. A question is one decision, its choices, and
+    the one you recommend.
+  - The `description` of a command is shown on the live page: a few plain words for what it does
+    ("Checking the code"), never the command itself.
 - **Design-token gate:** no section or page build starts until `docs/build-kit/DESIGN-TOKENS.md` exists, all
   five boxes in its Checklist are ticked, and the Figma file being built is in its Sources
   (see FIGMA-TOKENS.md → "The gate").

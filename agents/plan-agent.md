@@ -102,6 +102,9 @@ It is approved like a page plan.
 
 ## What you return (exactly this format, nothing else)
 
+What the user will read (`QUESTIONS`, `SHOW`, `NOTES`): short sentences, everyday words, no jargon and no
+rule or step numbers. Only what they need to decide or to know, said once.
+
 ```
 STATUS: question | done
 PLAN: docs/build-kit/pages/<file>.md (<draft | approved>)

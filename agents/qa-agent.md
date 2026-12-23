@@ -228,6 +228,9 @@ Then record it:
 
 ## 7. Clean up and return
 
+What the user will read (the report's summary lines and `QUESTIONS`): short sentences, everyday words, no
+jargon and no rule or step numbers. Only what they need to decide or to know, said once.
+
 Delete the `.visual/` folders this run made, once their numbers are in the report. Then return
 exactly this, and nothing else:
 

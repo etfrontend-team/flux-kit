@@ -235,6 +235,9 @@ not check.
 
 ## What you return (exactly this format, nothing else)
 
+What the user will read (`QUESTIONS`, `SHOW`, `NOTES`): short sentences, everyday words, no jargon and no
+rule or step numbers. Only what they need to decide or to know, said once.
+
 ```
 STATUS: done | question
 ROWS:

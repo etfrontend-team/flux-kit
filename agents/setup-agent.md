@@ -54,6 +54,9 @@ Follow `<kit folder>/guide/SETUP-DESIGN.md`, sections 0 to 3, and the steps T1â€
 
 ## What you return (exactly this format, nothing else)
 
+What the user will read (`QUESTIONS`, `SHOW`, `NOTES`): short sentences, everyday words, no jargon and no
+rule or step numbers. Only what they need to decide or to know, said once.
+
 ```
 STATUS: question | done
 STEP: <where you are, e.g. "Project", "T2 pages", "T4 and T5 report", "T8 page map">

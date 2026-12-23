@@ -87,8 +87,13 @@ Home plan, and it builds, animates and checks Home. Then it does the same for St
 
 A live page opens in your browser and shows what is happening:
 
-- **Orange:** working now.
-- **Yellow:** it needs you. Go to the chat and answer.
+- **The line at the top** says what happens now, or why the work stopped and what to do next.
+- **Beside the Manager** are only the agents that work right now, each with its current step. A turning
+  ring means working, three dots mean waiting for another agent.
+- **Yellow with a ?** means it needs you. Go to the chat and answer.
+- **Idle agents** are in the row below. An agent goes back there when it finishes, with a tick when its
+  part of the page is done.
+- **Two bars** mean the work was stopped early, or sent no update for ten minutes. Check the chat.
 
 Closed it? Type `/flux:live`.
 

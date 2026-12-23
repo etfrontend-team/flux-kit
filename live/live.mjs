@@ -13,7 +13,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const NOW = Date.now()
+const NOW = Number(process.env.FLUX_LIVE_NOW) || Date.now() // the variable is for tests only: it replays events with their own times
 const ROOT = process.env.CLAUDE_PROJECT_DIR || process.cwd()
 const GUIDE = path.join(ROOT, 'docs/build-kit')
 const LIVE = path.join(GUIDE, 'live')
@@ -168,7 +168,7 @@ function readProgress() {
 
 // ---------- State file ----------
 
-const fresh = () => ({ root: ROOT, project: path.basename(ROOT), owner: '', manager: { state: 'idle', doing: '', since: NOW }, command: null, needs: null, agents: [], pending: [], feed: [], page: '', openedAt: 0 })
+const fresh = () => ({ root: ROOT, project: path.basename(ROOT), owner: '', manager: { state: 'idle', doing: '', since: NOW, why: '' }, command: null, needs: null, agents: [], pending: [], gone: [], feed: [], page: '', openedAt: 0 })
 
 function load() {
   try {
@@ -218,7 +218,12 @@ function step(who, text) {
   who.doing = text
 }
 
-const say = (s, who, text, kind = '') => s.feed.push({ t: NOW, who, text, kind })
+/** One line in the activity list. The same event sent twice by the chat gives one line. */
+function say(s, who, text, kind = '') {
+  const last = s.feed[s.feed.length - 1]
+  if (last && last.who === who && last.text === text && NOW - last.t < 3000) return
+  s.feed.push({ t: NOW, who, text, kind })
+}
 
 /** Sections and pages that changed in the files since the last event go into the activity list. */
 function noteProgress(s, before) {
@@ -323,9 +328,11 @@ function handle(s, e) {
   const main = !e.agent_id
   const agent = e.agent_id && s.agents.find((a) => a.id === e.agent_id)
   const mine = (a) => a.session === e.session_id && !a.end
-  const manager = (state, text = '') => {
+  // why: the reason the manager is idle ('done' its message ended, 'paused' the work was stopped,
+  // 'closed' the chat ended), so the page can say why nothing runs and what to do next.
+  const manager = (state, text = '', why = '') => {
     if (s.manager.state !== state) s.manager.since = NOW
-    s.manager = { ...s.manager, state, session: e.session_id }
+    s.manager = { ...s.manager, state, session: e.session_id, why: state === 'idle' ? why : '' }
     if (text) step(s.manager, text)
     else s.manager.doing = ''
   }
@@ -337,17 +344,22 @@ function handle(s, e) {
     s.command = { name: cmd, args: target, start: NOW }
     const wanted = target.split(':')[0].trim().toLowerCase().replace(/[^a-z0-9]+/g, '')
     const hit = wanted && s.progress?.pages.find((p) => [p.name, p.path].some((v) => v.toLowerCase().replace(/[^a-z0-9]+/g, '') === wanted))
-    if (hit) s.page = hit.name
+    if (hit) Object.assign(s, { page: hit.name, pageAt: NOW })
     say(s, 'You', `Typed /flux:${cmd}${target ? ` ${target}` : ''}`, 'start')
   }
+  // result: 'done', 'question', or 'stopped' (cut off: the chat sent no event that the agent itself ended).
   const finish = (a, result) => {
     a.end = NOW
     if (s.needs?.agent === a.id) s.needs = null // its permission question is over too
     a.doing = ''
     a.result = a.result || result
     if (!a.by && NAMES[a.type]) s.report = true // the manager tells you about it next
-    say(s, a.name, `${a.result === 'question' ? 'Has a question' : 'Finished'}${taskOf(a)}`, a.result === 'question' ? 'ask' : 'done')
+    // "Starting the Build agent" is over: the manager now has its report. Not while other agents still run.
+    if (!a.by && NAMES[a.type] && a.result !== 'stopped' && s.manager.state === 'working' && !s.agents.some((b) => !b.end && !b.by && b.session === a.session)) step(s.manager, `Reading the ${a.name}'s report`)
+    say(s, a.name, `${{ question: 'Has a question', stopped: 'Stopped' }[a.result] || 'Finished'}${taskOf(a)}`, { question: 'ask', stopped: 'stop' }[a.result] || 'done')
   }
+  /** Work that was cut off (you pressed Esc, or the chat closed): its agents stop too. Background agents go on. */
+  const cut = (all) => s.agents.filter((a) => mine(a) && (all || !a.bg)).forEach((a) => finish(a, 'stopped'))
   // Any new step by the one who asked means the question was answered.
   const answered = () => {
     if (s.needs && (s.needs.agent || '') === (e.agent_id || '')) s.needs = null
@@ -357,11 +369,15 @@ function handle(s, e) {
   // about the site (s.turn). Until then nothing changes here, and an open question stays open.
   const begin = () => {
     s.turn = true
+    s.began = NOW
     if (!s.needs?.agent) s.needs = null
     s.manager = { ...s.manager, steps: [], since: NOW }
   }
+  // Also after you interrupted a message: that sends no event. Agents that still run keep the work going.
   const rest = () => {
-    if (s.manager.state === 'working') manager('idle') // also after you interrupted a message: that sends no event
+    if (s.manager.state !== 'working') return false
+    if (s.agents.some(mine)) manager('working', 'Waiting for agents')
+    else manager('idle', '', 'paused')
     return false
   }
   const event = e.hook_event_name
@@ -375,6 +391,8 @@ function handle(s, e) {
     s.talking = true
     return rest()
   } else if (event === 'PreToolUse' || event === 'PostToolUse' || event === 'Notification') {
+    // Hooks run side by side, so a step can arrive after the event that ended its message: it is too late to count.
+    if (main && event === 'PreToolUse' && NOW <= (s.manager.ended || 0)) return false
     if (main && !s.turn && event === 'PreToolUse' && isSiteWork(s, e)) begin()
     if (main ? !s.turn : !agent) return false
   } else if (event === 'SubagentStart') {
@@ -398,10 +416,10 @@ function handle(s, e) {
       const input = e.tool_input ?? {}
       answered()
       if (e.tool_name === 'Agent') {
-        const ask = { type: bare(input.subagent_type), job: clip(input.description, 80), by: e.agent_id || '', t: NOW }
+        const ask = { type: bare(input.subagent_type), job: clip(input.description, 80), by: e.agent_id || '', bg: Boolean(input.run_in_background), t: NOW }
         // Hooks run at the same time, so the agent may already be in the list without its job.
         const early = s.agents.find((a) => !a.job && a.type === ask.type && Math.abs(NOW - a.start) < 5000)
-        if (early) Object.assign(early, { job: ask.job, by: ask.by })
+        if (early) Object.assign(early, { job: ask.job, by: ask.by, bg: ask.bg })
         else s.pending.push(ask)
         s.pending = s.pending.filter((p) => NOW - p.t < 120000)
       }
@@ -418,7 +436,14 @@ function handle(s, e) {
       }
       const text = doing(e.tool_name, input)
       if (main) manager('working', text || s.manager.doing)
-      else if (agent && !agent.end) step(agent, text)
+      else if (agent) {
+        // An agent the page had given up on (cut off with its message) shows it still works: bring it back.
+        if (agent.end && agent.result === 'stopped' && NOW > agent.end) Object.assign(agent, { end: 0, result: '' })
+        if (!agent.end) {
+          agent.seen = NOW
+          step(agent, text)
+        }
+      }
       break
     }
     case 'PostToolUse': // only after AskUserQuestion
@@ -429,29 +454,54 @@ function handle(s, e) {
       if (!e.agent_type) break
       const type = bare(e.agent_type)
       if (agent) {
+        if (!agent.end || NOW <= agent.end) break // the same event twice, or one that arrived late
         // Continued with an answer: same agent, same job.
-        if (agent.end) say(s, agent.name, `Continued${taskOf(agent)}`, 'start')
-        Object.assign(agent, { start: agent.end ? NOW : agent.start, end: 0, result: '', doing: 'Continuing with your answer' })
+        say(s, agent.name, `Continued${taskOf(agent)}`, 'start')
+        Object.assign(agent, { start: NOW, seen: NOW, end: 0, result: '', doing: 'Continuing with your answer' })
         break
       }
       const i = s.pending.findIndex((p) => p.type === type || !p.type)
       const from = i < 0 ? {} : s.pending.splice(i, 1)[0]
-      const a = { id: e.agent_id, type, name: nameOf(type), job: from.job || '', by: from.by || '', session: e.session_id, start: NOW, end: 0, doing: 'Getting ready', result: '' }
+      const a = { id: e.agent_id, type, name: nameOf(type), job: from.job || '', by: from.by || '', bg: Boolean(from.bg), session: e.session_id, start: NOW, seen: NOW, end: 0, doing: 'Getting ready', result: '' }
       s.agents.push(a)
       say(s, a.name, `Started${taskOf(a)}`, 'start')
+      // Its end arrived before its start (hooks run side by side): it is over already.
+      const gone = (s.gone || []).find((g) => g.id === a.id && g.t >= NOW)
+      if (gone) finish(a, gone.result)
       break
     }
-    case 'SubagentStop':
-      if (!agent) return false // a helper of other work
+    case 'SubagentStop': {
+      const result = /^STATUS:\s*(blocked|question)/im.test(e.last_assistant_message ?? '') ? 'question' : 'done'
+      if (!agent) {
+        // A helper of other work, or an agent whose start has not arrived yet: remembered for that case.
+        if (e.agent_id) s.gone = [...(s.gone || []), { id: e.agent_id, t: NOW, result }].slice(-20)
+        return false
+      }
       // An agent that pauses while its own checkers run is not finished yet.
-      if (agent && s.agents.some((a) => a.by === agent.id && !a.end)) agent.doing = 'Waiting for its checkers'
-      else if (agent && !agent.end) finish(agent, /^STATUS:\s*(blocked|question)/im.test(e.last_assistant_message ?? '') ? 'question' : 'done')
+      if (s.agents.some((a) => a.by === agent.id && !a.end)) agent.doing = 'Waiting for its checkers'
+      else if (!agent.end) finish(agent, result)
+      else if (agent.result === 'stopped') agent.result = result // it was cut off first, then ended by itself after all
       break
+    }
     case 'Notification':
+      if (e.notification_type === 'idle_prompt') {
+        // The chat waits for a message, but no event ended this one: you stopped it (Esc sends nothing).
+        if (s.manager.state !== 'working' || s.needs) return false
+        cut(false)
+        s.turn = false
+        if (s.agents.some(mine)) manager('working', 'Waiting for agents')
+        else {
+          s.command = null
+          say(s, 'Manager', 'Work paused', 'stop')
+          manager('idle', '', 'paused')
+        }
+        break
+      }
       s.needs = { t: NOW, agent: e.agent_id || '', kind: 'permission', text: 'A step needs your permission. Allow or refuse it in the chat.' }
-      say(s, 'Manager', 'Needs your permission', 'ask')
+      say(s, agent?.name || 'Manager', 'Needs your permission', 'ask')
       break
     case 'Stop': {
+      s.manager.ended = NOW
       // Agents still running in the background are listed; any other one ended with this turn.
       if (!(e.background_tasks ?? []).some((b) => b.type === 'subagent')) s.agents.filter(mine).forEach((a) => finish(a, 'done'))
       if (!ours()) return rest()
@@ -461,24 +511,37 @@ function handle(s, e) {
       const busy = s.agents.some(mine)
       // The command is over with this turn. Keeping it would label the next, unrelated work with it.
       if (!busy) s.command = null
-      s.needs = last.includes('?') && !busy ? { t: NOW, agent: '', text: clip(last, 320) } : null
+      // An agent handed a question back in this message and nothing went on after it: the manager passed it
+      // on to you, with or without a question mark.
+      const asker = s.agents.filter((a) => a.session === e.session_id && a.end && !a.by && NAMES[a.type]).sort((a, b) => a.end - b.end).pop()
+      const open = asker?.result === 'question' && asker.end >= (s.began || 0)
+      s.needs = busy ? null : last.includes('?') ? { t: NOW, agent: '', text: clip(last, 320) } : open ? { t: NOW, agent: '', text: `The ${asker.name} has a question for you. It is in the chat.` } : null
       if (s.needs) say(s, 'Manager', 'Asked you a question', 'ask')
-      manager(s.needs ? 'waiting' : busy ? 'working' : 'idle', busy ? 'Waiting for agents' : '')
+      manager(s.needs ? 'waiting' : busy ? 'working' : 'idle', busy ? 'Waiting for agents' : '', 'done')
       break
     }
     case 'StopFailure':
+      s.manager.ended = NOW
+      cut(false) // the error ended the agents this message was waiting for; background ones go on
       if (!ours()) return rest()
-      s.needs = { t: NOW, agent: '', kind: 'stopped', text: e.error === 'rate_limit' ? 'The usage limit is reached. Type “continue” in the chat when it resets.' : 'An error stopped the work. Type “continue” in the chat to try again.' }
+      s.needs = { t: NOW, agent: '', kind: 'stopped', why: e.error === 'rate_limit' ? 'limit' : 'error', text: e.error === 'rate_limit' ? 'The usage limit is reached. Type “continue” in the chat when it resets.' : 'An error stopped the work. Type “continue” in the chat to try again.' }
       say(s, 'Manager', e.error === 'rate_limit' ? 'Stopped: usage limit reached' : 'Stopped by an error', 'ask')
       manager('waiting')
       break
-    case 'SessionEnd':
-      s.agents.filter(mine).forEach((a) => finish(a, 'done'))
-      if (s.manager.session === e.session_id) {
+    case 'SessionEnd': {
+      s.manager.ended = NOW
+      const busy = s.manager.state === 'working' || s.agents.some(mine)
+      cut(true)
+      s.turn = false
+      s.command = null
+      // A question that still waits for you stays: the next chat asks it again.
+      if (s.manager.session === e.session_id && !(s.needs && !s.needs.kind)) {
         s.needs = null
-        manager('idle')
+        if (busy) say(s, 'Manager', 'Work paused: the chat was closed', 'stop')
+        manager('idle', '', busy ? 'closed' : s.manager.why || 'done')
       }
       break
+    }
   }
 }
 
