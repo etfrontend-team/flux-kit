@@ -55,8 +55,9 @@ body.sizing,body.sizing *{cursor:col-resize!important;user-select:none;-webkit-u
 /* Left: the project, what is done, and every page of the site */
 nav,#side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--card)}
 nav{border-right:1px solid var(--line);padding:0 20px 20px;display:flex;flex-direction:column;gap:24px;scroll-padding-top:140px}
-/* The project and its progress stay at the top; the steps scroll under them and fade out at the edge */
-#head{position:sticky;top:0;z-index:1;display:flex;flex-direction:column;gap:20px;padding:24px 0 12px;margin-bottom:-12px;background:var(--card)}
+/* The project and its progress stay at the top; the steps scroll under them and fade out at the edge.
+   As wide as the panel, so the ring round a picked row does not show beside it. */
+#head{position:sticky;top:0;z-index:1;display:flex;flex-direction:column;gap:20px;padding:24px 20px 12px;margin:0 -20px -12px;background:var(--card)}
 #head::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:linear-gradient(var(--card),transparent);pointer-events:none}
 nav>*{flex:none}
 /* Top: the project and one line of state */
@@ -65,7 +66,7 @@ nav>*{flex:none}
 .live{display:flex;align-items:baseline;gap:7px;font-size:13px;line-height:18px;color:var(--soft)}
 .eye{display:flex;justify-content:space-between;gap:12px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 #overall{display:flex;flex-direction:column;gap:8px}
-.split{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:18px;color:var(--soft)}
+.split span{white-space:nowrap}.split{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:18px;color:var(--soft)}
 #home,#all,#next,#every{display:flex;flex-direction:column}
 #home{gap:24px}#all{gap:16px}
 /* Under the line: one box with the pages that come next, and the way to all of them */
@@ -73,8 +74,6 @@ nav>*{flex:none}
 #next h3{padding:0 12px 4px;font-size:13px;line-height:18px;font-weight:400;color:var(--soft)}
 #next .row{min-height:32px;padding:4px 12px}
 .row.etc b{font-weight:400;color:var(--soft)}.row.etc svg{width:16px;height:16px;color:var(--soft)}
-/* The box round the main line of the details on the right (the card that used it on the left is now the line of steps) */
-.now{display:flex;flex-direction:column;gap:10px;padding:14px 8px 8px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
 .step{width:100%;min-height:40px;padding:0 6px;display:flex;align-items:center;gap:10px;border:0;border-radius:8px;background:none;text-align:left;box-shadow:var(--ring,none);--gap:var(--bg)}
 .step:hover{background:var(--card)}
 .step .s{flex:none;width:18px;height:18px;display:grid;place-items:center;color:var(--soft)}.step .o{width:12px;height:12px;border:2px solid var(--wire);border-radius:50%}
@@ -684,7 +683,7 @@ function list(p) {
   $('unread').textContent = odd.length ? `The numbers may be wrong: the page could not read ${odd.length === 1 ? 'the plan of' : 'the plans of'} ${odd.join(', ')}. Ask in the chat to check ${odd.length === 1 ? 'that file' : 'those files'}.`.replace('the plan of the page list', 'the page list') : ''
   $('lessons').hidden = !learnt
   set('lessons', learnt ? `<b>${learnt} new ${learnt === 1 ? 'lesson' : 'lessons'}</b> from corrected mistakes. Type <code>/flux:learn</code> in the chat to review ${learnt === 1 ? 'it' : 'them'}.` : '')
-  $('rest').textContent = n('work') ? (S.needs ? `${n('work')} waiting for you` : `${n('work')} working`) : n('part') ? `${n('part')} in progress` : ''
+  $('rest').textContent = n('work') ? (S.needs ? `${n('work')} waiting` : `${n('work')} working`) : n('part') ? `${n('part')} in progress` : ''
   set('meter', bars([['done', n('done')], ['work', (S.needs ? 0 : n('work')) + n('part')], ['ask', asks + (S.needs ? n('work') : 0)], ['todo', n('todo') - asks]]))
   const row = (x, cls, word, lead = '<i></i>') => `<li><button class="row ${cls}" data-page="${esc(idOf(x))}" data-id="${esc(idOf(x))}" aria-pressed="${x === p}">${lead}<b>${esc(x.name)}</b>${word ? `<span>${word}</span>` : ''}</button></li>`
   const word = (x) => { const s = sections(x); return /^built/i.test(x.status) ? 'All built' : s.length ? `${built(x)} of ${s.length} built` : x.plan ? 'Planned' : '' }
