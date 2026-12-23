@@ -44,6 +44,21 @@ approve it first.
 A plan file that is already there: carry on from it. `Status: Draft` means it was never approved: finish
 what is missing and report it again. Never plan an approved row a second time.
 
+## Keep your memory small
+
+Your memory is limited. When it fills up, the details you have not saved are lost and you read everything
+again, which is the slowest thing that can happen to a plan.
+
+- **Read each file once, and only the parts named above.** Find the guide's headings with `grep -n "^## \|^### "`
+  and read those line ranges, not the whole file.
+- **Pictures:** for the split (P1), one small picture of each whole frame is enough. Take full-size pictures
+  one section at a time, while you plan that section, and never open the same picture twice.
+- **Figma values:** ask for one section at a time, not the whole page in one call.
+- **The plan file is your memory.** What is saved there is safe; what is only in your head is not (see
+  Do, step 5).
+- **If your memory was summarised:** read the plan file first and carry on from the first section that is
+  not finished. Read again only the part of the guide for the step you are on. Never redo a saved section.
+
 ## Do
 
 1. **Figma:** load the tools and call `create_session` with INDEX.md's file key. Refused: report a
@@ -58,13 +73,18 @@ what is missing and report it again. Never plan an approved row a second time.
    section base there or missing). The plan of an earlier page
    has them already: check that they still hold and copy them. Lenis was decided during
    setup (item 9): it is one of your questions only when item 9 finds no answer.
-4. **P1, P1b, P2 and P2b**, exactly as the guide says, with no step shortened.
+4. **P1, P1b, P2 and P2b**, exactly as the guide says, with no step shortened, saving as step 5 says.
    - **Page:** every section. Rows still `Later` are planned too, unless the user limited the scope.
    - **Sections:** P1 for the whole page when it has no plan yet (the split only), then P1b, P2 and P2b for
      the chosen rows. Every other row is `Later`.
    - **Header and footer:** see below.
-5. **Write the whole plan to its file**, with `Status: Draft (waiting for approval)` under the title.
-   Leave INDEX.md and BLOCKS.md alone until it is approved.
+5. **Save the plan as you go, never only at the end.**
+   - Right after the split (P1): write the plan file with `Status: Draft (waiting for approval)` under the
+     title, the project facts, and one row for every section (name, desktop and phone frame).
+   - Then one section at a time: do its P1b, P2 and P2b, and add its values, fields, notes and responsive
+     decisions to the file before you start the next section.
+   - The file is complete when every section in scope is saved. Leave INDEX.md and BLOCKS.md alone until
+     it is approved.
 6. **P3:** report `STATUS: question` with the plan under `SHOW`.
 7. **With the approval** (and the changes the user asked for, made in the file first):
    - the plan's line becomes `Status: Planned` (a page that already has built sections keeps
@@ -95,6 +115,11 @@ It is approved like a page plan.
 ## Never
 
 - Build anything: no component, block, global, migration or seed. The build agents do that.
+- Do the build agents' research: no collecting content or photos for the seed, and no reading of the
+  project's helpers, access rules or routes beyond Step 0.
+- Study the client's current live site or its booking system, unless a designer's note or the user names
+  it as a reference. When a section needs something Figma does not show (where the booking bar sends
+  people, for example), write it as a question.
 - Approve your own plan, or decide an `Assumption` that changes the layout. Those are the user's.
 - Shorten the plan or leave out a flag under `SHOW`: the user decides from it.
 - Install another package, change a version, `wrangler.jsonc` or `site.config.ts`, or run any deploy,

@@ -50,33 +50,41 @@ code{font:500 .92em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 nav,#side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--card)}
 nav{border-right:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:18px}
 nav>*{flex:none}
-.hero{display:flex;align-items:center;gap:16px}
-.ring{position:relative;flex:none;width:64px;height:64px;display:grid;place-items:center;font-size:16px;line-height:1;font-weight:600;letter-spacing:-.01em}
-.ring svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:6;transform:rotate(-90deg)}
-.ring .track{stroke:var(--track)}
-.ring .bar{stroke:var(--work);stroke-dasharray:100;transition:stroke-dashoffset .6s ease}
-.hero.done .bar{stroke:var(--done)}.hero.ask .bar{stroke:var(--ask-ring)}
-.ring span svg{position:static;display:block;width:24px;height:24px;stroke-width:1.8;transform:none;color:var(--soft)}
-.hero h2{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.015em;overflow-wrap:anywhere}
-.hero p{font-size:15px;line-height:21px;color:var(--soft)}
-.live{margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--bg)}
-#project{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.live p+p{margin-top:2px;display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:20px;color:var(--soft)}
+/* Top: the project and one line of state */
+.id{display:flex;align-items:center;gap:10px}.id>svg{flex:none;width:30px;height:30px}.id>div{flex:1}
+#project{font-weight:600;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live{display:flex;align-items:baseline;gap:7px;font-size:13px;line-height:18px;color:var(--soft)}
+.eye{display:flex;justify-content:space-between;gap:12px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+#overall{display:flex;flex-direction:column;gap:6px}
+.split{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:18px;color:var(--soft)}
+/* Now: the page the work is on (or the one you picked), with its steps in order */
+#home,#all,#next,#every{display:flex;flex-direction:column}
+#home{gap:18px}#all{gap:12px}#next{gap:6px}#every{gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.now{display:flex;flex-direction:column;gap:10px;padding:14px 8px 8px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+.now.work{border-color:var(--work)}.now.ask{border-color:var(--ask-ring)}.now.fail{border-color:var(--fail)}.now.done{border-color:var(--done-line)}
+.now>.eye,.now>div{padding-inline:6px}
+.now h2{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.015em;overflow-wrap:anywhere}
+.now p{font-size:14px;line-height:20px;color:var(--soft);text-wrap:pretty}
+.step{width:100%;min-height:40px;padding:0 6px;display:flex;align-items:center;gap:10px;border:0;border-radius:8px;background:none;text-align:left;box-shadow:var(--ring,none);--gap:var(--bg)}
+.step:hover{background:var(--card)}
+.step .s{flex:none;width:18px;height:18px;display:grid;place-items:center;color:var(--soft)}.step .o{width:12px;height:12px;border:2px solid var(--wire);border-radius:50%}
+.step b{flex:1;font-weight:400;color:var(--soft)}.step em{flex:none;font-style:normal;font-size:13px;color:var(--soft)}
+.step.work b,.step.ask b,.step.wait b,.step.done b,.step.fail b,.step.quiet b,.step.halt b{color:var(--ink)}.step.work b,.step.ask b,.step.fail b{font-weight:600}
+.step.work .s,.step.work em,.step.quiet .s,.step.halt .s{color:var(--work)}.step.done .s{color:var(--done)}.step.ask .s,.step.ask em{color:var(--ask-ring)}.step.fail .s,.step.fail em{color:var(--fail)}.step.wait .s{color:var(--ink)}
+.rank{flex:none;width:18px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.wide-btn{width:100%;min-height:44px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:500;background:none;border:1px solid var(--line);border-radius:10px}
+.wide-btn:hover{background:var(--bg)}.wide-btn svg{width:16px;height:16px;color:var(--soft)}
+.find{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--soft)}
+.find svg{width:18px;height:18px}.find input{flex:1;border:0;outline:0;background:none;color:var(--ink);font:inherit}
+.find:focus-within{outline:3px solid var(--work);outline-offset:2px}
+details[open]+#latest{display:none}
+#latest{margin-top:-14px;padding:0 4px;font-size:14px;line-height:20px;color:var(--soft);overflow-wrap:anywhere}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--wire);flex:none}
 .live.on .dot{background:var(--work);animation:pulse 1.6s ease-in-out infinite}.live.ask .dot{background:var(--ask);box-shadow:0 0 0 1px var(--ask-line)}.live.fail .dot{background:var(--fail)}.live.done .dot{background:var(--done)}
-.block{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:12px}
-.block>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--soft)}
-.block h2{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.015em;color:var(--ink)}
-.meter{display:flex;gap:3px;height:8px}
+.meter{display:flex;gap:3px;height:6px}
 .meter i{border-radius:4px;min-width:6px;background:var(--line)}
 .meter .done{background:var(--done)}.meter .work{background:var(--work)}.meter .ask{background:var(--ask)}
-#checks li{min-height:34px;display:flex;align-items:center;gap:10px}
-#checks span{flex:1}#checks em{font-style:normal;font-size:14px;color:var(--soft)}
-#checks i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--wire);display:grid;place-items:center}
-#checks .todo span{color:var(--soft)}
-#checks .work i{border:6px solid var(--work)}#checks .work span{font-weight:600}#checks .work em{color:var(--work)}
-#checks .done i{border:0;background:var(--done);color:var(--card)}#checks .done svg{width:14px;height:14px;stroke-width:3}#checks .done em{color:var(--done)}
-#pages{display:flex;flex-direction:column;gap:24px;margin-top:8px}
+#pages{display:flex;flex-direction:column;gap:20px}
 #pages h3{font-size:15px;font-weight:600;color:var(--soft);margin-bottom:12px}
 #pages ul{display:grid;gap:4px}
 summary{min-height:40px;display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;border-radius:8px;list-style:none}
@@ -91,16 +99,16 @@ summary span{margin-left:auto;font-size:14px;font-weight:400;color:var(--soft)}
 .row b{flex:1;min-width:min-content;max-width:calc(100% - 20px);font-weight:500;line-height:20px;overflow-wrap:break-word}.row span{flex:none;margin-left:auto;font-size:14px;line-height:19px}
 .row.done i{background:var(--done);border-color:var(--done)}.row.done span{color:var(--done)}
 .row.work,.row.ask{min-height:46px}.row.work b,.row.ask b,.row.part b{font-weight:600}
-.row.work{background:var(--work);color:var(--on-work)}.row.ask{background:var(--ask);color:#101113}
-.row.work i,.row.ask i{background:currentColor;border-color:currentColor}
+/* The page in work is outlined, not filled: the tree is where the eye should go. */
+.row.work{border-color:var(--work);background:color-mix(in srgb,var(--work) 12%,transparent)}.row.work i{background:var(--work);border-color:var(--work)}.row.work span{color:var(--work)}
+.row.ask{background:var(--ask);color:#101113}.row.ask i{background:currentColor;border-color:currentColor}
 .row.part{border-color:var(--work)}.row.part i{border-color:var(--work)}
 .row.skip b{color:var(--soft)}
 [aria-pressed=true]{--ring:0 0 0 2px var(--gap,var(--card)),0 0 0 4px var(--ink)}
 .row,.box{box-shadow:var(--ring,none)}
-#happened{border-top:1px solid var(--line);padding-top:6px}
+#happened{border-top:1px solid var(--line);padding-top:6px;margin-top:auto}
 .note{padding:10px 12px;border-radius:10px;background:var(--bg);font-size:14px;line-height:20px}
 #unread{border:1px solid var(--ask-ring)}
-#lessons{margin-top:12px}
 #feed li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding-block:5px;font-size:14px;line-height:20px;overflow-wrap:anywhere}
 #feed b{font-weight:600}
 
@@ -140,7 +148,9 @@ h1.fail span{background:var(--fail);color:var(--card)}
 .manager .s{position:absolute;top:12px;right:12px}
 .box b{font-weight:600;line-height:20px}.box em{font-style:normal;font-size:14px;line-height:19px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .manager .box{flex-direction:column;justify-content:center;gap:4px;padding:0 8px;border-radius:24px}
-.manager .t{background:none;color:var(--ink)}.manager .t svg{width:34px;height:34px}.manager .w{flex:none;align-items:center;max-width:100%}
+.manager .t{background:none;color:var(--ink)}.manager .t svg{width:34px;height:34px}.manager .w{flex:none;width:100%;text-align:center}
+/* The manager's step can be a sentence: it wraps to two lines inside the box, then ends with … */
+.manager .box em{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:18px;overflow-wrap:anywhere}
 .sec .box{padding:0 12px;gap:10px;border-radius:12px}
 .sec .t{width:22px;height:22px;border-radius:50%;font-size:13px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
 .sec .t:empty{display:none}
@@ -221,14 +231,22 @@ dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px
 <body>
 <div id="app">
   <nav aria-label="Pages">
-    <div>
-      <div class="hero" id="hero" hidden><div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="track" cx="32" cy="32" r="28"/><circle class="bar" id="ring-bar" cx="32" cy="32" r="28" pathLength="100" stroke-dashoffset="100"/></svg><span class="num" id="ring-text"></span></div><div><h2 id="hero-name"></h2><p id="hero-what"></p></div></div>
-      <div class="live" id="live"><p id="project"></p><p><i class="dot"></i><span class="num"><span id="state">Connecting</span><span id="age"></span></span></p></div>
-      <p class="note" id="lessons" hidden></p>
+    <div class="id"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ff5a1f"/><path d="M17 45C35 45 29 19 47 19" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="17" cy="45" r="7.500" fill="#fff"/><circle cx="47" cy="19" r="7.500" fill="#fff"/></svg><div><p id="project"></p><p class="live" id="live"><i class="dot"></i><span class="num"><span id="state">Connecting</span><span id="age"></span></span></p></div></div>
+    <div id="overall" hidden><p class="split num"><span id="count"></span><span id="rest"></span></p><div class="meter" id="meter" aria-hidden="true"></div></div>
+    <p class="note" id="lessons" hidden></p>
+    <p class="note" id="unread" hidden></p>
+    <div id="home">
+      <section class="now" id="now" aria-label="Now"></section>
+      <section id="next" hidden><h3 class="eye">Next up</h3><ul id="next-list"></ul></section>
+      <div id="every" hidden></div>
     </div>
-    <section class="block" id="setup" hidden><header><h2>Setup steps</h2></header><ul id="checks"></ul><p class="soft" id="soon">Your pages appear here after setup.</p></section>
-    <section class="block" id="site" hidden><header><h2>Pages</h2><span class="num" id="count"></span></header><div class="meter" id="meter" aria-hidden="true"></div><p class="soft" id="rest"></p><p class="note" id="unread" hidden></p><div id="pages"></div></section>
+    <section id="all" aria-label="All pages" hidden>
+      <button class="wide-btn" data-do="less" data-id="less"><span>Back to now and next</span></button>
+      <label class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4 4"/></svg><input id="find" type="search" placeholder="Find a page" aria-label="Find a page" autocomplete="off"></label>
+      <div id="pages"></div>
+    </section>
     <details id="happened"><summary>Activity</summary><ul id="feed"></ul></details>
+    <p id="latest"></p>
   </nav>
   <main id="flow">
     <div id="world">
@@ -571,30 +589,32 @@ const isSec = (a, s) => { const j = squash(job(a).thing), n = squash(s.name); re
 const bars = (parts) => parts.map(([c, k]) => (k ? `<i class="${c}" style="flex:${k} 1 0"></i>` : '')).join('')
 const TICK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7"/></svg>'
 
-/** The ring at the top: the setup first, then the sections of the page you look at. */
-function hero(p) {
-  const secs = sections(p), s = setupParts(), setup = !setupDone() && !view.page, st = p ? stage(p) : 'todo'
-  const [got, all] = setup ? [s.got, s.total] : [built(p), secs.length], whole = !setup && st === 'done'
-  const asks = S.needs ? p === livePage() : !setup && st === 'ask'
-  $('hero').hidden = false
-  $('hero').className = `hero ${asks ? 'ask' : whole ? 'done' : ''}`
-  // A page without a section list has nothing to count: an icon, and a full ring once it is done
-  set('ring-text', all ? `${got}/${all}` : icon(whole ? 'qa' : 'next'))
-  const full = whole ? 1 : all ? got / all : 0
-  $('ring-bar').style.strokeDashoffset = 100 - full * 100
-  $('ring-bar').style.strokeLinecap = full && full < 1 ? 'round' : 'butt' // a round end would show a dot at zero
-  $('hero-name').textContent = setup ? 'Setup' : !p ? 'No pages yet' : shared(p) ? p.name : `${p.name} page`
-  $('hero-what').textContent = setup ? 'Steps done' : all ? 'Sections built' : { ...WORD, ask: 'Needs your answer' }[st]
-}
+// The left side shows "now and next" by itself, or every page with a search box when you ask for it
+let showAll = false, query = ''
+const SIGN = (st, next) => MARK[next ? 'next' : st] || '<i class="o"></i>'
+const SHORT = { work: WORD.work, wait: WORD.wait, ask: 'Needs you', quiet: WORD.quiet, halt: WORD.halt, fail: WORD.fail }
+const STEPS = [['plan', 'Plan'], ['build', 'Build'], ['anim', 'Animate'], ['qa', 'Check']]
 
-/** The setup checklist. It goes away when setup is done, and comes back if a new design has to be read. */
-function checklist() {
-  const g = S.progress, busy = agentsAt('setup').some((a) => !a.end), d = g.design
-  const items = [['Project prepared', g.ready, ''], ['Colours and fonts', d.done >= d.total, `${d.done} of ${d.total}`], ['Page list', g.map, '']]
-  const at = items.findIndex((x) => !x[1])
-  $('setup').hidden = setupDone()
-  set('checks', items.map(([name, ok, part], i) => `<li class="${ok ? 'done' : busy && i === at ? 'work' : 'todo'}"><i>${ok ? TICK : ''}</i><span>${name}</span><em>${ok ? WORD.done : part || (busy && i === at ? WORD.work : WORD.todo)}</em></li>`).join(''))
-  $('soon').hidden = Boolean(pages().length)
+/** The card at the top: the page the work is on (or the one you picked) and its steps in order. During setup, the setup steps. */
+function nowCard(p, all, key) {
+  const say = status(), live = p === livePage(), setup = !setupDone() && !view.page
+  const eye = !live ? 'Viewing' : { work: 'Now', ask: 'Needs you', fail: 'Stopped', quiet: 'No update', done: 'Finished', pause: 'Paused', ready: 'Next' }[say.tone]
+  const step = (k, name, st, word, next) => `<li><button class="step ${st}" data-pick="${k}" data-id="step:${k}" aria-pressed="${key === k}"><span class="s" aria-hidden="true">${SIGN(st, next)}</span><b>${name}</b><em>${esc(word)}</em></button></li>`
+  let title, sub, steps
+  if (setup) {
+    const g = S.progress, d = g.design, busy = ON.test(all.setup.st), items = [['Project prepared', g.ready, ''], ['Colours and fonts', d.done >= d.total, `${d.done} of ${d.total}`], ['Page list', g.map, '']], at = items.findIndex((x) => !x[1])
+    title = 'Setup'; sub = pages().length ? '' : 'Your pages appear here after setup.'
+    steps = items.map(([name, ok, part], i) => { const st = ok ? 'done' : i === at && busy ? all.setup.st : 'todo'; return step('setup', name, st, ok ? WORD.done : SHORT[st] || part || WORD.todo, !ok && i === at && !busy) })
+  } else if (!p) {
+    title = 'No pages yet'; sub = say.sub; steps = []
+  } else {
+    const secs = sections(p), st = stage(p)
+    title = shared(p) ? p.name : p.name
+    sub = live && /^(work|ask|fail|quiet)$/.test(say.tone) ? say.title : st === 'done' ? (shared(p) ? 'Built, used on every page' : 'Built, animated and checked') : st === 'skip' ? 'Skipped' : secs.length ? `${built(p)} of ${secs.length} sections built` : st === 'todo' ? WORD.todo : p.status
+    steps = STEPS.slice(0, shared(p) ? 2 : 4).map(([k, name]) => step(k, name, all[k].st, SHORT[all[k].st] || all[k].sub, all[k].next))
+  }
+  $('now').className = `now ${live || setup ? { work: 'work', ask: 'ask', fail: 'fail', done: 'done' }[say.tone] || '' : ''}`
+  set('now', `<h3 class="eye"><span>${setup && live ? (ON.test(all.setup.st) ? 'Now' : eye) : eye}</span>${p && !setup && !shared(p) ? `<span class="num" style="letter-spacing:0;text-transform:none;font-weight:400">Page ${real().indexOf(p) + 1} of ${real().length}</span>` : ''}</h3><div><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>${steps.length ? `<ul>${steps.join('')}</ul>` : ''}`)
 }
 
 /** A group of pages you can fold. It starts open or closed, then stays how you left it. */
@@ -604,30 +624,51 @@ function list(p) {
   const live = livePage(), busy = live && status().tone !== 'quiet' && (running().length || S.manager.state === 'working' || S.needs), all = real(), by = { work: [], part: [], todo: [], done: [] }
   for (const x of all) { const s = stage(x); by[x === live && busy && s !== 'done' ? 'work' : s === 'ask' ? 'todo' : s].push(x) }
   const n = (k) => by[k].length, asks = all.filter((x) => stage(x) === 'ask' && !by.work.includes(x)).length
-  $('site').hidden = !pages().length
-  $('count').textContent = `${n('done')} of ${all.length} done`
+  $('overall').hidden = !all.length
+  $('count').textContent = `${n('done')} of ${all.length} pages done`
   const odd = S.progress.unread || [], learnt = S.progress.lessons || 0
   $('unread').hidden = !odd.length
   $('unread').textContent = odd.length ? `The numbers may be wrong: the page could not read ${odd.length === 1 ? 'the plan of' : 'the plans of'} ${odd.join(', ')}. Ask in the chat to check ${odd.length === 1 ? 'that file' : 'those files'}.`.replace('the plan of the page list', 'the page list') : ''
   $('lessons').hidden = !learnt
   set('lessons', learnt ? `<b>${learnt} new ${learnt === 1 ? 'lesson' : 'lessons'}</b> from corrected mistakes. Type <code>/flux:learn</code> in the chat to review ${learnt === 1 ? 'it' : 'them'}.` : '')
-  $('rest').textContent = [n('work') && (S.needs ? `${n('work')} waiting for you` : `${n('work')} working`), n('part') && `${n('part')} in progress`, n('todo') && `${n('todo')} not started`].filter(Boolean).join(', ')
+  $('rest').textContent = n('work') ? (S.needs ? `${n('work')} waiting for you` : `${n('work')} working`) : n('part') ? `${n('part')} in progress` : ''
   set('meter', bars([['done', n('done')], ['work', (S.needs ? 0 : n('work')) + n('part')], ['ask', asks + (S.needs ? n('work') : 0)], ['todo', n('todo') - asks]]))
-  const row = (x, cls, word) => `<li><button class="row ${cls}" data-page="${esc(idOf(x))}" data-id="${esc(idOf(x))}" aria-pressed="${x === p}"><i></i><b>${esc(x.name)}</b>${word ? `<span>${word}</span>` : ''}</button></li>`
+  const row = (x, cls, word, lead = '<i></i>') => `<li><button class="row ${cls}" data-page="${esc(idOf(x))}" data-id="${esc(idOf(x))}" aria-pressed="${x === p}">${lead}<b>${esc(x.name)}</b>${word ? `<span>${word}</span>` : ''}</button></li>`
   const word = (x) => { const s = sections(x); return /^built/i.test(x.status) ? 'All built' : s.length ? `${built(x)} of ${s.length} built` : x.plan ? 'Planned' : '' }
   const rows = (xs, f) => `<ul>${xs.map(f).join('')}</ul>`
   const part = (title, xs, f) => (xs.length ? `<section><h3>${title}</h3>${rows(xs, f)}</section>` : '')
-  // Pending pages keep the groups they have in the page map. On a big site only the first group starts open.
-  const names = [...new Set(by.todo.map((x) => x.group))], big = n('todo') > 12
-  const pending = names.map((g, i) => { const xs = by.todo.filter((x) => x.group === g); return group(`todo:${g}`, names.length > 1 ? g : WORD.todo, xs.length, !big || !i || xs.some((x) => x === p || stage(x) === 'ask'), rows(xs, (x) => (stage(x) === 'ask' ? row(x, 'ask', 'Needs your answer') : row(x, 'todo', '')))) }).join('')
   const common = pages().filter(shared), skipped = pages().filter((x) => stage(x) === 'skip')
-  set('pages', part(S.needs ? 'Waiting for you' : WORD.work, by.work, (x) => row(x, S.needs ? 'ask' : 'work', word(x)))
-    + part(WORD.part, by.part, (x) => row(x, 'part', word(x)))
-    + part('On every page', common, (x) => row(x, x === live && busy && stage(x) !== 'done' ? (S.needs ? 'ask' : 'work') : { done: 'done', part: 'part' }[stage(x)] || 'todo', stage(x) === 'done' ? WORD.done : x === live && busy ? (S.needs ? 'Waiting' : WORD.work) : stage(x) === 'part' ? WORD.part : ''))
-    + (n('todo') && names.length > 1 ? `<section><h3>${WORD.todo}</h3>${pending}</section>` : pending)
-    + (n('done') ? group('done', WORD.done, n('done'), n('done') <= 5 || by.done.includes(p), rows(by.done, (x) => row(x, 'done', ''))) : '')
-    + (skipped.length ? group('skip', WORD.skip, skipped.length, false, rows(skipped, (x) => row(x, 'skip', ''))) : ''))
-  set('feed', S.feed.slice(-12).reverse().map((f) => `<li><time class="num soft">${clock(f.t)}</time><span><b>${esc(f.who)}</b> ${esc(f.text.charAt(0).toLowerCase() + f.text.slice(1))}</span></li>`).join('') || '<li class="soft" style="display:block">No activity yet.</li>')
+  const commonRow = (x) => row(x, x === live && busy && stage(x) !== 'done' ? (S.needs ? 'ask' : 'work') : { done: 'done', part: 'part' }[stage(x)] || 'todo', stage(x) === 'done' ? 'Built' : x === live && busy ? (S.needs ? 'Waiting' : WORD.work) : stage(x) === 'part' ? WORD.part : '')
+
+  // Now and next: the pages that come after the one in work, in the order of the site
+  const soon = all.filter((x) => x !== live && !/^(done|skip)$/.test(stage(x))).slice(0, 3)
+  $('home').hidden = showAll; $('all').hidden = !showAll
+  $('next').hidden = !soon.length
+  set('next-list', soon.map((x) => row(x, stage(x) === 'ask' ? 'ask' : stage(x) === 'part' ? 'part' : 'todo', stage(x) === 'ask' ? 'Needs your answer' : stage(x) === 'part' ? word(x) || WORD.part : '', `<span class="rank">${all.indexOf(x) + 1}</span>`)).join(''))
+  $('every').hidden = !pages().length
+  set('every', `<ul>${common.map(commonRow).join('')}</ul>${all.length ? `<button class="wide-btn" data-do="all" data-id="all"><span>All ${all.length} pages</span>${MARK.next.replace('<svg class="i"', '<svg class="i" aria-hidden="true"')}</button>` : ''}`)
+
+  // Every page. With words in the search box: the pages whose name or address has them, in one flat list.
+  if (query) {
+    const hits = pages().filter((x) => `${x.name} ${x.path}`.toLowerCase().includes(query))
+    const state = (x) => (x === live && busy && stage(x) !== 'done' ? [S.needs ? 'ask' : 'work', S.needs ? 'Waiting for you' : WORD.work] : { done: ['done', WORD.done], part: ['part', word(x) || WORD.part], ask: ['ask', 'Needs your answer'], skip: ['skip', WORD.skip] }[stage(x)] || ['todo', ''])
+    set('pages', hits.length ? rows(hits, (x) => row(x, ...state(x))) : `<p class="soft">No page has “${esc(query)}” in its name.</p>`)
+  } else {
+    // Pending pages keep the groups they have in the page map. On a big site only the first group starts open.
+    const names = [...new Set(by.todo.map((x) => x.group))], big = n('todo') > 12
+    const pending = names.map((g, i) => { const xs = by.todo.filter((x) => x.group === g); return group(`todo:${g}`, names.length > 1 ? g : WORD.todo, xs.length, !big || !i || xs.some((x) => x === p || stage(x) === 'ask'), rows(xs, (x) => (stage(x) === 'ask' ? row(x, 'ask', 'Needs your answer') : row(x, 'todo', '')))) }).join('')
+    set('pages', part(S.needs ? 'Waiting for you' : WORD.work, by.work, (x) => row(x, S.needs ? 'ask' : 'work', word(x)))
+      + part(WORD.part, by.part, (x) => row(x, 'part', word(x)))
+      + part('On every page', common, commonRow)
+      + (n('todo') && names.length > 1 ? `<section><h3>${WORD.todo}</h3>${pending}</section>` : pending)
+      + (n('done') ? group('done', WORD.done, n('done'), n('done') <= 5 || by.done.includes(p), rows(by.done, (x) => row(x, 'done', ''))) : '')
+      + (skipped.length ? group('skip', WORD.skip, skipped.length, false, rows(skipped, (x) => row(x, 'skip', ''))) : ''))
+  }
+  const line = (f) => `<time class="num">${clock(f.t)}</time> <b>${esc(f.who)}</b> ${esc(f.text.charAt(0).toLowerCase() + f.text.slice(1))}`
+  const feed = S.feed.slice(-12).reverse()
+  // Folded, the newest line shows. Open, the whole list does.
+  set('latest', feed[0] ? line(feed[0]) : 'No activity yet.')
+  set('feed', feed.map((f) => `<li><time class="num soft">${clock(f.t)}</time><span><b>${esc(f.who)}</b> ${esc(f.text.charAt(0).toLowerCase() + f.text.slice(1))}</span></li>`).join(''))
 }
 
 /** The Flux mark as a PNG, which every browser shows as a tab icon. The yellow dot, when you are needed, sits in the empty corner. */
@@ -682,8 +723,7 @@ function draw() {
   $('open').hidden = !saved.closed
   // Activity starts open during setup, when there is room for it, and closed after that
   if (early !== !setupDone()) { early = !setupDone(); $('happened').open = early }
-  hero(p)
-  checklist()
+  nowCard(p, all, saved.closed ? '' : key)
   list(p)
   drawNodes(saved.closed ? '' : key)
   $('side').hidden = saved.closed
@@ -949,11 +989,13 @@ document.addEventListener('click', (e) => {
   if (!b || dragged || !S) return
   const { pick, page, fold } = b.dataset, act = b.dataset.do
   flow.classList.add('glide')
-  if (page) { Object.assign(view, { page: page === (livePage() && idOf(livePage())) ? '' : page, pick: '' }); saved.closed = free = false }
+  if (page) { Object.assign(view, { page: page === (livePage() && idOf(livePage())) ? '' : page, pick: '' }); saved.closed = free = showAll = false }
   else if (fold) saved.folds[foldKey(fold)] = !saved.folds[foldKey(fold)]
   else if (pick) { view.pick = !view.page && pick === focus() ? '' : pick; saved.closed = false }
   else if (act === 'back') { Object.assign(view, { page: '', pick: '' }); free = false }
   else if (act === 'open') saved.closed = false
+  else if (act === 'all') showAll = true
+  else if (act === 'less') { showAll = false; query = $('find').value = '' }
   else if (act === 'close') saved.closed = true
   else if (act === 'tidy') { saved.moved = {}; saved.folds = {}; free = false }
   else if (act === 'fit') { free = true; fit() }
@@ -961,7 +1003,9 @@ document.addEventListener('click', (e) => {
   else return
   keep(); draw()
   if (act === 'close') $('open').focus({ preventScroll: true })
+  if (act === 'all') $('find').focus({ preventScroll: true })
 })
+$('find').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); if (S) draw() })
 new ResizeObserver(() => S && place()).observe(flow)
 
 // ---------- New data ----------
