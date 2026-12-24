@@ -131,15 +131,22 @@ Closed it? Type `/flux:live`.
 
 ## Who does the work
 
-You only talk to the main chat. It gives the work to these agents:
+You only talk to the main chat. It gives the work to these agents. Each has a short name, which is
+what you see on the live page and in the activity list:
 
-| Agent | Job |
-|---|---|
-| Setup agent | Prepares the project and reads the design |
-| Plan agent | Writes the plan you approve |
-| Build agent | Builds and fixes the sections |
-| Animation agent | Adds the animations |
-| QA agent | Checks the page and fixes problems |
+| Name | Agent | Job |
+|---|---|---|
+| Chief | Manager | The main chat: runs the agents and brings you their questions |
+| Spark | Setup agent | Prepares the project and reads the design |
+| Chip | Plan agent | Writes the plan you approve |
+| Bolt | Build agent | Builds and fixes the sections |
+| Turbo | Animation agent | Adds the animations |
+| Radar | QA agent | Checks the page and fixes problems |
+| Pixel | Design checker | Compares the page with Figma for Radar |
+| Byte | Code checker | Checks the code against the rules for Radar |
+| Echo | Motion checker | Compares the animations with the reference |
+
+The names are only for people. The commands and the guides still use the role ("the QA agent").
 
 ---
 

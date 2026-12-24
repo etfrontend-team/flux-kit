@@ -23,17 +23,18 @@ const PREFIX = 'window.FLUX_STATE='
 // Only the kit's own commands: another plugin can have a "setup" or "qa" too.
 const KIT_COMMANDS = /^\/?(?:flux:)?(start|setup|build-page|build-section|fix-section|fix-animation|qa|learn)$/
 
-// The names people read. Who does work is an "agent", who only looks is a "checker".
-// Keep them the same as BOX in index.html and "Who does the work" in README.md.
+// The names people read: a nickname for each agent. Its role (Build agent, Design checker…) is shown beside it on
+// the page. Keep them the same as BOX in index.html and "Who does the work" in README.md.
+const MANAGER = 'Chief' // the chat itself
 const NAMES = {
-  'setup-agent': 'Setup agent',
-  'plan-agent': 'Plan agent',
-  'section-builder': 'Build agent',
-  'animation-agent': 'Animation agent',
-  'qa-agent': 'QA agent',
-  'qa-motion-checker': 'Motion checker',
-  'qa-design-checker': 'Design checker',
-  'qa-code-checker': 'Code checker',
+  'setup-agent': 'Spark',
+  'plan-agent': 'Chip',
+  'section-builder': 'Bolt',
+  'animation-agent': 'Turbo',
+  'qa-agent': 'Radar',
+  'qa-motion-checker': 'Echo',
+  'qa-design-checker': 'Pixel',
+  'qa-code-checker': 'Byte',
 }
 
 const read = (file) => {
@@ -293,7 +294,7 @@ function doing(tool, input = {}) {
   if (/claude-in-chrome|Browser/.test(tool)) return 'Looking at the site in the browser'
   if (tool === 'Edit' || tool === 'Write') return `Editing ${fileName(file)}`
   if (tool === 'Read') return /\.(png|jpe?g|webp|gif)$/i.test(file) ? 'Looking at a screenshot' : `Reading ${fileName(file)}`
-  if (tool === 'Agent') return `Starting the ${nameOf(input.subagent_type)}`.replace('the Helper', 'a helper')
+  if (tool === 'Agent') return `Starting ${nameOf(input.subagent_type)}`.replace('Helper agent', 'a helper')
   if (tool === 'SendMessage') return 'Sending an answer to an agent'
   if (tool === 'Skill') return 'Reading the instructions'
   if (/^Web(Search|Fetch)$/.test(tool)) return 'Looking something up online'
@@ -404,7 +405,7 @@ function handle(s, e) {
     a.result = a.result || result
     if (!a.by && NAMES[a.type]) s.report = true // the manager tells you about it next
     // "Starting the Build agent" is over: the manager now has its report. Not while other agents still run.
-    if (!a.by && NAMES[a.type] && a.result !== 'stopped' && s.manager.state === 'working' && !s.agents.some((b) => !b.end && !b.by && b.session === a.session)) step(s.manager, `Reading the ${a.name}'s report`)
+    if (!a.by && NAMES[a.type] && a.result !== 'stopped' && s.manager.state === 'working' && !s.agents.some((b) => !b.end && !b.by && b.session === a.session)) step(s.manager, `Reading ${a.name}'s report`)
     say(s, a.name, `${{ question: 'Has a question', stopped: 'Stopped' }[a.result] || 'Finished'}${taskOf(a)}`, { question: 'ask', stopped: 'stop' }[a.result] || 'done')
   }
   /** Work that was cut off (you pressed Esc, or the chat closed): its agents stop too. Background agents go on. */
@@ -475,7 +476,7 @@ function handle(s, e) {
       if (e.tool_name === 'Skill') command(input.args)
       if (e.tool_name === 'AskUserQuestion') {
         s.needs = { t: NOW, agent: '', text: clip((input.questions ?? []).map((q) => q.question).join(' '), 320) }
-        say(s, 'Manager', 'Asked you a question', 'ask')
+        say(s, MANAGER, 'Asked you a question', 'ask')
         manager('waiting')
         break
       }
@@ -544,13 +545,13 @@ function handle(s, e) {
         if (s.agents.some(mine)) manager('working', 'Waiting for agents')
         else {
           s.command = null
-          say(s, 'Manager', 'Work paused', 'stop')
+          say(s, MANAGER, 'Work paused', 'stop')
           manager('idle', '', 'paused')
         }
         break
       }
       s.needs = { t: NOW, agent: e.agent_id || '', kind: 'permission', text: 'A step needs your permission. Allow or refuse it in the chat.' }
-      say(s, agent?.name || 'Manager', 'Needs your permission', 'ask')
+      say(s, agent?.name || MANAGER, 'Needs your permission', 'ask')
       break
     case 'Stop': {
       s.manager.ended = NOW
@@ -567,8 +568,8 @@ function handle(s, e) {
       // on to you, with or without a question mark.
       const asker = s.agents.filter((a) => a.session === e.session_id && a.end && !a.by && NAMES[a.type]).sort((a, b) => a.end - b.end).pop()
       const open = asker?.result === 'question' && asker.end >= (s.began || 0)
-      s.needs = busy ? null : last.includes('?') ? { t: NOW, agent: '', text: clip(last, 320) } : open ? { t: NOW, agent: '', text: `The ${asker.name} has a question for you. It is in the chat.` } : null
-      if (s.needs) say(s, 'Manager', 'Asked you a question', 'ask')
+      s.needs = busy ? null : last.includes('?') ? { t: NOW, agent: '', text: clip(last, 320) } : open ? { t: NOW, agent: '', text: `${asker.name} has a question for you. It is in the chat.` } : null
+      if (s.needs) say(s, MANAGER, 'Asked you a question', 'ask')
       manager(s.needs ? 'waiting' : busy ? 'working' : 'idle', busy ? 'Waiting for agents' : '', 'done')
       break
     }
@@ -577,7 +578,7 @@ function handle(s, e) {
       cut(false) // the error ended the agents this message was waiting for; background ones go on
       if (!ours()) return rest()
       s.needs = { t: NOW, agent: '', kind: 'stopped', why: e.error === 'rate_limit' ? 'limit' : 'error', text: e.error === 'rate_limit' ? 'The usage limit is reached. Type “continue” in the chat when it resets.' : 'An error stopped the work. Type “continue” in the chat to try again.' }
-      say(s, 'Manager', e.error === 'rate_limit' ? 'Stopped: usage limit reached' : 'Stopped by an error', 'ask')
+      say(s, MANAGER, e.error === 'rate_limit' ? 'Stopped: usage limit reached' : 'Stopped by an error', 'ask')
       manager('waiting')
       break
     case 'SessionEnd': {
@@ -589,7 +590,7 @@ function handle(s, e) {
       // A question that still waits for you stays: the next chat asks it again.
       if (s.manager.session === e.session_id && !(s.needs && !s.needs.kind)) {
         s.needs = null
-        if (busy) say(s, 'Manager', 'Work paused: the chat was closed', 'stop')
+        if (busy) say(s, MANAGER, 'Work paused: the chat was closed', 'stop')
         manager('idle', '', busy ? 'closed' : s.manager.why || 'done')
       }
       break

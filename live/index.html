@@ -126,7 +126,7 @@ details[open]+#latest{display:none}
 #latest{margin-top:-20px;padding:0 6px 0 38px;font-size:14px;line-height:20px;color:var(--soft);overflow-wrap:anywhere}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--wire);flex:none}
 .live.on .dot{background:var(--work);animation:pulse 1.6s ease-in-out infinite}.live.ask .dot{background:var(--ask);box-shadow:0 0 0 1px var(--ask-line)}.live.fail .dot{background:var(--fail)}.live.done .dot{background:var(--done)}
-.meter{display:flex;gap:3px;height:6px}
+.meter{display:flex;gap:3px;height:8px}
 .meter i{border-radius:4px;min-width:6px;background:var(--line)}.meter .work,.meter .ask{min-width:12px}
 .meter .done{background:var(--done)}.meter .work{background:var(--work)}.meter .ask{background:var(--ask)}
 /* The list of all pages stands on the columns of the steps: every sign is centred 11px in, every name starts 38px in */
@@ -155,7 +155,7 @@ summary span{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;f
 .row.skip b{color:var(--soft)}
 [aria-pressed=true]{--ring:0 0 0 2px var(--gap,var(--card)),0 0 0 4px var(--ink)}
 .row[aria-pressed=true]:not(.work,.ask){background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.box{box-shadow:var(--ring,none)}
+.box{box-shadow:var(--ring,0 0 0 0 transparent),0 var(--lift,4px) 0 var(--edge,var(--wire))}
 #happened{border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
 .note{padding:10px 12px;border-radius:10px;background:var(--bg);font-size:14px;line-height:20px}
 #unread{border:1px solid var(--ask-ring)}
@@ -171,7 +171,9 @@ summary span{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;f
 #wires path{stroke:var(--wire);opacity:.75}#wires .done{stroke:var(--done);opacity:1}#wires .work{stroke:var(--work);opacity:1}#wires .ask{stroke:var(--ask-line);opacity:1}#wires .wait{stroke:var(--ink);opacity:1}#wires .fail{stroke:var(--fail);opacity:1}
 /* Boxes glide to their new place; the lines come back when they have arrived. */
 #wires.settle{animation:settle .7s ease}
-#wires .work,#wires .ask{stroke-width:3;stroke-dasharray:6 6;animation:flow .7s linear infinite}
+/* A line in use is thick and a dot travels along it, like a message passed on */
+#wires .work,#wires .ask{stroke-width:3}
+#wires .dot{fill:var(--work);stroke:none}#wires .dot.ask{fill:var(--ask);stroke:var(--ask-line);stroke-width:1.5}
 /* The title is a strip over the top of the tree: a tree too tall for the window slides under it, out of sight, never through the words. */
 #bar{position:absolute;left:0;right:0;top:0;padding:18px 20px 22px 28px;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 20px;background:linear-gradient(var(--bg) calc(100% - 18px),transparent)}
 #bar>div{flex:1 1 260px}#bar .acts{flex:none;display:flex;gap:8px}
@@ -184,8 +186,8 @@ h1.fail span{background:var(--fail);color:var(--card)}
 .btn{min-height:40px;padding:0 14px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:10px;white-space:nowrap}
 /* The way back from a page you opened: on the left, where you clicked, and over the tree */
 .btn.home{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;background:var(--work);border-color:var(--work);color:var(--on-work)}.btn.home svg{width:18px;height:18px}
-.n{position:absolute;animation:appear .3s ease}
-#flow.ready:not(.drag) .n,#flow.ready:not(.drag) #bench{transition:left .45s ease,top .45s ease,width .3s ease,height .3s ease}
+.n{position:absolute;animation:pop .45s cubic-bezier(.34,1.56,.64,1)}
+#flow.ready:not(.drag) .n,#flow.ready:not(.drag) #bench{transition:left .5s cubic-bezier(.34,1.35,.64,1),top .5s cubic-bezier(.34,1.35,.64,1),width .3s ease,height .3s ease}
 #bench{position:absolute;font-size:13px;line-height:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);white-space:nowrap}
 .box{width:100%;height:100%;padding:0 18px 0 9px;display:flex;align-items:center;gap:12px;text-align:left;border-radius:16px;border:2px solid var(--wire);background:var(--card);touch-action:none;cursor:inherit;--gap:var(--bg)}
 .box .t{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--bg);color:var(--soft)}
@@ -198,7 +200,7 @@ h1.fail span{background:var(--fail);color:var(--card)}
 .s .spin{width:16px;height:16px;border:2.5px solid color-mix(in srgb,currentColor 28%,transparent);border-top-color:currentColor;border-radius:50%;animation:spin .9s linear infinite}
 .s .g{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font:700 12px/1 ui-sans-serif,system-ui,sans-serif}
 .manager .s{position:absolute;top:12px;right:12px}
-.box b{font-weight:600;line-height:20px}.box em{font-style:normal;font-size:14px;line-height:19px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box b{font-weight:600;line-height:20px}.box b i{font-style:normal;font-weight:400;font-size:13px;margin-left:7px;opacity:.72}.manager b i{display:block;margin:0;line-height:16px}.box em{font-style:normal;font-size:14px;line-height:19px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .manager .box{flex-direction:column;justify-content:center;gap:4px;padding:0 8px;border-radius:24px}
 .manager .t{background:none;color:var(--ink)}.manager .t svg{width:34px;height:34px}.manager .w{flex:none;width:100%;text-align:center}
 /* The manager's step can be a sentence: it wraps to two lines inside the box, then ends with … */
@@ -231,7 +233,9 @@ h1.fail span{background:var(--fail);color:var(--card)}
 #tools button{min-width:44px;height:44px;padding:0 14px;border:0;background:none;font-weight:500;border-radius:12px}
 #tools span{min-width:42px;text-align:center;font-size:14px;color:var(--soft)}
 /* A short message when an agent finishes or a section is built. It goes away by itself; the Activity list keeps it. */
-#toast{position:absolute;right:20px;bottom:16px;max-width:min(360px,calc(100% - 40px));min-height:46px;padding:10px 16px 10px 12px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--done-line);border-radius:12px;font-size:14px;line-height:20px;cursor:default;animation:appear .3s ease}
+#toast{position:absolute;right:20px;bottom:16px;max-width:min(360px,calc(100% - 40px));min-height:46px;padding:10px 16px 10px 12px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--done-line);border-radius:12px;font-size:14px;line-height:20px;cursor:default;overflow:hidden}
+#toast.up{animation:toast-in .5s cubic-bezier(.34,1.4,.64,1)}
+#toast.done.up::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--done) 30%,transparent) 50%,transparent 65%);transform:translateX(-100%);animation:toast-shine .9s ease-out .35s 1}
 #toast svg{color:var(--done);width:20px;height:20px;stroke-width:2.6}#toast.stop{border-color:var(--work)}#toast.stop svg{color:var(--work)}
 
 /* Right: the details of the box you clicked, or of the one that is working */
@@ -260,9 +264,219 @@ dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px
 .secs .work i{border:5px solid var(--work)}.secs .work span{font-weight:600}.secs .ask i{border-color:var(--ask-ring);background:var(--ask)}
 .secs .todo span{color:var(--soft)}.secs em{margin-left:auto;font-style:normal;font-size:14px;color:var(--soft)}
 
+/* ---------- The playful layer: faces, bounce, speech bubbles, a walker on the progress bar ----------
+   It is decoration only. Every state still has its own shape and word, so nothing here carries meaning alone. */
+:root{--round:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",ui-sans-serif,system-ui,sans-serif;--ask-edge:light-dark(#101113,#a88c00)}
+h1,#side h2,#count,.clock,.n:not(.sec) .box b{font-family:var(--round)}
+.box b i{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+/* The robot of an agent: a soft capsule in the agent's colour, with eyes, a mouth, short arms and feet, and
+   something on its head that says what it does. data-state picks how it behaves; it follows the real state
+   of the agent. In a box only the head shows (.mini); Chief and the details show the whole robot. */
+.bot{display:block;width:100%;height:100%;--c:#ff5a1f;--d:#b93a08}
+.bot svg{display:block;overflow:visible;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.bot svg,.box .t .bot svg,#toast .bot svg{width:100%;height:100%}
+.bot.mini svg{overflow:hidden}.bot.mini .fx,.bot.mini .shadow{display:none}
+.bot .skin{fill:var(--c)}
+.bot .dk{fill:var(--d)}
+.bot .lit,.bot .hatc{fill:#ffcf3f}
+.bot .hatb{fill:#e0a80f}
+.bot .st{fill:none;stroke:var(--d);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.bot .shadow{fill:#000;opacity:.13}
+.bot .ew{fill:#fff}
+.bot .pup{fill:#151821}
+.bot .belly{fill:#fff;opacity:.28}
+.bot .chest{fill:var(--d)}
+.bot .eyes-happy,.bot .eyes-shut,.bot .mouth{fill:none;stroke:#151821;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.bot .m-open{fill:#151821;stroke:none}
+.bot .arm path{fill:none;stroke:var(--d);stroke-width:9;stroke-linecap:round}
+.bot .arm{transition:transform .35s cubic-bezier(.34,1.4,.64,1)}
+.bot .al{transform-origin:32px 80px}
+.bot .ar{transform-origin:88px 80px}
+.bot .eyes-open,.bot .eyes-happy,.bot .eyes-shut,.bot .mouth,.bot .fx{transition:opacity .25s ease}
+.bot .eyes-happy,.bot .eyes-shut,.bot .m-flat,.bot .m-open,.bot .m-sad,.bot .fx{opacity:0}
+.bot .fx-think circle{fill:var(--soft)}
+.bot .lap{opacity:0;transform:translateY(10px);transition:opacity .25s ease,transform .35s cubic-bezier(.34,1.4,.64,1)}
+.bot .lap .lid{fill:#e9ecf3;stroke:#151821;stroke-width:2.5}
+.bot .lap .base{fill:#151821}
+.bot .bit{fill:#ffcf3f;opacity:0;transform-box:fill-box;transform-origin:center}
+.bot .fx-wait circle{fill:var(--card);stroke:var(--soft);stroke-width:2.5}
+.bot .fx-wait path{fill:none;stroke:var(--soft);stroke-width:2.5;stroke-linecap:round;transform-origin:101px 20px}
+.bot .badge circle{fill:var(--done)}
+.bot .badge path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.bot .badge,.bot .ring,.bot .fx-ask,.bot .fx-fail{transform-origin:101px 20px}
+.bot .ring{fill:none;stroke:var(--done);stroke-width:2.5;opacity:0}
+.bot .sp{fill:#ffcf3f;transform-box:fill-box;transform-origin:center;transform:scale(0)}
+.bot .fx-ask circle{fill:var(--ask);stroke:#101113;stroke-width:2}
+.bot .fx-fail circle{fill:var(--fail)}
+.bot .fx-ask text,.bot .fx-fail text{font:700 15px/1 ui-sans-serif,system-ui,sans-serif;text-anchor:middle;fill:#101113}
+.bot .fx-fail text{fill:#fff}
+.bot .fx-sleep text{fill:var(--soft);font:700 15px/1 ui-sans-serif,system-ui,sans-serif}
+.bot .all{transform-origin:60px 126px;animation:b-breathe 3.6s ease-in-out infinite}
+.bot .ey{transform-box:fill-box;transform-origin:center;animation:b-blink 4.6s infinite;animation-delay:var(--bd,0s)}
+.bot .track{transform:translate(calc(var(--lx,0)*2.5px),calc(var(--ly,0)*2.5px));transition:transform .15s linear}
+.bot .gear,.bot .dish,.bot .bulb,.bot .twinkle{transform-box:fill-box;transform-origin:center}
+.bot .dish{transform-origin:50% 100%}
+.bot .fx-think circle:nth-child(2){animation-delay:.25s!important}
+.bot .fx-think circle:nth-child(3){animation-delay:.5s!important}
+.bot .fx-sleep text+text{animation-delay:1.3s!important}
+/* Asleep (not started, or nothing to do): eyes shut, slow breathing, a z or two */
+.bot[data-state=sleep] .eyes-open,.bot[data-state=sleep] .m-smile{opacity:0}
+.bot[data-state=sleep] .eyes-shut,.bot[data-state=sleep] .m-flat,.bot[data-state=sleep] .fx-sleep{opacity:1}
+.bot[data-state=sleep] .all{animation:b-snooze 3.6s ease-in-out infinite}
+.bot[data-state=sleep] .fx-sleep text{animation:b-zz 2.6s ease-in-out infinite}
+/* No update, or stopped early: eyes shut and leaning, but not asleep */
+.bot[data-state=sleepy] .eyes-open,.bot[data-state=sleepy] .m-smile{opacity:0}
+.bot[data-state=sleepy] .eyes-shut,.bot[data-state=sleepy] .m-flat{opacity:1}
+.bot[data-state=sleepy] .all{animation:none;transform:rotate(-5deg)}
+/* Thinking: eyes up, a flat mouth, a slow tilt, thought dots rising, the lamp on its head glows */
+.bot[data-state=thinking] .track{transform:translate(-2.5px,-3px)}
+.bot[data-state=thinking] .m-smile{opacity:0}
+.bot[data-state=thinking] .m-flat,.bot[data-state=thinking] .fx-think{opacity:1}
+.bot[data-state=thinking] .all{animation:b-ponder 3.2s ease-in-out infinite}
+.bot[data-state=thinking] .fx-think circle{animation:b-think 1.5s ease-in-out infinite}
+.bot[data-state=thinking] .bulb{animation:b-glow 1.2s ease-in-out infinite}
+/* Working: it types at a small laptop. Eyes down on the screen, moving along the line, both hands tapping,
+   a light on the lid, and small marks that rise from the keys. In a box it peeks over the lid. */
+.bot[data-state=working] .all{animation:b-focus 1.2s ease-in-out infinite}
+.bot[data-state=working] .track{animation:b-read 2.4s ease-in-out infinite}
+.bot[data-state=working] .al{animation:b-tapl .36s ease-in-out infinite}
+.bot[data-state=working] .ar{animation:b-tapr .36s ease-in-out -.18s infinite}
+.bot[data-state=working] .lap{opacity:1;transform:none}
+.bot.mini[data-state=working] .lap{transform:translateY(-11px)}
+.bot.mini[data-state=working] .mouth{opacity:0}
+.bot[data-state=working] .lap .lit{animation:b-glow 1.2s ease-in-out infinite}
+.bot[data-state=working] .bit{animation:b-bit 1.8s ease-out infinite}
+.bot[data-state=working] .bit:nth-of-type(2){animation-delay:.6s}
+.bot[data-state=working] .bit:nth-of-type(3){animation-delay:1.2s}
+.bot[data-state=working] .gear{animation:spin 2.4s linear infinite}
+.bot[data-state=working] .dish{animation:b-sweep 2.4s ease-in-out infinite}
+.bot[data-state=working] .wave{animation:b-think 1.2s ease-in-out infinite}
+.bot[data-state=working] .w2{animation-delay:.3s}
+.bot[data-state=working] .twinkle,.bot[data-state=working] .bulb{animation:b-glow 1.2s ease-in-out infinite}
+/* Waiting: a slow sway, a glance to the side now and then, a tapping foot, a small clock */
+.bot[data-state=waiting] .all{animation:b-sway 4s ease-in-out infinite}
+.bot[data-state=waiting] .track{animation:b-glance 5s ease-in-out infinite}
+.bot[data-state=waiting] .m-smile{opacity:0}
+.bot[data-state=waiting] .m-flat,.bot[data-state=waiting] .fx-wait{opacity:1}
+.bot[data-state=waiting] .fr{animation:b-foot .9s ease-in-out infinite;transform-box:fill-box;transform-origin:0 100%}
+.bot[data-state=waiting] .fx-wait path{animation:spin 4s linear infinite}
+/* Needs you: wide eyes on you, an open mouth, a small hop, one arm waving, a ? that nudges */
+.bot[data-state=ask] .ey{animation:none;transform:scale(1.12)}
+.bot[data-state=ask] .m-smile{opacity:0}
+.bot[data-state=ask] .m-open,.bot[data-state=ask] .fx-ask{opacity:1}
+.bot[data-state=ask] .all{animation:b-hop 1.4s ease-in-out infinite}
+.bot[data-state=ask] .ar{animation:b-hello .7s ease-in-out infinite}
+.bot[data-state=ask] .fx-ask{animation:b-nudge 1.4s ease-in-out infinite}
+/* Stopped by an error: eyes down, a sad mouth, arms hanging, a ! */
+.bot[data-state=sad] .track{transform:translateY(3px)}
+.bot[data-state=sad] .m-smile{opacity:0}
+.bot[data-state=sad] .m-sad,.bot[data-state=sad] .fx-fail{opacity:1}
+.bot[data-state=sad] .all{animation:none}
+.bot[data-state=sad] .al{transform:rotate(-8deg)}
+.bot[data-state=sad] .ar{transform:rotate(8deg)}
+/* Done: one jump with both arms up and a few stars at the moment it finishes. After that it stands still
+   and content: smiling eyes and a tick. Nothing keeps moving, so a finished agent never pulls the eye. */
+.bot[data-state=done] .eyes-open{opacity:0}
+.bot[data-state=done] .eyes-happy,.bot[data-state=done] .fx-done{opacity:1}
+.bot[data-state=done] .all{animation:b-cheer .9s cubic-bezier(.3,1.3,.6,1) 1,b-breathe 3.6s ease-in-out .9s infinite}
+.bot[data-state=done] .al{animation:b-yayl 1.1s ease-in-out 1}
+.bot[data-state=done] .ar{animation:b-yayr 1.1s ease-in-out 1}
+.bot[data-state=done] .badge{animation:pop .45s cubic-bezier(.34,1.56,.64,1) .25s backwards}
+.bot[data-state=done] .ring{animation:b-ripple .9s ease-out .3s 1}
+.bot[data-state=done] .sp{animation:b-star 1s ease-out .15s 1}
+.bot[data-state=done] .sp:nth-of-type(2){animation-delay:.3s}
+.bot[data-state=done] .sp:nth-of-type(3){animation-delay:.45s}
+/* Point at a box: its robot leans towards you and waves. Click it: it jumps. */
+.box:hover .bot svg,.pic:hover .bot svg{transform:rotate(-6deg) scale(1.08)}
+.box:hover .bot:not([data-state=working],[data-state=ask],[data-state=sleep]) .ar,.pic:hover .bot .ar{animation:b-hello .7s ease-in-out infinite}
+.bot.poke svg{animation:b-jump .55s cubic-bezier(.3,1.5,.6,1)}
+/* The place of a robot in its box: a soft plate in its own colour */
+.n .box .t:has(.bot){width:46px;height:46px;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--me,var(--wire)) 24%,transparent)}
+.n.idle .box .t:has(.bot){width:38px;height:38px;border-radius:11px}
+.n:is(.work,.ask) .box .t:has(.bot){background:rgba(255,255,255,.3)}
+.n.manager .box .t:has(.bot){width:64px;height:75px;border-radius:0;overflow:visible;background:none}
+/* What a busy agent does is plain text under its name, in the colour of its box: up to two lines, then … */
+.agent:is(.work,.wait,.ask) .box em{opacity:.92;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:18px;overflow-wrap:anywhere}
+/* Boxes are stickers: a solid edge under them, a small lift when you point at them, a press when you click.
+   An agent that rests lies flat. */
+.box{transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
+.sec .box{--lift:3px}
+.todo .box{--edge:transparent}.done .box{--edge:var(--done-line)}.work .box{--edge:color-mix(in srgb,var(--work) 62%,#000)}.ask .box{--edge:var(--ask-edge)}.wait .box{--edge:var(--ink)}.fail .box{--edge:var(--fail)}.quiet .box,.halt .box{--edge:var(--work)}
+#flow:not(.drag) .n:hover .box{transform:translateY(-2px);--lift:6px}
+#flow:not(.drag) .n .box:active{transform:translateY(2px);--lift:2px}
+.btn{box-shadow:0 2px 0 var(--line);transition:transform .12s ease,box-shadow .12s ease}.btn:active{transform:translateY(2px);box-shadow:none}
+/* The walker stands on the progress bar where the finished pages end */
+#track{position:relative;padding-top:20px}
+#walker{position:absolute;top:-4px;width:26px;height:26px;margin-left:-13px;color:var(--soft);transition:left 1s cubic-bezier(.34,1.35,.64,1)}
+#walker.go .bot svg{animation:b-waddle .5s ease-in-out infinite}
+.who{display:flex;align-items:center;gap:12px}.pic{flex:none;width:72px;height:84px;margin:-6px 0 -2px -6px}
+#toast .bot{width:38px;height:38px;flex:none;border-radius:11px;overflow:hidden;background:color-mix(in srgb,var(--c) 24%,transparent)}
+#count.bump{animation:bump .5s cubic-bezier(.34,1.56,.64,1)}
+#tools #sound{padding:0;display:grid;place-items:center}#sound svg{width:20px;height:20px}#sound[aria-pressed=false]{color:var(--soft)}
+#party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+/* The intern: a small robot with no job, in the empty space of the tree. You can drag it, throw it and click it.
+   The boxes are solid for it: it lands on them, stands on them and bumps into them.
+   A toy only: it is hidden from screen readers, and its button in the tools turns it off. */
+#intern{position:absolute;left:0;top:0;z-index:3;width:58px;height:68px;cursor:grab;touch-action:none}
+#intern.held{cursor:grabbing}
+#intern .sq{width:100%;height:100%;transform-origin:50% 91%;transition:transform .25s cubic-bezier(.34,1.8,.64,1)}
+#intern .body{position:relative;width:100%;height:100%;transform-origin:50% 55%}
+#intern .bot[data-state=idle] .track{transform:translate(var(--ex,0),var(--ey,0));transition:transform .12s ease-out}
+.pal-shadow{position:absolute;left:0;top:0;z-index:2;width:52px;height:10px;border-radius:50%;background:#000;pointer-events:none}
+#intern.settle .body{transition:transform .35s cubic-bezier(.34,1.4,.64,1)}
+#intern.walk .bot svg{animation:b-waddle .4s ease-in-out infinite}
+.bot .prop{transform-box:fill-box;transform-origin:center}
+#intern.air .prop,#intern.held .prop{animation:b-prop .16s linear infinite}
+.bot[data-state=held] .m-smile,.bot[data-state=dizzy] .m-smile{opacity:0}
+.bot[data-state=held] .m-open,.bot[data-state=dizzy] .m-flat{opacity:1}
+.bot[data-state=held] .al{transform:rotate(128deg)}.bot[data-state=held] .ar{transform:rotate(-128deg)}
+.bot[data-state=dizzy] .track{animation:b-dizzy .5s linear infinite}
+/* Dizzy, it lies on its head: a star turns on each side of the head, and its shadow is gone while it is off its feet */
+#intern .dz{position:absolute;left:-18px;right:-18px;bottom:8px;display:flex;justify-content:space-between;font:normal 14px/1 system-ui,sans-serif;color:#ffcf3f;opacity:0;pointer-events:none}
+#intern.dizzy .dz{opacity:1}#intern.dizzy .dz b{animation:spin 1.2s linear infinite}
+#intern.dizzy .shadow,#intern.air .shadow,#intern.held .shadow{opacity:0}
+#intern .clip{position:absolute;left:40px;top:35px;width:17px;height:21px;opacity:0;transform:scale(.4);transition:opacity .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+#intern.sup .clip{opacity:1;transform:rotate(8deg)}
+#intern .talk{position:absolute;left:50%;bottom:calc(100% + 4px);translate:-50% 0;padding:5px 10px;border-radius:11px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 0 var(--line);color:var(--ink);font:600 13px/17px var(--round);white-space:nowrap;pointer-events:none;animation:pop .2s cubic-bezier(.34,1.56,.64,1)}
+#intern .talk.l{left:0;translate:none}#intern .talk.r{left:auto;right:0;translate:none}
+#intern .talk.under{bottom:auto;top:calc(100% + 4px)}
+.pebble{position:absolute;z-index:2;width:6px;height:6px;border-radius:50%;background:var(--soft);pointer-events:none;animation:b-kick .8s ease-out forwards}
+#tools #pal{padding:0;display:grid;place-items:center}#pal svg{width:20px;height:20px}#pal[aria-pressed=false]{color:var(--soft)}
+@keyframes b-prop{50%{transform:scaleX(.15)}}
+@keyframes b-dizzy{0%,100%{transform:translate(3px,0)}25%{transform:translate(0,3px)}50%{transform:translate(-3px,0)}75%{transform:translate(0,-3px)}}
+@keyframes b-kick{50%{transform:translate(calc(var(--dir)*60px),-34px)}100%{transform:translate(calc(var(--dir)*120px),0);opacity:0}}
+@keyframes toast-in{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes toast-shine{to{transform:translateX(100%)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes b-breathe{50%{transform:scale(1.015,.985)}}
+@keyframes b-blink{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
+@keyframes b-snooze{50%{transform:scale(1.03,.96)}}
+@keyframes b-zz{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(5px,-9px)}}
+@keyframes b-think{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@keyframes b-ponder{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-2deg)}}
+@keyframes b-glow{50%{opacity:.35}}
+@keyframes b-focus{50%{transform:translateY(1.5px)}}
+@keyframes b-read{0%,100%{transform:translate(-2.5px,3.5px)}50%{transform:translate(2.5px,3.5px)}}
+@keyframes b-tapl{0%,100%{transform:rotate(-40deg)}50%{transform:rotate(-31deg)}}
+@keyframes b-tapr{0%,100%{transform:rotate(40deg)}50%{transform:rotate(31deg)}}
+@keyframes b-bit{0%{opacity:0;transform:translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-26px) scale(1) rotate(90deg)}}
+@keyframes b-sweep{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}
+@keyframes b-sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes b-glance{0%,55%,100%{transform:translate(0,0)}62%,78%{transform:translate(3px,0)}84%,94%{transform:translate(-3px,0)}}
+@keyframes b-foot{50%{transform:rotate(-16deg)}}
+@keyframes b-hop{0%,30%,100%{transform:none}15%{transform:translateY(-6px)}}
+@keyframes b-nudge{0%,30%,100%{transform:none}15%{transform:scale(1.25) rotate(8deg)}}
+@keyframes b-hello{0%,100%{transform:rotate(-128deg)}50%{transform:rotate(-146deg)}}
+@keyframes b-cheer{0%{transform:scale(1.08,.88)}35%{transform:translateY(-12px) scale(.97,1.05)}60%{transform:scale(1.05,.94)}100%{transform:none}}
+@keyframes b-yayl{0%,100%{transform:none}25%,65%{transform:rotate(128deg)}}
+@keyframes b-yayr{0%,100%{transform:none}25%,65%{transform:rotate(-128deg)}}
+@keyframes b-ripple{0%{transform:scale(1);opacity:.7}100%{transform:scale(2);opacity:0}}
+@keyframes b-star{0%{transform:scale(0)}40%{transform:scale(1.1) rotate(30deg)}100%{transform:scale(0) rotate(80deg)}}
+@keyframes b-jump{40%{transform:translateY(-8px) scale(.96,1.06)}70%{transform:scale(1.06,.94)}}
+@keyframes b-waddle{0%,100%{transform:rotate(-7deg)}50%{transform:translateY(-2px) rotate(7deg)}}
+@keyframes bump{40%{transform:scale(1.25)}}
 @keyframes pulse{50%{opacity:.25}}
 @keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--work) 60%,transparent)}75%,100%{box-shadow:0 0 0 12px transparent}}
-@keyframes flow{to{stroke-dashoffset:-12}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes appear{from{opacity:0}}
 @keyframes settle{0%,55%{opacity:0}}
@@ -278,7 +492,7 @@ dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px
   nav,#side{position:static;height:auto;min-height:0;border:0;border-bottom:1px solid var(--line)}
   #side{order:1}#flow,#app.wide #flow{order:2;height:80vh}
 }
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#wires path.work,#wires path.ask{stroke-dasharray:6 6}}
 </style>
 </head>
 <body>
@@ -288,7 +502,7 @@ dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px
     <div id="top">
     <div class="id"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ff5a1f"/><path d="M17 45C35 45 29 19 47 19" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="17" cy="45" r="7.500" fill="#fff"/><circle cx="47" cy="19" r="7.500" fill="#fff"/></svg><p id="project"><span></span><span></span></p></div>
     <div class="sum num"><p id="tally" hidden><b id="count"></b><span id="of"></span></p><p class="live" id="live"><i class="dot"></i><span id="state">Connecting</span></p></div>
-    <div class="meter" id="meter" aria-hidden="true" hidden></div>
+    <div id="track" aria-hidden="true" hidden><i id="walker"></i><div class="meter" id="meter"></div></div>
     <p class="num" id="age" hidden></p>
     </div>
     <button class="btn home" data-do="back" id="return" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span></span></button>
@@ -314,8 +528,9 @@ dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px
       <div id="bench" hidden>Idle agents</div>
       <div id="nodes" role="group" aria-label="The manager and the agents that work now, with their sections and checkers. Under them, the agents that are idle."></div>
     </div>
+    <div id="intern" aria-hidden="true" hidden></div>
     <div id="bar"><div><h1 id="say" aria-live="polite"><span>Starting</span></h1><p id="why"></p><h2 id="page-name"></h2></div><div class="acts"><button class="btn" data-do="back" id="back" hidden>Back to current work</button><button class="btn" data-do="open" id="open" hidden>Show details</button></div></div>
-    <div id="tools"><button data-do="out" aria-label="Zoom out">−</button><span class="num" id="zoom">100%</span><button data-do="in" aria-label="Zoom in">+</button><button data-do="fit">Fit</button><button data-do="tidy">Tidy up</button></div>
+    <div id="tools"><button data-do="out" aria-label="Zoom out">−</button><span class="num" id="zoom">100%</span><button data-do="in" aria-label="Zoom in">+</button><button data-do="fit">Fit</button><button data-do="tidy">Tidy up</button><button data-do="sound" id="sound" data-id="sound" aria-pressed="false" aria-label="Sound when something finishes or needs you, and the sounds of the intern"></button><button data-do="intern" id="pal" data-id="pal" aria-pressed="true" aria-label="The intern, a toy robot you can drag, throw and click"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3.500"/><path d="M12 8V5M9.500 13v1M14.500 13v1"/><circle cx="12" cy="4" r="1"/></svg></button></div>
     <div id="toast" role="status" hidden></div>
   </main>
   <aside id="side" aria-label="Details" hidden></aside>
@@ -325,37 +540,67 @@ dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px
 {
 const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
-const ICON = {
-  manager: '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.8-4 3.6-6 7.2-6s6.4 2 7.2 6"/>',
-  setup: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
-  plan: '<path d="M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2.4M4 12l1 1 2-2.4M4 18l1 1 2-2.4"/>',
-  build: '<rect x="4" y="4" width="16" height="5" rx="1.5"/><rect x="4" y="12" width="7" height="8" rx="1.5"/><path d="M15 16h5M17.5 13.5v5"/>',
-  anim: '<path d="M4 19C10 19 10 5 20 5"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="5" r="1.5"/>',
-  qa: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 11l2 2 3.2-3.6"/>',
-  next: '<path d="M6 4h8l4 4v12H6z"/><path d="M14 4v4h4"/>',
-  dcheck: '<path d="M3 12c2.4-4.2 5.4-6.3 9-6.3s6.6 2.1 9 6.3c-2.4 4.2-5.4 6.3-9 6.3S5.4 16.2 3 12z"/><circle cx="12" cy="12" r="2.6"/>',
-  ccheck: '<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>',
-  close: '<path d="M6 6l12 12M18 6L6 18"/>',
-}
-ICON.mcheck = ICON.qmcheck = ICON.anim
+const ICON = { close: '<path d="M6 6l12 12M18 6L6 18"/>' }
 const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`
+const calm = matchMedia('(prefers-reduced-motion:reduce)')
+
+// The robot of each agent: its colour, a darker shade, what it wears on its head, and how round it is (0 to 1).
+// The walker is the one on the progress bar.
+const LOOK = {
+  manager: ['#5b6cf0', '#3643b0', 'star', 0.5], setup: ['#ee5f8a', '#b0345c', 'gear', 0.9], plan: ['#5aa838', '#3a7420', 'bulb', 0.15],
+  build: ['#3889e6', '#1d5cab', 'hat', 0.45], anim: ['#ae58ee', '#7430b0', 'fins', 0.7], qa: ['#12a39b', '#0a6b66', 'dish', 0.6],
+  mcheck: ['#8577f0', '#5446b8', 'waves', 1], dcheck: ['#ef7166', '#b5433a', 'pixels', 0.05], ccheck: ['#e3a11c', '#9c6a06', 'code', 0.3],
+  walker: ['#ff5a1f', '#b93a08', '', 0.6], intern: ['#ff5a1f', '#b93a08', 'prop', 0.85],
+}
+LOOK.qmcheck = LOOK.mcheck
+// What each wears, drawn from the top middle of its head (0,0) upwards: Chief a star, Spark a gear, Chip a lamp,
+// Bolt a hard hat, Turbo fins, Radar a dish, Echo sound waves, Pixel pixels, Byte code brackets
+const ACC = {
+  star: '<path class="st" d="M0 0v-6"/><path class="lit twinkle" d="M0-24l2.900 5.900 6.500.9-4.700 4.600 1.100 6.500L0-9.700l-5.800 3.100 1.100-6.500-4.700-4.600 6.500-.9z"/>',
+  gear: '<path class="st" d="M0 0v-5"/><g class="gear"><circle cy="-14" r="8" fill="none" stroke="var(--d)" stroke-width="4.500" stroke-dasharray="3.200 3.080"/><circle class="skin" cy="-14" r="5.500"/><circle class="dk" cy="-14" r="2"/></g>',
+  bulb: '<path class="st" d="M-3 0v-5h6v5"/><circle class="lit bulb" cy="-13" r="8.500"/>',
+  hat: '<path class="hatc" d="M-25 3a25 20 0 0 1 50 0z"/><rect class="hatb" x="-30" y="0" width="60" height="6" rx="3"/><rect class="hatb" x="-3" y="-17" width="6" height="12" rx="3"/>',
+  fins: '<path class="skin" d="M-4 2c-2-11-13-17-24-15 7 3 9 9 10 15zM18 2c-2-11-13-17-24-15 7 3 9 9 10 15z"/><path class="st" d="M-30-4h-8M-28 2h-6"/>',
+  dish: '<path class="st" d="M0 0v-7"/><g class="dish"><path class="skin" d="M-11-18a11 11 0 0 0 22 0z"/><path class="st" d="M0-18v-6"/><circle class="lit" cy="-25" r="2.500"/></g>',
+  waves: '<path class="st" d="M0 0v-8"/><circle class="dk" cy="-11" r="3.500"/><path class="st wave" d="M-8-18q-5 7 0 14M8-18q5 7 0 14"/><path class="st wave w2" d="M-15-21q-8 10 0 20M15-21q8 10 0 20"/>',
+  pixels: '<rect class="skin" x="-10" y="-9" width="10" height="10"/><rect class="lit" x="0" y="-19" width="10" height="10"/><rect class="dk" x="0" y="-9" width="10" height="10"/>',
+  code: '<path class="st" d="M-7-17l-8 7 8 7M7-17l8 7-8 7M3-20L-3 0"/>',
+  prop: '<path class="st" d="M0 0v-8"/><g class="prop"><ellipse class="lit" cx="-10" cy="-10" rx="10" ry="3.500"/><ellipse class="lit" cx="10" cy="-10" rx="10" ry="3.500"/></g><circle class="dk" cy="-10" r="3"/>', // the intern
+}
+// The small signs of a state beside a whole robot: thought dots, a clock, a tick with stars, ? and !
+const FX = '<g class="fx fx-think"><circle cx="93" cy="27" r="3"/><circle cx="101" cy="18" r="4"/><circle cx="111" cy="7" r="5"/></g>'
+  + '<g class="fx fx-wait"><circle cx="101" cy="20" r="10"/><path d="M101 20v-6"/><path d="M101 20h4" style="animation:none"/></g>'
+  + '<g class="fx fx-done"><circle class="ring" cx="101" cy="20" r="11"/><g class="badge"><circle cx="101" cy="20" r="11"/><path d="M95.500 20.500l4 4 7-8"/></g><path class="sp" d="M13 37q1.5 5.5 7 7-5.5 1.5-7 7-1.5-5.5-7-7 5.5-1.5 7-7z"/><path class="sp" d="M24 1q1.5 5.5 7 7-5.5 1.5-7 7-1.5-5.5-7-7 5.5-1.5 7-7z"/><path class="sp" d="M110 51q1.5 5.5 7 7-5.5 1.5-7 7-1.5-5.5-7-7 5.5-1.5 7-7z"/></g>'
+  + '<g class="fx fx-ask"><circle cx="101" cy="20" r="11"/><text x="101" y="25.500">?</text></g><g class="fx fx-fail"><circle cx="101" cy="20" r="11"/><text x="101" y="25.500">!</text></g>'
+  + '<g class="fx fx-sleep"><text x="92" y="32">z</text><text x="103" y="18">z</text></g>'
+const EYE = (x) => `<g class="ey"><circle class="ew" cx="${x}" cy="58" r="9.500"/><g class="track"><circle class="pup" cx="${x}" cy="58" r="4.800"/><circle class="ew" cx="${x + 1.8}" cy="56.200" r="1.600"/></g></g>`
+/** One robot. mini shows only its head, for a box; without it the whole robot, with the sign of its state. */
+function bot(k, state, mini) {
+  const [c, d, wears, round] = LOOK[k] || LOOK.walker
+  return `<span class="bot${mini ? ' mini' : ''}" data-state="${state}" style="--c:${c};--d:${d};--bd:-${(Object.keys(LOOK).indexOf(k) * 0.83).toFixed(2)}s"><svg viewBox="${mini ? '16 0 88 88' : '0 0 120 140'}" aria-hidden="true"><ellipse class="shadow" cx="60" cy="132" rx="26" ry="5"/><g class="all"><rect class="dk fl" x="42" y="112" width="13" height="15" rx="5"/><rect class="dk fr" x="65" y="112" width="13" height="15" rx="5"/><g class="arm al"><path d="M32 80q-12 3-15 16"/></g><g class="arm ar"><path d="M88 80q12 3 15 16"/></g><g transform="translate(60 29)">${ACC[wears] || ''}</g><rect class="skin" x="30" y="28" width="60" height="88" rx="${20 + round * 10}"/><rect class="belly" x="44" y="86" width="32" height="20" rx="8"/><circle class="chest" cx="60" cy="96" r="4"/><g class="eyes-open">${EYE(48)}${EYE(72)}</g><path class="eyes-happy" d="M40 61q8-11 16 0M64 61q8-11 16 0"/><path class="eyes-shut" d="M40 57q8 8 16 0M64 57q8 8 16 0"/><path class="mouth m-smile" d="M54 73q6 5 12 0"/><path class="mouth m-flat" d="M55 75h10"/><path class="mouth m-sad" d="M54 77q6-5 12 0"/><path class="mouth m-open" d="M53 71h14q-1 8-7 8t-7-8z"/><g class="lap"><rect class="bit" x="21" y="80" width="5" height="5" rx="1.5"/><rect class="bit" x="95" y="76" width="5" height="5" rx="1.5"/><rect class="bit" x="88" y="70" width="4" height="4" rx="1"/><rect class="lid" x="38" y="86" width="44" height="26" rx="5"/><circle class="lit" cx="60" cy="99" r="3.5"/><rect class="base" x="27" y="110" width="66" height="6" rx="3"/></g></g>${FX}</svg></span>`
+}
+// How a robot behaves in each state of its box. Work with no step yet is thinking; the next one to start is awake;
+// one with nothing to do is asleep.
+const MOOD = { wait: 'waiting', ask: 'ask', fail: 'sad', quiet: 'sleepy', halt: 'sleepy', done: 'done' }
+const moodOf = (st, next, doing) => (st === 'work' ? (/^thinking/i.test(doing || 'Thinking') ? 'thinking' : 'working') : next ? 'idle' : MOOD[st] || 'sleep')
+const SPEAKER = ['M4 10v4h3l4 3.5v-11L7 10zM15.5 9.5l4.5 5M20 9.5l-4.5 5', 'M4 10v4h3l4 3.5v-11L7 10zM15 9.500a3.5 3.5 0 0 1 0 5M17.5 7a7 7 0 0 1 0 10'].map((d) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`)
 
 // The boxes, in order. A new agent in the kit needs a box here and its type in TYPE.
 const CHAIN = ['manager', 'setup', 'plan', 'build', 'anim', 'qa']
 const HELPERS = { mcheck: 'anim', dcheck: 'qa', ccheck: 'qa', qmcheck: 'qa' }
-// The names people read: an "agent" does work, a "checker" only looks. Keep them the same as NAMES in
-// live.mjs and "Who does what" in README.md.
+// Each box: the name people read, what it does, and its role. The name is a nickname; the role says the job
+// ("agent" does work, "checker" only looks). Keep the names the same as NAMES in live.mjs and "Who does the work" in README.md.
 const BOX = {
-  manager: ['Manager', 'The chat you type in. Runs the agents and brings you their questions.'],
-  setup: ['Setup agent', 'Prepares the project and reads the design from Figma.'],
-  plan: ['Plan agent', 'Reads the design and plans the sections. You approve the plan.'],
-  build: ['Build agent', 'Builds the header, the footer and the sections. Two sections at the same time when it is safe, one at a time when not.'],
-  anim: ['Animation agent', 'Adds the animations and matches them to the reference. A section with a reference video or website gets its animation right after it is built.'],
-  qa: ['QA agent', 'Checks the page and fixes what is wrong.'],
-  mcheck: ['Motion checker', 'Compares the animations with the reference for the Animation agent.'],
-  dcheck: ['Design checker', 'Compares the page with Figma for the QA agent.'],
-  ccheck: ['Code checker', 'Checks the code against the project rules for the QA agent.'],
-  qmcheck: ['Motion checker', 'Compares the animations with the reference for the QA agent.'],
+  manager: ['Chief', 'The chat you type in. Runs the agents and brings you their questions.', 'Manager'],
+  setup: ['Spark', 'Prepares the project and reads the design from Figma.', 'Setup agent'],
+  plan: ['Chip', 'Reads the design and plans the sections. You approve the plan.', 'Plan agent'],
+  build: ['Bolt', 'Builds the header, the footer and the sections. Two sections at the same time when it is safe, one at a time when not.', 'Build agent'],
+  anim: ['Turbo', 'Adds the animations and matches them to the reference. A section with a reference video or website gets its animation right after it is built.', 'Animation agent'],
+  qa: ['Radar', 'Checks the page and fixes what is wrong.', 'QA agent'],
+  mcheck: ['Echo', 'Compares the animations with the reference for Turbo, the Animation agent.', 'Motion checker'],
+  dcheck: ['Pixel', 'Compares the page with Figma for Radar, the QA agent.', 'Design checker'],
+  ccheck: ['Byte', 'Checks the code against the project rules for Radar, the QA agent.', 'Code checker'],
+  qmcheck: ['Echo', 'Compares the animations with the reference for Radar, the QA agent.', 'Motion checker'],
 }
 // One word for each state, the same everywhere on the page
 const WORD = { todo: 'Not started', next: 'Next', work: 'Working', wait: 'Waiting', quiet: 'No update', halt: 'Stopped early', fail: 'Stopped', done: 'Done', rest: 'Idle', skip: 'Skipped', part: 'In progress' }
@@ -374,6 +619,7 @@ const QUIET = 600000 // ten minutes without one event: the page says so; it neve
 /** What you have to do: answer, allow a step, or start the work again after it stopped. */
 const askWord = () => ({ permission: 'Needs permission', stopped: 'Stopped' })[S.needs?.kind] || 'Needs your answer'
 const nameOf = (a) => BOX[TYPE[a.type]]?.[0] || 'Helper agent'
+const KEY = Object.fromEntries(Object.entries(BOX).map(([k, v]) => [v[0], k])) // the box of a nickname
 const TYPE = { 'setup-agent': 'setup', 'plan-agent': 'plan', 'section-builder': 'build', 'animation-agent': 'anim', 'qa-agent': 'qa', 'qa-motion-checker': 'mcheck', 'qa-design-checker': 'dcheck', 'qa-code-checker': 'ccheck' }
 // The motion checker works for two agents: its box is under the one that started it.
 const boxOf = (a) => (a.type === 'qa-motion-checker' && S.agents.find((b) => b.id === a.by)?.type === 'qa-agent' ? 'qmcheck' : TYPE[a.type])
@@ -423,7 +669,7 @@ const kidsOf = (a) => running().filter((b) => b.by === a.id)
 const seen = (a) => Math.max(a.seen || a.start, ...kidsOf(a).map(seen))
 const silent = () => Date.now() - S.updated > QUIET
 const stale = (a) => silent() || Date.now() - seen(a) > QUIET
-const waitsFor = (kids) => `Waiting for ${kids.length > 1 ? `${kids.length} ${kids.every((k) => HELPERS[TYPE[k.type]]) ? 'checkers' : 'helpers'}` : `the ${nameOf(kids[0])}`.replace('the Helper', 'a helper')}`
+const waitsFor = (kids) => `Waiting for ${kids.length > 1 ? `${kids.length} ${kids.every((k) => HELPERS[TYPE[k.type]]) ? 'checkers' : 'helpers'}` : nameOf(kids[0]).replace('Helper agent', 'a helper')}`
 const mins = (t) => since(t).replace(/ \d+ s$/, '')
 const tops = () => running().filter((a) => !running().some((b) => b.id === a.by))
 const named = (name) => name && pages().find((p) => [p.name, p.path].some((v) => v && squash(v) === squash(name)))
@@ -557,10 +803,12 @@ function details(p, key, all) {
     if (!own || shared(p)) return ofShared(s, d)
     const a = agentsAt('build', p).filter((x) => isSec(x, s)).pop(), on = a && !a.end, i = secs.indexOf(s)
     Object.assign(d, { st: on ? 'work' : { built: 'done', ask: 'ask' }[s.status] || 'todo', name: s.name, what: `Section ${i + 1} of ${secs.length} on the ${p.name} page.` });
-    [d.label, d.now] = s.status === 'built' ? ['Result', 'Built and compared with Figma'] : s.status === 'ask' ? ['Question', 'This section needs your answer. The question is in the chat.'] : ['Starts when', i && secs[i - 1].status !== 'built' ? `${secs[i - 1].name} is built` : 'The Build agent reaches it']
+    [d.label, d.now] = s.status === 'built' ? ['Result', 'Built and compared with Figma'] : s.status === 'ask' ? ['Question', 'This section needs your answer. The question is in the chat.'] : ['Starts when', i && secs[i - 1].status !== 'built' ? `${secs[i - 1].name} is built` : `${BOX.build[0]} reaches it`]
     return ofAgent(a, d)
   }
+  if (BOX[key]?.[2]) d.facts.push(['Role', esc(BOX[key][2])])
   if (p && key !== 'manager') d.facts.push(['Page', esc(p.name)])
+  if (key === 'anim' || key === 'qa') { const at = spots(key, p).map((x) => x.name); if (at.length) d.facts.push(['Working on', esc(at.join(', '))]) }
   const runs = agentsAt(key, p), live = runs.filter((a) => !a.end)
   if (key === 'manager') {
     const on = d.st === 'work', say = status(), last = lastEnded()
@@ -579,11 +827,11 @@ function details(p, key, all) {
       setup: ['Starts when', 'You type /flux:setup with the Figma link'],
       plan: ['Starts when', 'The pages before it are done'],
       build: secs.length ? ['Next section', left ? left.name : 'None'] : ['Starts when', 'You approve the page plan'],
-      anim: ['Starts when', isDone('build', p) ? 'The Manager starts it' : 'A section with a reference video or website is built. The other animations wait for all sections'],
-      qa: ['Starts when', isDone('build', p) && (isDone('anim', p) || !m?.total) ? 'The Manager starts it' : 'The animations are done'],
+      anim: ['Starts when', isDone('build', p) ? `${BOX.manager[0]} starts it` : 'A section with a reference video or website is built. The other animations wait for all sections'],
+      qa: ['Starts when', isDone('build', p) && (isDone('anim', p) || !m?.total) ? `${BOX.manager[0]} starts it` : 'The animations are done'],
     }
     const done = { plan: secs.length && !shared(p) ? `${secs.length} sections planned` : 'The plan is ready', setup: `${setupParts().got} of ${setupParts().total} steps are done`, build: secs.length ? `${built(p)} of ${secs.length} sections built` : 'Built', anim: m?.total ? `${m.done} of ${m.total} animations done` : 'No animations in the plan', qa: 'The page passed all checks' };
-    [d.label, d.now] = d.st === 'done' ? ['Result', done[key] || 'Nothing left to fix'] : d.st === 'halt' ? ['Status', 'Stopped before it finished'] : wait[key] || ['Starts when', `The ${BOX[HELPERS[key]][0]} asks for a check`]
+    [d.label, d.now] = d.st === 'done' ? ['Result', done[key] || 'Nothing left to fix'] : d.st === 'halt' ? ['Status', 'Stopped before it finished'] : wait[key] || ['Starts when', `${BOX[HELPERS[key]][0]} asks for a check`]
     if ((key === 'plan' && d.st === 'todo') || d.st === 'halt') d.facts.push(['To continue', p ? start : '<code>/flux:start</code>'])
     if (key === 'build') d.list = shared(p) ? sections(common()) : secs
     ofAgent(live[0] || runs[runs.length - 1], d)
@@ -596,7 +844,7 @@ function card(p, key, all) {
   const d = details(p, key, all), word = d.word || (d.st === 'ask' ? askWord() : d.st === 'todo' && all[key]?.sub === WORD.next ? WORD.next : WORD[d.st])
   const last = d.steps.length - 1
   $('side').className = d.st
-  set('side', `<div class="top"><button class="x" data-do="close" data-id="x" aria-label="Close the details">${icon('close')}</button><div><p class="word">${word}</p><h2>${esc(d.name)}</h2></div>
+  set('side', `<div class="top"><button class="x" data-do="close" data-id="x" aria-label="Close the details">${icon('close')}</button><div class="who">${BOX[key] ? `<span class="pic">${bot(key, moodOf(d.st, all[key]?.next, d.now))}</span>` : ''}<div><p class="word">${word}</p><h2>${esc(d.name)}</h2></div></div>
     <div><p>${d.label}</p><p class="now">${esc(d.now)}</p></div>${d.since ? `<p class="clock">${timer(d.since)}</p>` : ''}</div>
     <div class="more"><div>${d.what ? `<p class="soft">${esc(d.what)}</p>` : ''}<dl class="num">${d.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${d.go ? `<button class="btn" data-page="${esc(d.go)}" data-id="go">Show the next page</button>` : ''}</div>
     ${d.steps.length ? `<div><h3>Recent steps</h3><ol class="steps">${d.steps.map((s, i) => `<li${d.since && i === last ? ' class="on"' : ''}><span class="num">${clock(s.t)}</span><span>${esc(s.text)}</span></li>`).join('')}</ol></div>` : ''}
@@ -640,7 +888,7 @@ function status() {
   const the = (x) => (shared(x) ? 'The header and footer' : `The ${x.name} page`)
   const go = 'Type /flux:start in the chat to continue.'
   if (S.needs) {
-    const who = `The ${BOX[asker()][0]}`
+    const who = BOX[asker()][0]
     if (S.needs.kind === 'stopped') return { tone: 'fail', word: 'Stopped', title: S.needs.why === 'limit' || /limit/.test(S.needs.text) ? 'Work stopped: the usage limit is reached' : 'Work stopped by an error', sub: S.needs.text.replace(/^[^.]*\.\s*/, '') }
     if (S.needs.kind === 'permission') return { tone: 'ask', word: 'Waiting for you', title: 'Waiting for your permission', sub: `${who} wants to run a step. Allow or refuse it in the chat.` }
     return { tone: 'ask', word: 'Waiting for you', title: 'Waiting for your answer', sub: `${who} has a question. Reply in the chat and the work goes on.` }
@@ -650,7 +898,7 @@ function status() {
   if (top.length) return { tone: 'work', word: WORD.work, title: `${top.length} agents are working`, sub: [...new Set(top.map(nameOf))].join(', ') }
   if (S.manager.state === 'working') {
     const last = lastEnded(), fresh = last && last.end >= S.manager.since
-    return { tone: 'work', word: WORD.work, title: fresh ? `${nameOf(last)} ${{ question: 'has a question', stopped: 'stopped' }[last.result] || 'finished'}` : 'Manager is working', sub: fresh ? 'The Manager reads its report and starts the next step.' : S.manager.doing || '' }
+    return { tone: 'work', word: WORD.work, title: fresh ? `${nameOf(last)} ${{ question: 'has a question', stopped: 'stopped' }[last.result] || 'finished'}` : `${BOX.manager[0]} is working`, sub: fresh ? `${BOX.manager[0]} reads its report and starts the next step.` : S.manager.doing || '' }
   }
   // Nothing runs. Say what is finished, why it stopped, and what to do.
   const closed = S.manager.why === 'closed' ? ' The chat was closed.' : ''
@@ -660,7 +908,7 @@ function status() {
   const st = stage(p), next = shared(p) ? all.find((x) => stage(x) !== 'done') : after(p)
   if (st === 'done') return { tone: 'done', word: 'Page ready', title: shared(p) ? 'The header and footer are built' : `The ${p.name} page is ready`, sub: next ? `Next: the ${next.name} page. ${go}` : go }
   if (st === 'ask') return { tone: 'ask', word: 'Waiting for you', title: `${the(p)} waits for your answer`, sub: 'The question is in the page list. Answer it in the chat.' }
-  if (st === 'todo') return { tone: 'ready', word: 'Paused', title: `Next: ${the(p).replace(/^T/, 't')}`, sub: `Nothing is running.${closed} ${go}` }
+  if (st === 'todo') return { tone: 'ready', word: 'Paused', title: `Next: ${the(p).replace(/^T/, 't')}`, sub: `Everyone is resting.${closed} ${go}` }
   const secs = sections(p), done = isDone('build', p) ? 'All sections are built' : secs.length ? `${built(p)} of ${secs.length} sections are built` : isDone('plan', p) ? 'The plan is ready' : 'The plan is not approved yet'
   return { tone: 'pause', word: 'Paused', title: `Work on ${the(p).replace(/^T/, 't')} is paused`, sub: `${done}. Your progress is saved.${closed} ${go}` }
 }
@@ -728,8 +976,14 @@ function list(p) {
   const live = livePage(), busy = live && status().tone !== 'quiet' && (running().length || S.manager.state === 'working' || S.needs), all = real(), by = { work: [], part: [], todo: [], done: [] }
   for (const x of all) { const s = stage(x); by[x === live && busy && s !== 'done' ? 'work' : s === 'ask' ? 'todo' : s].push(x) }
   const n = (k) => by[k].length, asks = all.filter((x) => stage(x) === 'ask' && !by.work.includes(x)).length
-  $('tally').hidden = $('meter').hidden = !all.length
-  $('count').textContent = n('done')
+  $('tally').hidden = $('track').hidden = !all.length
+  // One more page done while you watch: confetti from both corners
+  if (counted !== null && n('done') > counted) { party(0, innerHeight, 80, 1); party(innerWidth, innerHeight, 80, -1); chime('big') }
+  count(n('done'))
+  const walker = $('walker'), mood = S.needs ? 'ask' : busy ? 'busy' : all.length && n('done') === all.length ? 'happy' : 'sleep'
+  if (walker.dataset.mood !== mood) { walker.dataset.mood = mood; walker.innerHTML = bot('walker', { busy: 'working', happy: 'done' }[mood] || mood, true) }
+  walker.className = mood === 'busy' ? 'go' : ''
+  walker.style.left = `clamp(11px,${all.length ? (n('done') / all.length) * 100 : 0}%,calc(100% - 11px))`
   $('of').textContent = `of ${all.length} pages`
   const odd = S.progress.unread || [], learnt = S.progress.lessons || 0
   $('unread').hidden = !odd.length
@@ -800,6 +1054,63 @@ function favicon(dot) {
   try { $('icon').href = mark(64, dot); if (dot === false) $('touch-icon').href = mark(180, false) } catch {} // the SVG in the page stays
 }
 
+/** Confetti for a finished page, thrown from a corner: lean sends it to the right (1) or the left (-1).
+    It fades out at the end. Never with reduced motion. */
+const bits = []
+let partyAt = 0
+function party(x, y, n, lean = 0) {
+  if (calm.matches || document.hidden) return
+  if (!$('party')) { const c = document.createElement('canvas'); c.id = 'party'; c.setAttribute('aria-hidden', 'true'); document.body.append(c) }
+  const colours = Object.values(LOOK).map((l) => l[0])
+  for (let i = 0; i < n; i++) bits.push({ x, y, vx: lean * (2 + Math.random() * 9) + (Math.random() - 0.5) * 7, vy: -(5 + Math.random() * 14), r: Math.random() * 7, vr: (Math.random() - 0.5) * 0.4, s: 5 + Math.random() * 5, c: colours[i % colours.length], round: i % 3 === 0, life: 1 })
+  if (!partyAt) { partyAt = performance.now(); requestAnimationFrame(rain) }
+}
+function rain(t) {
+  const c = $('party'), g = c.getContext('2d'), u = devicePixelRatio || 1, dt = Math.min(3, (t - partyAt) / 16.7) // the same speed on every screen
+  partyAt = t
+  if (c.width !== Math.round(innerWidth * u) || c.height !== Math.round(innerHeight * u)) { c.width = Math.round(innerWidth * u); c.height = Math.round(innerHeight * u) }
+  g.setTransform(u, 0, 0, u, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight)
+  for (let i = bits.length - 1; i >= 0; i--) {
+    const b = bits[i]
+    b.vy += 0.32 * dt; b.vx *= 0.99 ** dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt; b.life -= 0.006 * dt
+    if (b.life <= 0 || b.y > innerHeight + 20) { bits.splice(i, 1); continue }
+    g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.fillStyle = b.c; g.globalAlpha = Math.min(1, b.life * 2.5) // fades out at the end, never just vanishes
+    if (b.round) { g.beginPath(); g.arc(0, 0, b.s / 2, 0, 7); g.fill() } else g.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2)
+    g.restore()
+  }
+  if (bits.length) requestAnimationFrame(rain)
+  else { partyAt = 0; c.remove() }
+}
+
+/** The number of finished pages counts up to its new value. */
+let counted = null, counting = 0
+function count(n) {
+  if (counted === n) return
+  const el = $('count'), from = counted ?? 0, first = counted === null
+  counted = n
+  cancelAnimationFrame(counting)
+  if (calm.matches || n <= from) return void (el.textContent = n)
+  const t0 = performance.now(), run = (t) => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(from + (n - from) * (1 - (1 - k) ** 3)); if (k < 1) counting = requestAnimationFrame(run) }
+  counting = requestAnimationFrame(run)
+  if (!first) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump') }
+}
+
+/** A short soft sound: two notes up (done), four (a page is done), two down (you are needed). Off until you turn it on. */
+let audio = null
+function chime(kind) {
+  if (!saved.sound) return
+  try {
+    audio ||= new AudioContext(); audio.resume()
+    const notes = { ask: [659, 523], big: [523, 659, 784, 1047] }[kind] || [659, 880]
+    notes.forEach((f, i) => {
+      const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime + i * 0.12
+      o.type = 'triangle'; o.frequency.value = f
+      v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.12, t + 0.02); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.3)
+      o.connect(v).connect(audio.destination); o.start(t); o.stop(t + 0.32)
+    })
+  } catch {} // no sound is fine
+}
+
 /** A short message for what just ended. Only for news that arrives while you watch, never replayed after a reload. */
 let told = 0, hide = 0
 function toast() {
@@ -808,8 +1119,11 @@ function toast() {
   if (!news || news.t <= told) return
   told = news.t
   $('toast').className = news.kind
-  $('toast').innerHTML = `${news.kind === 'done' ? TICK : MARK.quiet}<span><b>${esc(news.who)}</b> ${esc(news.text.charAt(0).toLowerCase() + news.text.slice(1))}</span>`
+  const who = KEY[news.who], good = news.kind === 'done'
+  $('toast').innerHTML = `${who ? bot(who, good ? 'done' : 'sleepy', true) : good ? TICK : MARK.quiet}<span><b>${esc(news.who)}</b> ${esc(news.text.charAt(0).toLowerCase() + news.text.slice(1))}</span>`
   $('toast').hidden = false
+  void $('toast').offsetWidth; $('toast').classList.add('up') // starts the entrance again when one toast replaces another
+  if (good) chime('done')
   clearTimeout(hide); hide = setTimeout(() => { $('toast').hidden = true }, 7000)
 }
 
@@ -829,15 +1143,16 @@ function keepPick(p, all, nodes) {
   if (!trail || p !== livePage()) return
   if (sec) {
     // The next section in work takes its place. Between two sections the finished one stays, with its result.
-    const next = nodes.find((n) => n.kind === 'sec' && n.st === 'work')
+    const next = nodes.find((n) => n.k.startsWith('sec:') && n.st === 'work')
     if (next) view.pick = next.k
     else if (isDone('build', p)) drop() // the last section: on to whatever comes after the build
   } else if (tops().length || S.manager.state === 'working') drop() // its agent ended and the work goes on elsewhere
 }
 function draw() {
+  const first = !drawn
   drawn = Date.now()
   // A new question always comes to the front
-  if (S.needs && S.needs.t !== asked) { asked = S.needs.t; Object.assign(view, { page: '', pick: '' }); saved.closed = false; free = false }
+  if (S.needs && S.needs.t !== asked) { if (!first) chime('ask'); asked = S.needs.t; Object.assign(view, { page: '', pick: '' }); saved.closed = false; free = false }
   const p = shown(), live = p === livePage(), all = boxes(p), nodes = tree(p, all)
   keepPick(p, all, nodes)
   const key = view.pick || (live ? focus() : 'page'), say = status(), busy = running().length || S.manager.state === 'working'
@@ -852,6 +1167,7 @@ function draw() {
   $('return').hidden = live
   $('back').textContent = $('return').lastChild.textContent = busy || S.needs ? 'Back to current work' : 'Back to the last page'
   $('open').hidden = !saved.closed
+  $('sound').setAttribute('aria-pressed', Boolean(saved.sound)); set('sound', SPEAKER[saved.sound ? 1 : 0])
   // Activity starts open during setup, when there is room for it, and closed after that
   if (early !== !setupDone()) { early = !setupDone(); $('happened').open = early }
   rail(p, all, saved.closed ? '' : key)
@@ -865,12 +1181,13 @@ function draw() {
   toast()
   favicon(Boolean(S.needs))
   document.title = `${S.needs ? '● ' : ''}${say.title} · Flux`
+  palWatch(first)
   tick()
 }
 
 // ---------- The tree: which boxes it has ----------
 
-const SIZE = { manager: [166, 124], agent: [264, 64], help: [264, 56], sec: [236, 44], idle: [190, 52] }
+const SIZE = { manager: [184, 176], agent: [280, 84], help: [264, 56], sec: [236, 44], idle: [252, 52] }
 const LONG = 8, AHEAD = 3 // a page with more sections than LONG shows only the next AHEAD, and folds the rest
 const foldKey = (k) => (/^(built|later)$/.test(k) ? `${idOf(now.page)}|${k}` : k)
 
@@ -881,16 +1198,56 @@ const foldKey = (k) => (/^(built|later)$/.test(k) ? `${idOf(now.page)}|${k}` : k
  */
 function tree(p, all) {
   const out = [], idle = [], add = (k, by, kind, st, name, sub, more) => out.push({ k, by, kind, st, name, sub, ...more })
-  add('manager', '', 'manager', all.manager.st, 'Manager', all.manager.sub)
+  add('manager', '', 'manager', all.manager.st, BOX.manager[0], all.manager.sub)
   for (const k of CHAIN.slice(1)) {
     const on = ON.test(all[k].st), help = Object.keys(HELPERS).filter((h) => HELPERS[h] === k && ON.test(all[h].st))
     if (on) add(k, 'manager', 'agent', all[k].st, BOX[k][0], all[k].sub)
     else if (k !== 'setup' || all[k].st !== 'done') idle.push(k) // setup runs once: when it is done its box is not needed any more
     if (on && k === 'build') leaves(p, add)
+    if (on && (k === 'anim' || k === 'qa')) for (const x of spots(k, p)) add(`at:${k}:${x.n}`, k, 'sec', 'work', x.name, WORD.work, { n: x.no, pick: k })
     for (const h of help) add(h, on ? k : 'manager', 'help', all[h].st, BOX[h][0], all[h].sub)
   }
   for (const k of idle) add(k, '', 'idle', all[k].st, BOX[k][0], all[k].sub, { next: all[k].next })
   return out
+}
+// Words of a task's name that say what is done, not where
+const DULL = /^(motion|animations?|sections?|pages?|whole|checks?|recheck|fix(es|ed)?)$/
+/** The sections a task's name points at: "sections 1 to 4", then a section's name, then a word only one section has ("rooms"). */
+function secsOf(a, secs) {
+  const text = job(a).thing.toLowerCase(), nums = new Set()
+  const list = text.match(/\bsections?\s+((?:\d+|to|and|[,\s–-])+)/)?.[1] || ''
+  for (const [, x, y] of list.matchAll(/(\d+)(?:\s*(?:to|–|-)\s*(\d+))?/g)) for (let i = +x; i <= +(y || x) && i - x < 99; i++) nums.add(String(i))
+  const byNo = secs.filter((s) => nums.has(s.n))
+  if (byNo.length) return byNo
+  const words = (t) => t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !DULL.test(w)).map((w) => w.replace(/s$/, ''))
+  const has = (w) => secs.filter((s) => words(`${s.name} ${s.also || ''}`).includes(w))
+  // A task can name several: "hero, spa", "rooms change and sections fade in". Each part is looked up by itself.
+  const one = (part) => {
+    const j = squash(part.replace(/\b(motion|animations?|re-?check|check)\b/g, ''))
+    const byName = secs.filter((s) => { const n = squash(s.name); return Boolean(j && n) && (j.includes(n) || (j.length > 3 && (n.includes(j) || squash(s.also || '').includes(j)))) })
+    return byName.length ? byName : words(part).map(has).filter((m) => m.length === 1).map((m) => m[0]) // a word two sections share points at neither
+  }
+  const whole = one(text)
+  return secs.filter((s) => whole.includes(s) || text.split(/,|;|\+|\band\b/).some((part) => one(part).includes(s)))
+}
+/**
+ * Where an Animation or QA agent works now, as boxes beside it: the sections its task names, or the whole page when
+ * it names none. An agent that waits for its checkers is not counted: its checkers are. Read from the names of the
+ * tasks only, so the page never shows a place the agents did not say.
+ */
+function spots(k, p) {
+  if (!p) return []
+  const secs = sections(shared(p) ? common() : p), out = new Map(), pageName = shared(p) ? p.name : `${p.name} page`
+  const crew = [k, ...Object.keys(HELPERS).filter((h) => HELPERS[h] === k)].flatMap((b) => agentsAt(b, p)).filter((a) => !a.end && !stale(a) && !kidsOf(a).length)
+  for (const a of crew) {
+    const at = secsOf(a, secs)
+    // No section named, or a section and "all sections fade in": the whole page
+    if (!at.length || (/\b(all|every|whole|page|sections)\b/.test(job(a).thing.toLowerCase()) && !/\bsections?\s+\d/i.test(job(a).thing))) out.set('page', { n: 'page', name: pageName, no: '' })
+    for (const s of at) out.set(s.n, { n: s.n, name: s.name, no: /^\d/.test(s.n) ? secs.indexOf(s) + 1 : '' })
+  }
+  // Every section at the same time is the whole page: one box says it better than a box for each
+  if (secs.length > 1 && secs.every((s) => out.has(s.n))) return [{ n: 'page', name: pageName, no: '' }]
+  return [...out.values()].sort((a, b) => (a.n === 'page' ? -1 : b.n === 'page' ? 1 : (a.no || 0) - (b.no || 0)))
 }
 /** What the Build agent makes: the header, the sections of the page, and the footer, as on the page itself. */
 function leaves(p, add) {
@@ -935,17 +1292,20 @@ function drawNodes(key) {
     if (!el) {
       el = document.createElement('div'); el.dataset.k = x.k
       el.innerHTML = '<button class="box"><span class="t"></span><span class="w"><b></b><em></em></span><span class="s" aria-hidden="true"></span></button>'
-      el.querySelector('.t').innerHTML = ICON[x.k] ? icon(x.k) : ''
       NODE.set(x.k, el); $('nodes').append(el)
     }
     const box = el.firstChild, text = (q, v) => { const t = box.querySelector(q); if (t.textContent !== v) t.textContent = v }
     el.className = `n ${x.kind} ${x.st}`
     el.style.width = `${SIZE[x.kind][0]}px`; el.style.height = `${SIZE[x.kind][1]}px`
     if (x.kind === 'sec') text('.t', String(x.n ?? ''))
-    text('b', x.name); text('em', x.sub || '')
+    else { const t = box.querySelector('.t'), mood = moodOf(x.st, x.next, x.sub); if (t.firstChild) t.firstChild.dataset.state = mood; else { t.innerHTML = bot(x.k, mood, x.kind !== 'manager'); el.style.setProperty('--me', LOOK[x.k][0]) } }
+    const role = BOX[x.k]?.[2] || '', b = box.querySelector('b')
+    if (!role) text('b', x.name)
+    else if (b.dataset.name !== x.name) { b.dataset.name = x.name; b.innerHTML = `${esc(x.name)}<i>${esc(role)}</i>` }
+    text('em', x.sub || '')
     const sign = x.next ? 'next' : x.st, s = box.querySelector('.s')
     if (s.dataset.st !== sign) { s.dataset.st = sign; s.innerHTML = MARK[sign] || '' }
-    box.title = x.kind === 'sec' ? x.name : x.sub || ''
+    box.title = x.kind === 'sec' ? x.name : [role && `${x.name}, the ${role}`, x.sub].filter(Boolean).join(': ')
     if (x.toggles) { box.dataset.fold = x.k; box.setAttribute('aria-expanded', x.open) }
     else { box.dataset.pick = x.pick || x.k; box.setAttribute('aria-pressed', key === x.k) }
     // Round button on the edge of a box that has a branch
@@ -955,7 +1315,7 @@ function drawNodes(key) {
     else {
       if (!f) { f = document.createElement('button'); f.className = 'fold'; f.innerHTML = '<span></span>'; f.dataset.fold = x.k; el.append(f) }
       f.firstChild.textContent = shut ? `+${n}` : '−'
-      f.setAttribute('aria-label', `${shut ? 'Open' : 'Fold'} the ${x.name} branch`); f.setAttribute('aria-expanded', !shut)
+      f.setAttribute('aria-label', `${shut ? 'Open' : 'Fold'} the branch of ${x.name}`); f.setAttribute('aria-expanded', !shut)
     }
   }
   for (const [k, el] of NODE) if (!seen.has(k)) { el.remove(); NODE.delete(k) }
@@ -974,7 +1334,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n))
 const GAP = 12, STEP = 46, SMALLEST = 0.8 // by itself the tree never gets smaller than this, so its text stays readable
 let pan = [0, 0], zoom = 1, free = false, at = {} // free: you moved the view, so it no longer follows the work
 // Sections of different pages can have the same number, so their places are kept for each page
-const moveKey = (k) => (/^(sec:|built$|later$|none$)/.test(k) ? `${idOf(now.page || { path: '', name: '' })}|${k}` : k)
+const moveKey = (k) => (/^(sec:|at:|built$|later$|none$)/.test(k) ? `${idOf(now.page || { path: '', name: '' })}|${k}` : k)
 
 /**
  * Packs the branches of one box as close together as they fit, with the box in their middle.
@@ -1052,7 +1412,7 @@ function place() {
   at = real
   if (!free && !grab && flow.clientWidth) follow(home)
   for (const [k, el] of NODE) { el.style.left = `${at[k][0]}px`; el.style.top = `${at[k][1]}px` }
-  const lines = now.tree.filter((x) => x.by && at[x.k]).map((x) => `<path class="${x.st}" d="${wire(at[x.by], at[x.k])}"/>`).join('')
+  const lines = now.tree.filter((x) => x.by && at[x.k]).map((x) => { const d = wire(at[x.by], at[x.k]); return `<path class="${x.st}" d="${d}"/>${/^(work|ask)$/.test(x.st) && !calm.matches ? `<circle class="dot${x.st === 'ask' ? ' ask' : ''}" r="4.5"><animateMotion dur="1.3s" repeatCount="indefinite" path="${d}"/></circle>` : ''}` }).join('')
   if ($('wires').dataset.key !== lines) { $('wires').innerHTML = lines; $('wires').dataset.key = lines } // unchanged lines keep moving smoothly
   // When boxes change places, they glide there first and the lines come back after
   const shape = now.tree.map((x) => `${x.k}>${x.by}`).join()
@@ -1063,6 +1423,7 @@ function place() {
   $('world').style.transform = `translate(${pan[0]}px,${pan[1]}px) scale(${zoom})`
   flow.style.backgroundPosition = `${pan[0]}px ${pan[1]}px`
   $('zoom').textContent = `${Math.round(zoom * 100)}%`
+  palFollow() // the intern, when it stands on a box, moves with it
 }
 
 // ---------- Dragging, zooming and clicking ----------
@@ -1119,6 +1480,8 @@ document.addEventListener('click', (e) => {
   if (part) { saved.groups[part] = !sum.parentElement.open; keep(); return }
   const b = e.target.closest('button')
   if (!b || dragged || !S) return
+  const pal = b.querySelector('.bot') // the robot of a box you click jumps
+  if (pal) { pal.classList.remove('poke'); void pal.offsetWidth; pal.classList.add('poke') }
   const { pick, page, fold, go } = b.dataset, act = b.dataset.do
   flow.classList.add('glide')
   // A second click on the page you opened goes back to the current work
@@ -1131,6 +1494,8 @@ document.addEventListener('click', (e) => {
   else if (act === 'all') showAll = true
   else if (act === 'less') { showAll = false; query = $('find').value = '' }
   else if (act === 'close') saved.closed = true
+  else if (act === 'sound') { saved.sound = !saved.sound; chime('done') }
+  else if (act === 'intern') saved.intern = saved.intern === false // on unless you turned it off
   else if (act === 'tidy') { saved.moved = {}; saved.folds = {}; free = false }
   else if (act === 'fit') { free = true; fit() }
   else if (act === 'in' || act === 'out') zoomBy(act === 'in' ? 1.2 : 1 / 1.2)
@@ -1154,12 +1519,386 @@ $('grip').addEventListener('keydown', (e) => {
 })
 $('find').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); if (S) draw() })
 new ResizeObserver(() => S && place()).observe(flow)
+// Every robot looks at the pointer: the nearer it is, the less it has to turn its eyes
+let seenAt = null
+document.addEventListener('pointermove', (e) => {
+  if (calm.matches || grab) return
+  if (!seenAt) requestAnimationFrame(() => {
+    for (const b of document.querySelectorAll('.bot')) {
+      const r = b.getBoundingClientRect(), dx = seenAt.clientX - (r.left + r.width / 2), dy = seenAt.clientY - (r.top + r.height * 0.4), far = Math.hypot(dx, dy) || 1, pull = Math.min(1, far / 60)
+      b.style.setProperty('--lx', ((dx / far) * pull).toFixed(2)); b.style.setProperty('--ly', ((dy / far) * pull).toFixed(2))
+    }
+    seenAt = null
+  })
+  seenAt = e
+})
+
+// ---------- The intern: a toy robot in the empty space of the tree ----------
+// It has no job. You drag it, throw it and click it. The boxes, the tools and a message are solid for it: it
+// lands on them, stands and walks on them, bumps into their sides and rides along when they move. It also
+// reacts to the real work: it "supervises" an agent that starts, panics when you are needed and takes the
+// credit when something is done. It is decoration only and says nothing you need to know. With reduced
+// motion it stands still and only talks when you click it.
+
+const LINES = {
+  poke: ['I am helping!', 'Is it lunch yet?', 'I pressed nothing. Promise.', 'That tickles.', 'I have a degree in dots.', 'Do I get paid for this?', 'I am an agent too. Kind of.', 'Do not tell Chief I am here.', 'Can I deploy on Friday?', 'My job? Morale.', 'I counted the dots. Twice.'],
+  thrown: ['Wheee!', 'Again!', 'I can fly!', 'Was that a promotion?'],
+  top: ['Nice view.', 'I am the manager now.', 'Do not look down.', 'Is this my desk?'],
+  dizzy: ['Ow. Again!', 'I meant to do that.', 'Who moved the floor?'],
+  woke: ['I was not sleeping.', 'I was resting my eyes.'],
+  bored: ['So many dots.', 'Anyone need coffee?', 'I could do that. Probably.'],
+  kick: ['*kicks a dot*', 'Goal!'],
+  sup: ['I am supervising {name}.', 'Good job, {name}. I am watching.', 'Looks right, {name}. I think.'],
+  ask: ['Boss! They need YOU!', 'A question! Not for me!', 'Quick! Answer in the chat!'],
+  done: ['That was me.', 'Teamwork! Mostly me.', 'You are welcome.'],
+}
+const any = (a) => a[Math.floor(Math.random() * a.length)]
+// Its size, where its feet are, the part of it that bumps into things (left, right, top), and how hard things fall
+const PW = 58, PH = 68, FOOT = 62, HIT = [16, 42, 6], G = 0.7
+// mode: rest (stands), air (thrown, jumping or falling), held (in your hand), walk (goes to pal.to), slide (still moving after it landed)
+// on: the box it stands on (nothing: the floor), fx: where on that box, from 0 (left) to 1 (right)
+const pal = { el: $('intern'), x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, mode: 'rest', on: null, fx: 0.5, skip: new Set(), rects: [], hard: 0, hold: null, to: 0, then: null, last: 0, touched: Date.now(), next: Date.now() + 8000, busy: 0, asleep: false, dizzy: false, sup: false, act: false, self: false, quiet: 0, up: 0, squash: 0, eye: 0 }
+pal.el.innerHTML = `<div class="sq"><div class="body">${bot('intern', 'idle')}<svg class="clip" viewBox="0 0 17 21"><rect x="1" y="3" width="15" height="17" rx="2.500" fill="#fff" stroke="#151821" stroke-width="1.600"/><rect x="5" y="1" width="7" height="4" rx="1.500" fill="#151821"/><path d="M4.500 10h8M4.500 13.500h8M4.500 17h5" fill="none" stroke="#151821" stroke-width="1.400" stroke-linecap="round"/></svg></div></div><i class="dz"><b>✦</b><b>✦</b></i>`
+const palSq = pal.el.firstChild, palBody = palSq.firstChild, palBot = palBody.firstChild
+// Its shadow on whatever is under it, while it is off its feet
+const palShade = document.createElement('i')
+palShade.className = 'pal-shadow'; palShade.hidden = true
+pal.el.before(palShade)
+const palFloor = () => flow.clientHeight - 10 - FOOT, palRight = () => flow.clientWidth - PW
+/** Everything solid that is in view, measured from the corner of the tree's area. */
+function palRects() {
+  const f = flow.getBoundingClientRect()
+  pal.rects = [...document.querySelectorAll('#nodes .box,#tools,#toast:not([hidden])')].map((el) => { const r = el.getBoundingClientRect(); return { el, l: r.left - f.left, r: r.right - f.left, t: r.top - f.top, b: r.bottom - f.top } }).filter((b) => b.r > b.l && b.b > 0 && b.t < f.height && b.r > 0 && b.l < f.width)
+  return pal.rects
+}
+/** Is it inside this box? Standing on top of a box is not inside it. */
+const palOver = (b, x = pal.x, y = pal.y) => x + HIT[1] > b.l && x + HIT[0] < b.r && y + FOOT > b.t + 0.5 && y + HIT[2] < b.b
+function palDraw() {
+  pal.el.style.transform = `translate(${pal.x.toFixed(1)}px,${pal.y.toFixed(1)}px)`
+  palBody.style.transform = `rotate(${pal.r.toFixed(1)}deg)`
+  const up = pal.mode === 'air' || pal.mode === 'held'
+  palShade.hidden = !up || pal.el.hidden
+  if (palShade.hidden) return
+  // The shadow lies on the first thing under it, and gets smaller and lighter the higher it is
+  const cx = pal.x + PW / 2, feet = pal.y + FOOT
+  let top = palFloor() + FOOT
+  for (const b of pal.rects) if (cx > b.l && cx < b.r && b.t >= feet - 2 && b.t < top) top = b.t
+  const k = clamp(1 - (top - feet) / 420, 0.3, 1)
+  palShade.style.transform = `translate(${(cx - 26).toFixed(1)}px,${(top - 5).toFixed(1)}px) scale(${k.toFixed(2)})`
+  palShade.style.opacity = (0.2 * k).toFixed(2)
+}
+const palMood = (s) => { if (palBot.dataset.state !== s) palBot.dataset.state = s }
+// "settle" lets it turn upright softly; in the air and in your hand it must turn at once
+const palMode = (m) => { pal.mode = m; pal.el.className = [m, m !== 'air' && m !== 'held' && 'settle', pal.dizzy && 'dizzy', pal.sup && 'sup'].filter(Boolean).join(' ') }
+/** It goes flat and wide for a moment, then springs back: when it hits something, and before it jumps. */
+function palSquash(k, ms = 100) {
+  if (calm.matches) return
+  palSq.style.transition = 'none'; palSq.style.transform = `scale(${1 + k},${1 - k})`
+  clearTimeout(pal.squash)
+  pal.squash = setTimeout(() => { palSq.style.transition = ''; palSq.style.transform = '' }, ms)
+}
+
+/** Its sounds, made here like the chimes, and only when the sound button is on. k is how loud, from 0 to 1.
+    Each is one short note that slides from one pitch to another: wave, from, to, seconds, loudness. */
+const NOISE = {
+  boing: ['sine', 330, 105, 0.22, 0.2], bonk: ['triangle', 190, 85, 0.09, 0.2], poke: ['sine', 720, 1150, 0.08, 0.1], grab: ['sine', 480, 820, 0.07, 0.08],
+  whee: ['sine', 380, 980, 0.28, 0.07], jump: ['sine', 290, 780, 0.18, 0.1], kick: ['square', 880, 420, 0.04, 0.035], ow: ['sawtooth', 430, 150, 0.38, 0.055], up: ['sine', 300, 600, 0.12, 0.08], talk: ['triangle', 520, 660, 0.09, 0.08],
+}
+function palSound(kind, k = 1) {
+  if (!saved.sound || pal.el.hidden || document.hidden) return
+  try {
+    audio ||= new AudioContext(); audio.resume()
+    const [type, from, to, len, loud] = NOISE[kind], o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime
+    o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len)
+    v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(loud * clamp(k, 0.15, 1), t + 0.012); v.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.06)
+    o.connect(v).connect(audio.destination); o.start(t); o.stop(t + len + 0.08)
+  } catch {} // no sound is fine
+}
+
+/** A speech bubble over its head (under it at the top of the window). It goes away by itself. */
+function palSay(text, ms = 2600) {
+  pal.el.querySelector('.talk')?.remove()
+  clearTimeout(pal.quiet)
+  if (!text) return
+  const b = document.createElement('span')
+  b.className = `talk${pal.x < 90 ? ' l' : pal.x > palRight() - 90 ? ' r' : ''}${pal.y < 44 ? ' under' : ''}`
+  b.textContent = text
+  pal.el.append(b)
+  pal.quiet = setTimeout(() => b.remove(), ms)
+}
+
+// It moves only while it flies, slides or walks, so the page does no work while it stands
+function palRun() { if (!pal.last) { pal.last = performance.now(); requestAnimationFrame(palFrame) } }
+function palFrame(t) {
+  const dt = Math.min(3, (t - pal.last) / 16.7), right = palRight() // the same speed on every screen
+  pal.last = t
+  if (pal.mode === 'air') {
+    const rects = palRects(), floor = palFloor()
+    // A box it was let go inside is not solid for it until it is out of it: it falls in front of that box
+    for (const el of pal.skip) { const b = rects.find((x) => x.el === el); if (!b || !palOver(b)) pal.skip.delete(el) }
+    pal.vy += G * dt; pal.r += pal.vr * dt
+    // In small steps, so that a fast throw cannot pass through a thin box
+    const n = Math.max(1, Math.ceil((Math.max(Math.abs(pal.vx), Math.abs(pal.vy)) * dt) / 10)), h = dt / n
+    for (let i = 0; i < n && pal.mode === 'air'; i++) {
+      const px = pal.x, py = pal.y
+      pal.x += pal.vx * h; pal.y += pal.vy * h
+      if (pal.x < 0 || pal.x > right) { pal.x = clamp(pal.x, 0, right); if (Math.abs(pal.vx) > 2) palSound('bonk', Math.abs(pal.vx) / 25); pal.vx *= -0.7; pal.vr *= -0.7 } // off the walls
+      if (pal.y < 0) { pal.y = 0; if (pal.vy < -2) palSound('bonk', -pal.vy / 25); pal.vy *= -0.6 }
+      for (const b of rects) {
+        if (pal.skip.has(b.el) || !palOver(b)) continue
+        if (py + FOOT <= b.t + 0.5 && pal.vy > 0) { pal.y = b.t - FOOT; palTouch(b) } // from above: it lands on the box
+        else if (py + HIT[2] >= b.b - 0.5 && pal.vy < 0) { pal.y = b.b - HIT[2]; palSound('bonk', -pal.vy / 20); pal.vy *= -0.4; palSquash(0.12) } // from below: its head
+        else { pal.x = px + PW / 2 < (b.l + b.r) / 2 ? b.l - HIT[1] : b.r - HIT[0]; palSound('bonk', Math.abs(pal.vx) / 25); pal.vx *= -0.6; pal.vr *= -0.6 } // the side
+        break
+      }
+      if (pal.mode === 'air' && pal.y >= floor) { pal.y = floor; palTouch(null) }
+    }
+  } else if (pal.mode === 'slide') {
+    pal.x += pal.vx * dt; pal.vx *= 0.86 ** dt // the floor slows it down
+    if (pal.x < 0 || pal.x > right) { pal.x = clamp(pal.x, 0, right); pal.vx *= -0.5 }
+    if (palStand() && Math.abs(pal.vx) < 0.4) palLand()
+  } else if (pal.mode === 'walk') {
+    const d = pal.to - pal.x, step = 1.7 * dt
+    pal.vx = Math.sign(d) * 1.7
+    if (Math.abs(d) <= step) { pal.x = pal.to; pal.vx = 0; if (palStand()) { palMode('rest'); const f = pal.then; pal.then = null; f?.() } }
+    else { pal.x += Math.sign(d) * step; palStand() }
+  }
+  palDraw()
+  if (pal.mode === 'air' || pal.mode === 'walk' || pal.mode === 'slide') requestAnimationFrame(palFrame)
+  else pal.last = 0
+}
+/** It hit the floor or the top of a box. A hard hit bounces, half as high each time; a soft one stays. */
+function palTouch(b) {
+  const hit = pal.vy
+  pal.hard = Math.max(pal.hard, hit)
+  if (hit > 3) { palSquash(Math.min(0.3, hit / 70)); palSound('boing', hit / 28) } // the harder, the louder
+  if (hit >= 4) { pal.vy *= -0.5; pal.vx *= 0.75; pal.vr = pal.vx * 1.2; return }
+  pal.on = b ? b.el : null; pal.vy = pal.vr = 0
+  if (b) pal.fx = (pal.x + PW / 2 - b.l) / (b.r - b.l)
+  if (pal.self) pal.vx *= 0.3 // its own jump: it lands where it aimed
+  // After a hard fall it lies on its head
+  pal.dizzy = pal.hard > 20
+  pal.r = Math.round(pal.r / 360) * 360 + (pal.dizzy ? 180 : 0)
+  if (Math.abs(pal.vx) > 1.5) { palMood(pal.dizzy ? 'dizzy' : 'idle'); palMode('slide') } else palLand()
+}
+/** It has stopped. Dizzy, it gets up after a moment. */
+function palLand() {
+  const hard = pal.hard, upright = pal.r - (pal.dizzy ? 180 : 0), then = pal.then
+  pal.vx = pal.vy = pal.vr = pal.hard = 0; pal.then = null; pal.self = false
+  palMode('rest'); palMood(pal.dizzy ? 'dizzy' : 'idle'); palDraw()
+  if (pal.dizzy) {
+    palSay('Ow.', 1500); palSound('ow'); pal.busy = Date.now() + 2800
+    pal.up = setTimeout(() => { pal.dizzy = false; pal.r = upright; palMode('rest'); palMood('idle'); palDraw(); palSay(any(LINES.dizzy)); palSound('up') }, 2200)
+  } else if (then) then()
+  else if (hard > 12) palSay(any(pal.on && pal.on.id !== 'tools' ? LINES.top : LINES.thrown))
+}
+/** Keeps it on what it stands on while it walks or slides. Past the edge, it falls: then the answer is no. */
+function palStand() {
+  if (!pal.on) { pal.y = palFloor(); return true }
+  const b = palRects().find((x) => x.el === pal.on)
+  if (!b || pal.x + HIT[0] >= b.r || pal.x + HIT[1] <= b.l) { palFall(); return false }
+  if (b.t - FOOT > palFloor()) { pal.on = null; pal.y = palFloor(); return true }
+  pal.y = b.t - FOOT; pal.fx = (pal.x + PW / 2 - b.l) / (b.r - b.l)
+  return true
+}
+function palFall() {
+  clearTimeout(pal.up)
+  pal.on = null; pal.dizzy = pal.sup = pal.self = false; pal.hard = pal.vy = 0; pal.vr = pal.vx * 1.2
+  palMood('held'); palMode('air'); palRun()
+}
+/** A box moved (you dragged or zoomed the tree, or the tree changed): what stands on it moves with it. */
+function palStick() {
+  if (pal.el.hidden || !pal.on || (pal.mode !== 'rest' && pal.mode !== 'walk')) return
+  const b = palRects().find((x) => x.el === pal.on)
+  if (!b) return palFall() // the box is gone or out of view
+  const x = b.l + pal.fx * (b.r - b.l) - PW / 2
+  if (pal.mode === 'walk') pal.to += x - pal.x
+  pal.x = x; pal.y = b.t - FOOT
+  if (pal.y > palFloor()) { pal.on = null; pal.y = palFloor() }
+  palDraw()
+}
+// Boxes glide to a new place for a moment, so it follows them for that long
+let palGlue = 0
+function palFollow() {
+  const end = performance.now() + 500, go = () => { palStick(); if (performance.now() < end) palGlue = requestAnimationFrame(go) }
+  cancelAnimationFrame(palGlue); go()
+}
+function palWalk(x, then) { pal.to = pal.on ? x : clamp(x, 0, palRight()); pal.then = then || null; pal.asleep = false; palMood('idle'); palMode('walk'); palRun() }
+/** It walks off the nearer edge of the box it stands on, and falls. */
+function palOff() {
+  const b = pal.rects.find((x) => x.el === pal.on)
+  if (!b) return
+  const left = b.l - HIT[1] - 6, right = b.r - HIT[0] + 6, ok = (x) => x > 0 && x < palRight()
+  palWalk(ok(left) && (pal.fx < 0.5 || !ok(right)) ? left : right)
+}
+/** Can it jump onto this box from where it stands? The answer is the speed to jump with, or nothing. */
+function palPlan(b, rects) {
+  if (b.el === pal.on || b.t - FOOT < 70) return null
+  const cx = pal.x + PW / 2, h = pal.y + FOOT - b.t // how much higher the box is
+  const tx = clamp(b.l + 24 + Math.random() * Math.max(0, b.r - b.l - 48), PW / 2, flow.clientWidth - PW / 2)
+  if (tx < b.l + 10 || tx > b.r - 10 || h < -200) return null
+  if (h > 0 && cx > b.l - 30 && cx < b.r + 30) return null // it is under the box: it would hit its head
+  if (rects.some((o) => o !== b && palOver(o, tx - PW / 2, b.t - FOOT))) return null // no room to stand there
+  const rise = Math.max(h, 0) + 45, vy = Math.sqrt(2 * G * rise), time = vy / G + Math.sqrt((2 * (rise - h)) / G), vx = (tx - cx) / time
+  return vy <= 27 && Math.abs(vx) <= 11 ? { vx, vy: -vy } : null
+}
+/** It bends its knees, then jumps. */
+function palJump(plan, then) {
+  pal.then = then || null; pal.asleep = false
+  palMode('rest'); palSquash(0.22, 170)
+  pal.busy = Math.max(pal.busy, Date.now() + 500)
+  setTimeout(() => {
+    if (pal.mode !== 'rest' || pal.hold || pal.dizzy || pal.el.hidden) return
+    pal.on = null; pal.self = true; pal.vx = plan.vx; pal.vy = plan.vy; pal.vr = pal.hard = 0
+    palMood('held'); palMode('air'); palRun(); palSound('jump')
+  }, 170)
+}
+
+// Dragging it must not drag the tree, so its events stop here
+const palAt = (e) => { const r = flow.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
+pal.el.addEventListener('pointerdown', (e) => {
+  if (e.button) return
+  e.stopPropagation(); e.preventDefault()
+  const [px, py] = palAt(e)
+  pal.hold = { ox: px - pal.x, oy: py - pal.y, sx: px, sy: py, moved: false, t: performance.now() }
+  pal.el.setPointerCapture(e.pointerId)
+})
+pal.el.addEventListener('pointermove', (e) => {
+  const h = pal.hold
+  if (!h) return
+  const [px, py] = palAt(e), t = performance.now()
+  if (!h.moved && (calm.matches || Math.hypot(px - h.sx, py - h.sy) < 5)) return // a shaky click is still a click
+  if (!h.moved) { h.moved = true; clearTimeout(pal.up); pal.dizzy = pal.sup = pal.asleep = pal.act = pal.self = false; pal.then = pal.on = null; pal.busy = pal.vx = pal.vy = 0; palSay(''); palMode('held'); palMood('held'); palSound('grab') }
+  const nx = clamp(px - h.ox, 0, palRight()), ny = clamp(py - h.oy, 0, palFloor()), k = Math.max(0.5, (t - h.t) / 16.7)
+  // The speed of your hand, smoothed, is the speed it is thrown with
+  pal.vx = pal.vx * 0.5 + ((nx - pal.x) / k) * 0.5; pal.vy = pal.vy * 0.5 + ((ny - pal.y) / k) * 0.5
+  pal.x = nx; pal.y = ny; h.t = t
+  pal.r = clamp(pal.vx * 2, -35, 35) // it swings behind your hand
+  palRects(); palDraw()
+})
+const palDrop = () => {
+  const h = pal.hold
+  if (!h) return
+  pal.hold = null; pal.touched = Date.now()
+  if (!h.moved) return palPoke()
+  if (performance.now() - h.t > 90) pal.vx = pal.vy = 0 // your hand stood still, so it just falls
+  pal.vx = clamp(pal.vx, -45, 45); pal.vy = clamp(pal.vy, -45, 45); pal.vr = pal.vx * 1.2; pal.hard = 0
+  pal.skip = new Set(palRects().filter((b) => palOver(b)).map((b) => b.el))
+  palMode('air'); palRun()
+  if (Math.hypot(pal.vx, pal.vy) > 10) palSound('whee', Math.hypot(pal.vx, pal.vy) / 40)
+}
+pal.el.addEventListener('pointerup', palDrop)
+pal.el.addEventListener('pointercancel', palDrop)
+pal.el.addEventListener('click', (e) => e.stopPropagation())
+// Its eyes follow your pointer while it has nothing else to look at
+document.addEventListener('pointermove', (e) => {
+  if (pal.el.hidden || calm.matches || pal.eye) return
+  pal.eye = requestAnimationFrame(() => {
+    pal.eye = 0
+    const r = pal.el.getBoundingClientRect(), dx = e.clientX - r.left - PW / 2, dy = e.clientY - r.top - 28, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 150) * 3.5
+    pal.el.style.setProperty('--ex', `${((dx / d) * k).toFixed(2)}px`); pal.el.style.setProperty('--ey', `${((dy / d) * k).toFixed(2)}px`)
+  })
+})
+
+/** A click: it says something silly and hops. */
+function palPoke() {
+  if (pal.dizzy) return palSay('Wait. Stars.')
+  const woke = pal.asleep
+  pal.asleep = false
+  palSay(any(woke ? LINES.woke : LINES.poke)); palSound('poke')
+  if (pal.mode !== 'rest') return
+  if (woke || !pal.act) palMood('idle')
+  if (calm.matches) return
+  pal.vx = pal.vr = pal.hard = 0; pal.vy = -8; pal.on = null
+  palMode('air'); palRun()
+}
+/** It kicks one of the dots of the background away. */
+function palKick() {
+  const dir = pal.x > palRight() / 2 ? -1 : 1, d = document.createElement('i')
+  d.className = 'pebble'
+  d.style.cssText = `left:${pal.x + PW / 2 + dir * 16}px;top:${pal.y + FOOT - 7}px;--dir:${dir}`
+  d.addEventListener('animationend', () => d.remove())
+  flow.append(d)
+  palSay(any(LINES.kick), 1800); palSound('kick')
+}
+/** A place on the floor where it stands in front of nothing. */
+function palFree(rects) { for (let i = 0; i < 14; i++) { const x = Math.random() * palRight(); if (!rects.some((b) => palOver(b, x, palFloor()))) return x } return pal.x }
+
+// What it does by itself, once a second: get out of the way, wander, jump on a box, kick a dot, and fall
+// asleep when it is left alone
+setInterval(() => {
+  const t = Date.now()
+  if (pal.el.hidden || document.hidden || pal.hold || pal.mode !== 'rest' || pal.dizzy) return
+  if (pal.on) palStick()
+  else if (pal.x < 0 || pal.x > palRight() || pal.y > palFloor()) { pal.x = clamp(pal.x, 0, palRight()); pal.y = Math.min(pal.y, palFloor()); palDraw() } // the window got smaller
+  if (pal.mode !== 'rest') return
+  if (calm.matches) { if (!pal.on && pal.y < palFloor()) { pal.y = palFloor(); palDraw() } if (pal.act && t >= pal.busy) { pal.act = false; palMood('idle') } return }
+  if (!pal.on && pal.y < palFloor() - 1) return palFall() // the window got taller: it falls to the new floor
+  if (t < pal.busy) return
+  if (pal.act) { pal.act = pal.sup = false; palMode('rest'); palMood('idle') }
+  // It never stays in front of a box, the tools or a message
+  const rects = palRects(), here = rects.find((b) => b.el === pal.on)
+  if (rects.some((b) => b.el !== pal.on && palOver(b))) return pal.on ? palOff() : palWalk(palFree(rects))
+  if (pal.asleep) return
+  if (t - pal.touched > 45000) { pal.asleep = true; return palMood('sleep') }
+  if (t < pal.next) return
+  pal.next = t + 5000 + Math.random() * 7000
+  const what = Math.random(), jump = any(rects.map((b) => palPlan(b, rects)).filter(Boolean))
+  if (here) {
+    if (what < 0.35) palWalk(here.l - 8 + Math.random() * Math.max(0, here.r - here.l - PW + 16))
+    else if (what < 0.6 && jump) palJump(jump)
+    else if (what < 0.8) palOff()
+    else palSay(any(LINES.top))
+  } else if (what < 0.3) palWalk(palFree(rects))
+  else if (what < 0.65 && jump) palJump(jump)
+  else if (what < 0.85) palKick()
+  else palSay(any(LINES.bored))
+}, 1000)
+
+/** Its part in the real work: sup (an agent started), ask (you are needed), done (an agent finished). */
+function palReact(kind, name) {
+  if (pal.el.hidden) return
+  pal.touched = Date.now(); pal.asleep = false
+  const line = any(LINES[kind]).replace('{name}', name)
+  if (pal.hold || pal.mode === 'air' || pal.mode === 'slide' || pal.dizzy) return palSay(line) // busy flying: it only says it
+  const act = () => { pal.then = null; pal.act = true; pal.sup = kind === 'sup'; palMode('rest'); palMood({ sup: 'thinking', ask: 'ask', done: 'done' }[kind]); palSay(line, 3600); if (kind === 'sup') palSound('talk'); pal.busy = Date.now() + (kind === 'ask' ? 9000 : 5000) } // the page has its own chime for the other two
+  // To supervise, it jumps onto a box that works. When it cannot, it walks to stand under it.
+  const rects = palRects(), el = kind === 'sup' && !calm.matches && document.querySelector('#nodes .n.work .box'), b = el && rects.find((x) => x.el === el), plan = b && palPlan(b, rects)
+  if (!b || (!plan && pal.on)) return act()
+  pal.busy = Date.now() + 20000
+  if (plan) palJump(plan, act)
+  else palWalk((b.l + b.r) / 2 - PW / 2, act)
+}
+/** After each new state: is the intern on, and did something happen that it reacts to? */
+let palSeen = null
+function palWatch(first) {
+  palShow(saved.intern !== false)
+  const live = running().map((a) => a.id), ended = S.agents.filter((a) => a.end).length, ask = S.needs?.t || 0
+  if (!first && palSeen) {
+    const started = running().find((a) => !palSeen.live.includes(a.id))
+    if (ask && ask !== palSeen.ask) palReact('ask')
+    else if (ended > palSeen.ended) palReact('done')
+    else if (started) palReact('sup', nameOf(started))
+  }
+  palSeen = { live, ended, ask }
+}
+function palShow(on) {
+  $('pal').setAttribute('aria-pressed', on)
+  if (pal.el.hidden === !on) return
+  pal.el.hidden = !on
+  if (!on) { palShade.hidden = true; return palSay('') }
+  // It drops in from a little above the floor, on the right, away from the tools
+  pal.x = palRight() * 0.72; pal.y = calm.matches ? palFloor() : Math.max(0, palFloor() - 150); pal.r = pal.vx = pal.vy = 0
+  pal.touched = Date.now(); pal.asleep = pal.dizzy = false; pal.on = null; pal.skip = new Set(palRects().filter((b) => palOver(b)).map((b) => b.el))
+  palMood('idle'); palMode(calm.matches ? 'rest' : 'air'); palDraw()
+  if (!calm.matches) palRun()
+}
 
 // ---------- New data ----------
 
 function tick() {
   document.querySelectorAll('[data-since]').forEach((e) => { e.textContent = since(+e.dataset.since) })
-  if (!S) { if (tries > 2) { $('state').textContent = 'Not started'; $('say').innerHTML = '<span>Nothing has started yet</span>'; $('why').innerHTML = 'Type <code>/flux:start</code> in the chat.' } return }
+  if (!S) { if (tries > 2) { $('state').textContent = 'Not started'; $('say').innerHTML = '<span>Nothing has started yet</span>'; $('why').innerHTML = 'Type <code>/flux:start</code> in the chat.'; palShow(true) } return }
   // Nothing arrives while the work is silent, so the page looks again by itself: "working" turns into "no update"
   if (Date.now() - drawn > 30000 && !grab && (running().length || S.manager.state === 'working')) return draw()
   const say = status()
