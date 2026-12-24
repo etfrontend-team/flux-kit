@@ -421,12 +421,22 @@ function handle(s, e) {
     s.turn = true
     s.began = NOW
     if (!s.needs?.agent) s.needs = null
-    s.manager = { ...s.manager, steps: [], since: NOW }
+    s.manager = { ...s.manager, steps: [], since: NOW, before: null }
+  }
+  // A step of a message that is not about building the site (you asked for a small fix or a look at something):
+  // the manager is busy all the same, so the page says so and never shows "Paused" while it works. Nothing
+  // else changes: an open question stays open, and the end of the message puts back what was there (rest).
+  const aside = () => {
+    if (s.manager.state !== 'working') s.manager.before = { state: s.manager.state, why: s.manager.why || '' }
+    manager('working', doing(e.tool_name, e.tool_input ?? {}) || s.manager.doing || 'Working')
   }
   // Also after you interrupted a message: that sends no event. Agents that still run keep the work going.
   const rest = () => {
     if (s.manager.state !== 'working') return false
+    const before = s.manager.before
+    s.manager.before = null
     if (s.agents.some(mine)) manager('working', 'Waiting for agents')
+    else if (before) manager(before.state, '', before.why) // it was only busy with something else: as it was
     else manager('idle', '', 'paused')
     return false
   }
@@ -444,7 +454,12 @@ function handle(s, e) {
     // Hooks run side by side, so a step can arrive after the event that ended its message: it is too late to count.
     if (main && event === 'PreToolUse' && NOW <= (s.manager.ended || 0)) return false
     if (main && !s.turn && event === 'PreToolUse' && isSiteWork(s, e)) begin()
-    if (main ? !s.turn : !agent) return false
+    if (main && !s.turn) {
+      if (event === 'PreToolUse') return aside()
+      // You stopped that message (Esc sends no other event)
+      return event === 'Notification' && e.notification_type === 'idle_prompt' && s.manager.before ? rest() : false
+    }
+    if (!main && !agent) return false
   } else if (event === 'SubagentStart') {
     const type = bare(e.agent_type)
     if (!s.turn && !agent && !NAMES[type] && !s.pending.some((p) => p.type === type)) return false

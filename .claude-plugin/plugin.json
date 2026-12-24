@@ -1,7 +1,7 @@
 {
   "name": "flux",
   "displayName": "Flux kit",
-  "version": "1.16.1",
+  "version": "1.16.2",
   "description": "Builds a client website from its Figma design on the Payload + Next.js + Cloudflare boilerplate: design setup, page and section builds, animation matching and self-fixing QA.",
   "author": {
     "name": "Encircle Technologies"
