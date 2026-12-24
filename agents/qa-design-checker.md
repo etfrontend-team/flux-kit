@@ -63,6 +63,13 @@ designer-notes table.
    differs with the right heights is a structure (gap) problem. An overlay in Figma with no `fill`
    on the site is a missing overlay. Every `⚠ line height` the tool prints is a finding unless
    Figma really uses that value.
+
+   **Mobile frame against desktop.** Desktop wins on content and tokens (GUIDE-PLAN P2b): at 393,
+   text, images, colours, font families and button styles are checked against the **desktop**
+   frame, and only layout, spacing and font sizes against the mobile frame. So the site showing
+   desktop's words or colour where the mobile frame has others is correct, not a finding, unless
+   the plan's **Desktop / mobile differences** list says the user chose mobile for that row. A
+   mobile-only colour, font or text on the site that the list does not allow is a finding.
 5. **QA widths.** `pnpm visual:shoot <path> --selector "<class>" --widths 320,425,768,1024,1440,1920 --a11y`
    (the QA agent may give you a different list: use it). Look at every PNG against §3c: no sideways
    scroll, nothing cut

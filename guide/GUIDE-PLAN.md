@@ -221,10 +221,45 @@ the plan's **Responsive decisions** table:
 (columns, order, hiding something), raised with the designer. A section with nothing to decide
 still gets a row ("scales fluidly, no change").
 
+**Desktop and mobile frames disagree: desktop wins on content and tokens.** The mobile frame is
+often made later or by copying, so it carries old text and slightly-off values that are slips,
+not decisions. Compare the two frames of every section in P1 and apply this split:
+
+| Take from | What |
+|---|---|
+| **Desktop frame, always** | Text and its wording, images, links, which elements exist; colours, font families and weights, button styles, radius, borders, shadows. |
+| **Mobile frame** | Layout: column count, order, stacking, alignment; spacing and padding; font sizes and line heights (the `max-768:` steps); image crop and aspect ratio; what a menu or slider turns into. |
+
+- Example: desktop heading "Stay with us in Goa" in `#2F2A26`, mobile "Stay in Goa" in
+  `#2F2A27` stacked above the photo at 40px. Build the desktop words and colour, in the mobile
+  layout and size.
+- A mobile-only value never becomes a token, a field or a second copy of the content (no
+  `mobileHeading` field, no `max-768:text-[#2F2A27]`).
+- Applies to differences that look deliberate too (a shorter mobile heading, a section or element
+  missing on mobile): build desktop's, never decide silently that it was meant.
+- List every difference in the plan under **Desktop / mobile differences** (section · what ·
+  desktop · mobile · "desktop used") and show the list in P3. The user may overrule a row; then
+  its Source is the user's answer with the date, and only that row follows mobile.
+- One exception: an overlay on an image (GUIDE-BUILD §2b → "Overlays") may differ on mobile, because its
+  strength depends on where the text sits over the photo. That is layout, so mobile's is built.
+
+**No mobile frame** (Figma draws desktop only, for the page or for one section): the page is
+still built for every width from 320 up. Never stop the build for it, and never skip mobile.
+- Every Mobile cell is a decision of ours, with Source `Assumption`. Start from: one column in
+  the desktop reading order, nothing hidden, the mobile heading sizes from `DESIGN-TOKENS.md`;
+  side-by-side becomes stacked, a wide table or row of cards scrolls inside
+  its own container.
+- Say it first in P3, in one line: "Figma has no mobile design for <page / sections>: the mobile
+  layout below is proposed, not designed." The user approves it or asks the designer for frames.
+- The header menu and the hero are the hardest to guess: name them in that line so the user can
+  ask the designer for just those two.
+- With no frame to compare, Step 8b and QA check mobile against §3c's rules only, and the
+  section's record says "393: no Figma frame, §3c ✓" so nobody reads it as a Figma match.
+
 ### P3 — Confirm before building (always, in page mode)
 
 Show the inventory, the field list for each **new** block, **the Designer notes & behaviour table
-(P1b) and the Responsive decisions table (P2b)**, then **wait for approval**. A wrong split costs
+(P1b), the Responsive decisions table and the Desktop / mobile differences list (P2b)**, then **wait for approval**. A wrong split costs
 much more to fix after the migration exists, and a note or decision missed here is easily lost
 later.
 

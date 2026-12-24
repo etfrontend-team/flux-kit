@@ -130,6 +130,10 @@ Flag, don't decide:
   `#3E3330`), and sizes 1px apart in the same family.
 - A colour that appears only at reduced opacity. It may be an existing colour at `/70` rather than
   a new token.
+- **Values found only in mobile-width frames** (a colour, font family, weight or button style
+  that no desktop frame uses). Desktop wins (GUIDE-PLAN P2b): propose the desktop value it stands
+  in for and do not make a token of it, unless the user says it is meant. Font sizes are not
+  part of this: a mobile-only size is the level's `max-768:` step.
 - Button sets without a hover variant (ask what hover does).
 - Fonts the project cannot load (licensed fonts without `.woff2` files).
 
@@ -146,6 +150,10 @@ Figma does not say which text is an H1, so propose a ladder and let the user con
 4. **Mobile sizes:** match the same sample text in the narrow frame (393/375 widths). That gives
    each level's `max-768:` size. If there is no 1024 frame, the `max-1024:` step uses the next size
    down the ladder, and you say so as an assumption.
+   **No narrow frame at all** (a desktop-only file): do not stop and do not invent sizes silently.
+   Propose each level's `max-768:` size by stepping down the ladder until the level's longest
+   sample word fits at 320, add every one to the report's flags ("mobile size proposed, no mobile
+   frame"), and the user decides them before T6 like any other flag.
 
 ### T6 — Write the CSS (only after the user has decided the flags)
 

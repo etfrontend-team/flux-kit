@@ -814,12 +814,34 @@ function toast() {
 }
 
 let now = { key: '', tree: [], page: null }, early = null, drawn = 0
+// A box you picked while it worked is followed, not pinned: when its work ends, the details move on with the work.
+// A box you picked while nothing happened in it (a built section, an agent that waits) stays until you leave it.
+let trail = false, pickAt = null
+function keepPick(p, all, nodes) {
+  const drop = () => { view.pick = ''; trail = false; pickAt = null }
+  if (!view.pick) return drop()
+  const here = p ? idOf(p) : '', sec = view.pick.startsWith('sec:')
+  if (pickAt === null) pickAt = here
+  // The work went to another page. Section 8 there is a different section, so the pick means nothing any more.
+  if (pickAt !== here) { if (sec || trail) return drop(); pickAt = here }
+  const st = sec ? nodes.find((n) => n.k === view.pick)?.st : all[view.pick]?.st
+  if (sec ? st === 'work' : ON.test(st || '')) return void (trail = true)
+  if (!trail || p !== livePage()) return
+  if (sec) {
+    // The next section in work takes its place. Between two sections the finished one stays, with its result.
+    const next = nodes.find((n) => n.kind === 'sec' && n.st === 'work')
+    if (next) view.pick = next.k
+    else if (isDone('build', p)) drop() // the last section: on to whatever comes after the build
+  } else if (tops().length || S.manager.state === 'working') drop() // its agent ended and the work goes on elsewhere
+}
 function draw() {
   drawn = Date.now()
   // A new question always comes to the front
   if (S.needs && S.needs.t !== asked) { asked = S.needs.t; Object.assign(view, { page: '', pick: '' }); saved.closed = false; free = false }
-  const p = shown(), live = p === livePage(), all = boxes(p), key = view.pick || (live ? focus() : 'page'), say = status(), busy = running().length || S.manager.state === 'working'
-  now = { key, tree: tree(p, all), page: p }
+  const p = shown(), live = p === livePage(), all = boxes(p), nodes = tree(p, all)
+  keepPick(p, all, nodes)
+  const key = view.pick || (live ? focus() : 'page'), say = status(), busy = running().length || S.manager.state === 'working'
+  now = { key, tree: nodes, page: p }
   { const name = S.project, cut = name.length > 22 ? 10 : 0, [head, tail] = $('project').children; $('project').title = name; head.textContent = cut ? name.slice(0, -cut) : name; tail.textContent = cut ? name.slice(-cut) : '' }
   $('say').className = /^(ask|fail)$/.test(say.tone) ? say.tone : ''
   if ($('say').textContent !== say.title) $('say').innerHTML = `<span>${esc(say.title)}</span>`
@@ -1102,7 +1124,7 @@ document.addEventListener('click', (e) => {
   // A second click on the page you opened goes back to the current work
   if (page) { Object.assign(view, { page: page === (livePage() && idOf(livePage())) || (page === view.page && !view.pick) ? '' : page, pick: '' }); saved.closed = free = showAll = false }
   else if (fold) saved.folds[foldKey(fold)] = !saved.folds[foldKey(fold)]
-  else if (pick) { view.pick = !view.page && pick === focus() ? '' : pick; saved.closed = false }
+  else if (pick) { view.pick = !view.page && pick === focus() ? '' : pick; saved.closed = false; trail = false; pickAt = null }
   else if (act === 'back') { Object.assign(view, { page: '', pick: '' }); free = showAll = false; query = $('find').value = '' }
   else if (act === 'open') saved.closed = false
   else if (go) { showAll = true; saved.groups[`todo:${go}`] = true } // a step with several pages: the list, open at that group

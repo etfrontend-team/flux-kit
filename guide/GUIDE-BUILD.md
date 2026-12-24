@@ -861,6 +861,10 @@ Every call-to-action button is defined once and drawn once:
 21. Responsive always, at every width from 320 to 2560 (§3c). Use Figma's real frames wherever
     they exist. Where Figma has none, follow the section's P2b decision, and mark an assumed step
     with a `{/* Assumption: no Figma frame for … */}` comment next to the classes it sets.
+    Where the mobile frame disagrees with desktop, desktop wins on content and tokens (text,
+    images, colours, font families, button styles) and mobile gives only layout, spacing and
+    font sizes (P2b → "Desktop and mobile frames disagree"). Never write a mobile-only colour,
+    font or text; a difference the plan does not list goes in your report, built desktop's way.
 22. Pattern names, never page/content names.
 23. Figma value not in `@theme`? **Add it to `@theme` first**, then use it as a class.
 24. `base.css`, `component.css` and `layout.css` are unlayered, so they beat inline utilities (§2b).

@@ -144,7 +144,7 @@ breakpoint to `@theme` first (Rules B 10).
 | **Wide (above the Figma desktop width: 1536, 1920, 2560)** | Section backgrounds, full-bleed photos and colour bands span the whole screen. Content spans the screen too, with Figma's side padding: no page-width cap (P4). Text never runs wider than in Figma, and font sizes do not grow past desktop. Full-bleed images use `object-cover` + the focal point: check the subject is not cropped at 2560 × 1440 or at short, wide viewports. |
 | **Laptop (1024–1439: 1280, 1366)** | The desktop layout, fluid: columns keep their count and shrink. Where a 1440 value no longer fits (a large heading, a wide gap, big side padding), step it down with `max-1440:` / `max-1280:` towards the next Figma frame, and record the step in P2b. Nothing touches or overlaps that does not in Figma. |
 | **Tablet (768–1023: 768, 834)** | The layout decided in P2b for this range (e.g. 3 columns → 2, side-by-side → stacked). Never leave a desktop layout squeezed into 768, and never show the 393 layout stretched to 1000. |
-| **Mobile (320–767: 320, 375, 393, 430)** | The Figma mobile frame at 393. At 320 nothing overflows or clips: long words wrap (`break-words` on headings when a single word is wider than 320), buttons may go full width, and the side padding stays. |
+| **Mobile (320–767: 320, 375, 393, 430)** | The Figma mobile frame at 393. At 320 nothing overflows or clips: long words wrap (`break-words` on headings when a single word is wider than 320), buttons may go full width, and the side padding stays. If Figma has no mobile frame, the section's P2b decision replaces the frame (P2b → "No mobile frame"). |
 
 **At every width:**
 - No sideways scroll (`visual:shoot` reports it and fails).
