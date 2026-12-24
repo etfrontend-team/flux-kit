@@ -41,8 +41,9 @@ live in `docs/build-kit/`.
 - Fidelity first (COMPONENT-GUIDE §0): a section is Built only after Claude compares it with
   Figma's screenshots at every Figma width (Step 8b) and checks every other width (§3c).
 - A page is Complete only after `/flux:qa <page>` passes: fresh checker agents find problems, the
-  QA agent fixes them and reports to `docs/build-kit/pages/qa/`.
-  Never QA twice what passed and has not changed: the header and footer once, with the first page, then
+  QA agent fixes them and reports to `docs/build-kit/pages/qa/`. The header and footer (the two together) and each section are checked this way as soon
+  as they are built; the check of the whole page at the end covers only what is left.
+  Never QA twice what passed and has not changed: the header and footer once, right after they are built, then
   only when the user asks or their code changed; a section only if it, or a shared file it uses, changed since its last QA.
 - Animations copy their reference (video or website) through `/flux:fix-animation` (the animation agent): measure it with
   `pnpm motion:probe`, rebuild it in the project's own animation library whatever the reference

@@ -606,7 +606,7 @@ const BOX = {
   plan: ['Chip', 'Reads the design and plans the sections. You approve the plan.', 'Plan agent'],
   build: ['Bolt', 'Builds the header, the footer and the sections. Two sections at the same time when it is safe, one at a time when not.', 'Build agent'],
   anim: ['Turbo', 'Adds the animations and matches them to the reference. A section with a reference video or website gets its animation right after it is built.', 'Animation agent'],
-  qa: ['Radar', 'Checks the page and fixes what is wrong.', 'QA agent'],
+  qa: ['Radar', 'Checks the header and footer, then each section as soon as it is built, then the whole page. Fixes what is wrong.', 'QA agent'],
   mcheck: ['Echo', 'Compares the animations with the reference for Turbo, the Animation agent.', 'Motion checker'],
   dcheck: ['Pixel', 'Compares the page with Figma for Radar, the QA agent.', 'Design checker'],
   ccheck: ['Byte', 'Checks the code against the project rules for Radar, the QA agent.', 'Code checker'],
@@ -638,7 +638,9 @@ const SAYS = {
   'plan-agent': (j) => `is planning the ${!j.page || !named(j.page) ? 'page' : shared(named(j.page)) ? 'header and footer' : `${j.page} page`}`,
   'section-builder': (j) => `is building ${j.thing}`,
   'animation-agent': (j) => `is animating ${j.thing.replace(/ motion$/i, '')}`,
-  'qa-agent': (j) => `is checking the ${j.page ? `${j.page} page` : 'page'}`,
+  // "Home: Events check" is the check of one section, right after it is built; "Home: full check" is the whole page
+  // "Header and footer: check" is the check of those two, never of a page
+  'qa-agent': (j) => (/ check$/i.test(j.thing) && !/^full check$/i.test(j.thing) ? `is checking ${j.thing.replace(/ check$/i, '')}` : `is checking the ${!j.page ? 'page' : named(j.page) && shared(named(j.page)) ? 'header and footer' : `${j.page} page`}`),
 }
 // Commands name their agents "Page: what", e.g. "Home: What's On".
 const job = (a) => { const i = a.job.indexOf(': '); const page = i > 0 ? a.job.slice(0, i) : ''; return { page: page === 'Setup' ? '' : page, thing: i > 0 ? a.job.slice(i + 2) : a.job || 'a part of the page' } }
@@ -739,6 +741,8 @@ const isDone = (k, p) => {
   if (k === 'plan') return Boolean(whole || (p?.plan && (shared(p) ? stage(p) !== 'todo' : secs.length)))
   if (k === 'build') return Boolean(whole || (secs.length && built(p) === secs.length))
   if (k === 'anim') return Boolean(whole || (m?.total && m.done === m.total))
+  // The header and footer have a check of their own, right after they are built: done when their plan has its QA line
+  if (k === 'qa' && p && shared(p)) return /✅|⚠|passed/i.test(p.plan?.qa || '')
   return Boolean(whole) && k !== 'manager'
 }
 
@@ -758,6 +762,8 @@ function boxes(p) {
     if (k === 'setup' && st === 'todo') { const s = setupParts(); sub = `${s.got} of ${s.total} done` }
     if (k === 'build' && st === 'todo' && secs.length) sub = `${built(p)} of ${secs.length} built`
     if (k === 'anim' && st === 'todo' && m?.total) sub = `${m.done} of ${m.total} done`
+    // Sections are checked one by one as they are built; the page's own QA line comes with the last check
+    if (k === 'qa' && st === 'todo' && !shared(p ?? {}) && p?.plan?.checked && secs.length) sub = `${Math.min(p.plan.checked, secs.length)} of ${secs.length} sections checked`
     if (k === 'qa' && st === 'todo' && p?.plan?.qa) sub = 'Needs another check'
     // Cut off before it finished (you stopped it, or the chat closed), and nothing has taken it up since
     if (st === 'todo' && runs.length && runs[runs.length - 1].result === 'stopped') [st, sub] = ['halt', WORD.halt]
@@ -807,7 +813,7 @@ function ofShared(s, d) {
 function details(p, key, all) {
   const d = { st: all[key]?.st || 'todo', name: BOX[key]?.[0] || '', what: BOX[key]?.[1] || '', label: '', now: '', facts: [], steps: [], list: [] }
   const secs = sections(p), m = p?.plan?.motion, start = p && `<code>/flux:start ${esc(p.name.toLowerCase())}</code>`
-  const pageFacts = () => [['Sections', p.plan?.unread ? 'The plan file could not be read' : secs.length ? `${built(p)} of ${secs.length} built` : shared(p) ? 'Not listed' : 'Not planned yet'], ['Animations', m?.total ? `${m.done} of ${m.total} done` : p.plan ? 'None in the plan' : 'Not planned yet'], ['QA', esc((p.plan?.qa || WORD.todo).replace(/^[^\w]+/, ''))]]
+  const pageFacts = () => [['Sections', p.plan?.unread ? 'The plan file could not be read' : secs.length ? `${built(p)} of ${secs.length} built` : shared(p) ? 'Not listed' : 'Not planned yet'], ['Animations', m?.total ? `${m.done} of ${m.total} done` : p.plan ? 'None in the plan' : 'Not planned yet'], ['QA', esc((p.plan?.qa || (p.plan?.checked && secs.length ? `${Math.min(p.plan.checked, secs.length)} of ${secs.length} sections checked, last check of the page to do` : WORD.todo)).replace(/^[^\w]+/, ''))]]
   if (key === 'page') {
     if (!p) return { ...d, word: 'New project', name: 'No pages yet', label: 'To start', now: 'Type /flux:start in the chat', what: 'Your pages appear here after setup.' }
     const st = stage(p), idle = p === livePage() && S.manager.state === 'idle' && !running().length
@@ -851,9 +857,9 @@ function details(p, key, all) {
       plan: ['Starts when', 'The pages before it are done'],
       build: secs.length ? ['Next section', left ? left.name : 'None'] : ['Starts when', 'You approve the page plan'],
       anim: ['Starts when', isDone('build', p) ? `${BOX.manager[0]} starts it` : 'A section with a reference video or website is built. The other animations wait for all sections'],
-      qa: ['Starts when', isDone('build', p) && (isDone('anim', p) || !m?.total) ? `${BOX.manager[0]} starts it` : 'The animations are done'],
+      qa: ['Starts when', shared(p) ? (isDone('build', p) ? `${BOX.manager[0]} starts it` : 'The header and the footer are both built') : isDone('build', p) && (isDone('anim', p) || !m?.total) ? `${BOX.manager[0]} starts it` : 'A section is built: it is checked right away. The last check of the page waits for the animations'],
     }
-    const done = { plan: secs.length && !shared(p) ? `${secs.length} sections planned` : 'The plan is ready', setup: `${setupParts().got} of ${setupParts().total} steps are done`, build: secs.length ? `${built(p)} of ${secs.length} sections built` : 'Built', anim: m?.total ? `${m.done} of ${m.total} animations done` : 'No animations in the plan', qa: 'The page passed all checks' };
+    const done = { plan: secs.length && !shared(p) ? `${secs.length} sections planned` : 'The plan is ready', setup: `${setupParts().got} of ${setupParts().total} steps are done`, build: secs.length ? `${built(p)} of ${secs.length} sections built` : 'Built', anim: m?.total ? `${m.done} of ${m.total} animations done` : 'No animations in the plan', qa: shared(p) ? 'The header and footer passed their check' : 'The page passed all checks' };
     [d.label, d.now] = d.st === 'done' ? ['Result', all[key]?.fin ? `Check finished. ${BOX[HELPERS[key]][0]} has its list.` : done[key] || 'Nothing left to fix'] : d.st === 'halt' ? ['Status', 'Stopped before it finished'] : wait[key] || ['Starts when', `${BOX[HELPERS[key]][0]} asks for a check`]
     if ((key === 'plan' && d.st === 'todo') || d.st === 'halt') d.facts.push(['To continue', p ? start : '<code>/flux:start</code>'])
     if (key === 'build') d.list = shared(p) ? sections(common()) : secs
@@ -969,7 +975,7 @@ function rail(p, all, key) {
     const one = (x, i) => `<li><button class="step ${x.st}${x === at ? ' at' : ''}" data-pick="${x.k}" data-id="step:${x.k}:${i}" aria-pressed="${key === x.k && (x === at || x.k !== at.k)}"><span class="s" aria-hidden="true">${SIGN(x.st, x.next)}</span><b>${x.name}</b>${x === at ? `<em>${esc(x.next && x.word === WORD.todo ? WORD.next : x.word)}</em>` : x.st === 'done' ? '<em class="sr">Done</em>' : ''}</button></li>`
     return `<div class="in">${title ? `<b>${esc(title)}</b>` : ''}<ul>${items.map(one).join('')}</ul></div>`
   }
-  const ofPage = (x) => inside(x === p && !shared(x) && squash(x.name) !== squash(x.group) ? x.name : '', STEPS.slice(0, shared(x) ? 2 : 4).map(([k, name]) => ({ k, name, st: all[k].st, word: SHORT[all[k].st] || all[k].sub, next: all[k].next })))
+  const ofPage = (x) => inside(x === p && !shared(x) && squash(x.name) !== squash(x.group) ? x.name : '', STEPS.filter(([k]) => !shared(x) || k !== 'anim').map(([k, name]) => ({ k, name, st: all[k].st, word: SHORT[all[k].st] || all[k].sub, next: all[k].next })))
   const steps = []
 
   const s = setupParts(), g = S.progress, d = g.design, run = ON.test(all.setup.st)

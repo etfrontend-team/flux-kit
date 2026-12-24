@@ -55,11 +55,11 @@ The kit then works through these steps in order:
 | 1. Prepare the project | Adds its tools, its build rules (in `CLAUDE.md`) and the `docs/build-kit/` folder | Say if you want smooth scrolling |
 | 2. Read the design | Reads the colours, fonts, sizes, headings and buttons from Figma and writes them into the CSS | Say which Figma pages are the real design, and decide colours or sizes that are almost the same |
 | 3. Page map | Lists every page and its Figma frames | Check the page names and addresses |
-| 4. Header and footer | Plans them, then builds them, once for the whole site | Approve the plan |
+| 4. Header and footer | Plans them, builds them, then checks the two together, once for the whole site | Approve the plan |
 | 5. Plan a page | Writes the page's sections and the designer's notes into a plan | Approve the plan |
 | 6. Build the page | Builds the sections, two at a time when they do not share files and one by one when they do, and compares each with Figma at every screen width | Nothing, unless it asks |
 | 7. Animations | Measures the designer's reference video or website and rebuilds the same motion. A section with a reference gets its animation right after it is built | Nothing, unless it asks |
-| 8. QA | Checker agents look for problems, the QA agent fixes them and writes a report | Read the short summary |
+| 8. QA | Checker agents look for problems, the QA agent fixes them and writes a report. Each section is checked right after it is built, by one QA agent that goes from section to section; a last, short check covers the page as a whole | Read the short summary |
 | 9. Next page | Marks the page Complete, then does steps 5 to 8 for the next page | Approve the next plan |
 
 Steps 1 to 3 are the **setup**. They run once per project.

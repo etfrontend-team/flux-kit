@@ -146,6 +146,9 @@ function readPlan(slug) {
       })),
     motion: { total: motion.length, done: motion.filter((r) => /^(done|asked|won.?t)/i.test(r.status)).length },
     qa: clip(text.match(/^QA:\s*(.+)$/m)?.[1]?.replace(/, report:.*/, ''), 90),
+    // Each section is checked right after it is built: its file's record then has a dated line "QA ✅ …". The last
+    // such line counts (❌ is not a pass). A one-file plan has no section files: 0, and the page shows no count.
+    checked: parts.filter((t) => /✅|⚠/.test((t.match(/^.*\bQA\b[^\n]*(?:✅|⚠|❌).*$/gm) || []).pop() || '')).length,
     complete: /^Status:\s*\**\s*Complete/im.test(text),
     // The file is there but its section table was not found: the page says so, never shows wrong numbers quietly.
     unread: !inventory || strayStatus,
@@ -169,7 +172,7 @@ function readProgress() {
   if (index) {
     const slug = 'header-footer', text = read(path.join(GUIDE, `pages/${slug}.md`))
     const status = text ? clip(plain(text.match(/^[*\s]*Status:(.+)$/im)?.[1]), 60) || 'In progress' : 'Not started'
-    const plan = readPlan(slug) ?? { motion: { total: 0, done: 0 }, qa: '', complete: false }
+    const plan = readPlan(slug) ?? { motion: { total: 0, done: 0 }, qa: '', checked: 0, complete: false }
     pages.push({ name: 'Header and footer', path: '', group: 'Site-wide', status, slug, plan: { ...plan, unread: false, sections: headerAndFooter(text) } })
   }
   // Files the page could not make sense of (a table an agent wrote in another shape), by name.
@@ -488,6 +491,15 @@ function handle(s, e) {
         else s.pending.push(ask)
         s.pending = s.pending.filter((p) => NOW - p.t < 120000)
       }
+      if (e.tool_name === 'SendMessage' && main) {
+        // A continued agent may get a new task ("Home: Events check" after "Home: Hero check"). The manager names it
+        // in the summary, or in the first line of the message. Only a task of the same page counts, so an answer
+        // that happens to hold a colon ("Answer: use the phone colour") never becomes a task.
+        const to = s.agents.find((a) => NAMES[a.type] && a.id === input.to) || s.agents.findLast((a) => NAMES[a.type] && a.job && a.job === input.to)
+        const page = to?.job?.match(/^([^:]+): /)?.[1].toLowerCase()
+        const next = [input.summary, String(input.message ?? '').split('\n')[0]].map((t) => clip(String(t ?? '').replace(/^(job|task):\s*/i, ''), 80)).find((t) => page && t.toLowerCase().startsWith(`${page}: `) && t.length > page.length + 2)
+        if (next) Object.assign(to, { job: next, jobT: NOW })
+      }
       if (e.tool_name === 'Skill') command(input.args)
       if (e.tool_name === 'AskUserQuestion') {
         s.needs = { t: NOW, agent: '', text: clip((input.questions ?? []).map((q) => q.question).join(' '), 320) }
@@ -520,7 +532,9 @@ function handle(s, e) {
       const type = bare(e.agent_type)
       if (agent) {
         if (!agent.end || NOW <= agent.end) break // the same event twice, or one that arrived late
-        // Continued with an answer: same agent, same job.
+        // Continued with an answer: same agent, same job. A QA agent that had finished is continued for the next
+        // section: when its new task has not arrived (see SendMessage above), show the page, never the old section.
+        if (agent.type === 'qa-agent' && agent.result === 'done' && NOW - (agent.jobT || 0) > 15000) agent.job = agent.job.replace(/: .*$/, ': check')
         say(s, agent.name, `Continued${taskOf(agent)}`, 'start')
         Object.assign(agent, { start: NOW, seen: NOW, end: 0, result: '', doing: 'Continuing with your answer' })
         break

@@ -89,12 +89,12 @@ next time you stop (at once, when nothing else can go on):
 
 | # | Stage | Who does it | Done when |
 |---|---|---|---|
-| 1 | **Header and footer** (always first: no section is built before them): their plan, then the header, then the footer | **`flux:plan-agent`**, then **`flux:section-builder`** twice (2a) | header-footer.md is `Built` |
+| 1 | **Header and footer** (always first: no section is built before them): their plan, then the header, then the footer, then one QA of the two together | **`flux:plan-agent`**, then **`flux:section-builder`** twice, then **`flux:qa-agent`** once (2a) | header-footer.md is `Built` and has its `QA:` line |
 | 2 | **Plan:** Step 0, P1 to P3, your question to the user for the approval, then P4. Rows still `Later` are planned too, unless the user limited the scope | **`flux:plan-agent`** (2a) | The plan is no longer a `Draft` and every row has an approved decision |
-| 3 | **Sections:** every row with status `To do`, top to bottom, and every `Blocked` row once the user has answered its question. Two sections at a time when 2b says it is safe, else one by one. A section (or a round of two) is finished before the next one starts: built, then its animations that have a reference video or website | **`flux:section-builder`**, a new one for each row, then **`flux:animation-agent`** for that section when it has such rows (2b) | Every row `Built` |
+| 3 | **Sections:** every row with status `To do`, top to bottom, and every `Blocked` row once the user has answered its question. Two sections at a time when 2b says it is safe, else one by one. A section (or a round of two) is finished before the next one starts: built, then its animations that have a reference video or website, then its QA | **`flux:section-builder`**, a new one for each row, then **`flux:animation-agent`** for that section when it has such rows, then **`flux:qa-agent`** for that section (2b) | Every row `Built` and checked |
 | 4 | **Finish the page:** migration check, list of real content, whole-page check (P6 to P8) | **`flux:section-builder`**, job `finish` (2b) | The list of real content is in the plan |
 | 5 | **Animation & behaviour:** every notes row with Phase `animation` that is still `To do`: the rows with no reference, the ones for the whole page (loader, smooth scroll, header on scroll), and the ones **in header-footer.md** | **`flux:animation-agent`** (2c) | Every such row `Done`, `Asked` or `Won't do` |
-| 6 | **QA:** it checks, fixes and reports by itself, and marks the page Complete. The user does not check. The header and footer are checked with the first page. What passed QA and has not changed is skipped | **`flux:qa-agent`** (2c) | QA result ✅ or ⚠ (nothing broken left), plan and INDEX.md say `Complete` |
+| 6 | **Last QA of the page:** the sections were already checked one by one in stage 3, so this checks only what is left: the animations of stage 5, any section that changed or did not pass, and the page as a whole. The header and footer were checked in stage 1: it checks them again only when their code changed, the user asks, or they have no `QA:` line yet. It fixes and reports by itself, and marks the page Complete. The user does not check | **`flux:qa-agent`** (2c) | QA result ✅ or ⚠ (nothing broken left), plan and INDEX.md say `Complete` |
 
 **The only reasons to stop before the page is Complete:**
 
@@ -136,6 +136,24 @@ Its report says:
 **The header and footer** (stage 1): after the plan is approved, start one build agent (2b) with job `header`
 and the description `Header and footer: Header`, then a new one with job `footer` and `Header and footer:
 Footer`. A half whose rows are all `Built` is skipped.
+
+**Their QA, right away** (user rule, 2026-12-24). When the header **and** the footer are both `Built`, and
+`header-footer.md` has no `QA:` line, start **one** `flux:qa-agent` for the two together, before the page
+plan or any section starts. Follow `${CLAUDE_PLUGIN_ROOT}/skills/qa/SKILL.md`, sections 3 and 4, with
+**Page:** `Header and footer` and the plan file `docs/build-kit/pages/header-footer.md`, **Sections:** all,
+**Check everything: no**, **Finish the page: no**, and the description `Header and footer: check`. It is a
+new agent of its own: never the one that is continued for the sections (2b step 5), and it does not count
+towards that agent's 4 runs.
+
+- It does not check their animations: those rows are built in stage 5 and checked in stage 6.
+- ✅ or ⚠: one line to the user, keep its `LEFT-FOR-YOU` and report path for the hand-over, and go on.
+  Stage 6 then skips the header and footer, unless their code changes after this or the user asks.
+- ❌: go on with the page. `header-footer.md` has the `QA:` line with ❌, so stage 6 checks them again.
+- `RESULT: not checked` (no address of the site shows them yet): nothing is wrong and there is no report.
+  Tell the user in one line and go on. `header-footer.md` has no `QA:` line, so stage 6 of the first page
+  checks them.
+- The user said "skip QA" or "check at the end": leave this out. Stage 6 of the first page checks them, as
+  it did before.
 
 ## 2b. Build agents: together when safe, one by one when not
 
@@ -248,6 +266,32 @@ The user said "one by one" for this run: follow that, and run every job alone.
      with the next section. It never stops the page.
    - The section stays `Built` whatever the animation agent reports: its look was proved in Step 8b.
 
+5. **Its QA, right away** (job `section` only; user rule, 2026-12-24). When the section is `Built` and step 4
+   is finished for it, a fresh QA agent checks that section before the next one is built, so a mistake is
+   found and fixed while it is one section old and its lesson reaches the next build agent. Follow
+   `${CLAUDE_PLUGIN_ROOT}/skills/qa/SKILL.md`, sections 3 and 4, with **Sections:** this section (its exact
+   name in the plan), **Check everything: no**, **Finish the page: no** and the description
+   `<Page>: <section> check`. The build and animation agents have finished, so still only one agent edits
+   files. After a round of two: **one** QA run for both sections, after the animations of both, with the
+   description `<Page>: <section> + <section> check`. Never start the next section or round while it works.
+   - **One QA agent, continued.** A new QA agent reads the guides and the lessons before it checks, so a new
+     one for each section reads them again each time. The page's first section starts a new
+     `flux:qa-agent`. For each next section or round, continue the **same** agent with `SendMessage`, as
+     `/flux:qa` section 3 → "One QA agent for several sections" says: the first line and the `summary` are
+     the new description, then the new section names, any answers from the user, and "Finish the page: no".
+     Start a new one after it has done **4** section runs (a round of two is one run): its memory grows
+     with every run and it gets less sharp. Start a new one too when it cannot be continued (it is lost, or
+     this chat was summarised). The checkers are never continued: the QA agent starts new ones every run.
+   - ✅ or ⚠: tell the user in one line ("Events checked: 3 problems fixed, nothing left"), keep its
+     `LEFT-FOR-YOU` and report path for the hand-over, and go on.
+   - ❌: the section stays `Built` and the page goes on. What is still broken is in its report and in the
+     section's record; stage 6 checks that section again. Say so in the hand-over.
+   - A question (it could not check at all): as `/flux:qa` section 4 says. It never stops the other sections.
+   - A section the user asked to build without QA ("skip QA", "check at the end"): leave this step out for
+     the run; stage 6 then checks every section, as before.
+   - The header and footer have one QA of their own, for the two together, once both are built (2a). Job
+     `finish` has none: stage 6 checks its work.
+
 The last job of a page is `finish`, with the description `<Page>: finish the page`.
 
 ## 2c. Animation and QA
@@ -258,10 +302,12 @@ order: build agents, then animation, then QA.
 - **Stage 5:** follow `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 1 to 4, for every
   row still `To do`, in the overview and in every section's file (what 2b step 4 did not already give to the animation agent). The rows in header-footer.md go to an agent of their own, with the page
   `Header and footer` and that plan file.
-- **Stage 6:** follow `${CLAUDE_PLUGIN_ROOT}/skills/qa/SKILL.md`, sections 3 and 4, with **Finish the page:
-  yes**.
+- **Stage 6:** follow `${CLAUDE_PLUGIN_ROOT}/skills/qa/SKILL.md`, sections 3 and 4, with **Sections: all** and **Finish the page:
+  yes**. Always a **new** QA agent, never the one continued for the sections. It runs for every page, also when every section passed its own QA in stage 3: only this run checks
+  the page as a whole, writes the page's `QA:` line and marks the page Complete. It skips the sections that
+  passed and have not changed, so it is short.
 
-Keep both reports for the hand-over.
+Keep both reports for the hand-over, with the reports of the sections' own QA (2b step 5) and of the header and footer's (2a).
 
 ## 3. Check the records (as each agent finishes)
 
@@ -283,7 +329,7 @@ and ask it to write it.
    | Plan agent | `COMPONENT-GUIDE.md`, `GUIDE-PLAN.md`, `PLAN-FILES.md`, `GUIDE-BUILD.md` (Step 1, Step 2) |
    | Build agent | `COMPONENT-GUIDE.md`, `GUIDE-BUILD.md`; job `finish`: `GUIDE-FINISH-QA.md` too; job `fix`: `GUIDE-BY-HAND.md` too |
    | Animation agent | `GUIDE-ANIMATION.md`, `GUIDE-PLAN.md` (P1b), `GUIDE-BUILD.md` |
-   | QA agent | `COMPONENT-GUIDE.md`, `GUIDE-BUILD.md`, `GUIDE-FINISH-QA.md` |
+   | QA agent | `COMPONENT-GUIDE.md`, `GUIDE-BUILD.md`; the check of a whole page (Sections: all, not the header and footer): `GUIDE-FINISH-QA.md` too. A check of named sections, or of the header and footer, does not read it: never ask for it. A continued QA agent names what it read in its first run |
 
 - The plan: the row's Status in the overview, the notes rows in the section's file. Every open question is
   on its row (`Blocked (…)` on a section, `Asked` on a notes row), and every difference an agent could not
@@ -296,7 +342,7 @@ and ask it to write it.
 
 ## 4. Hand over
 
-End with what was done, the `/flux:qa` summary (what it fixed, what is left, the report path), anything waiting on the user (approvals, private links, missing content
+End with what was done, the `/flux:qa` summary (what the sections' checks and the last check fixed, added up; what is left; the path of the page's report, which lists the sections' reports), anything waiting on the user (approvals, private links, missing content
 videos, conflicts, every notes row marked `Asked`), one line when the agents' reports had `LESSONS-NEW` (*"The
 agents wrote down n draft lessons. `/flux:learn` shows them to you."*; when
 `grep -c '· Draft' ~/.claude/flux-kit/LESSONS-INBOX.md` gives 15 or more, say instead that n drafts are

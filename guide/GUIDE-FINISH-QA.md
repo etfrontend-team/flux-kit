@@ -44,8 +44,16 @@ so gaps come from those, never from margins). Run Step 8b's full-page pass: `pnp
 /<slug> --all` (every §3c width, no sideways scroll at any of them), and compare the full-page
 1440 and 393 shots with Figma's full frames. Then `/flux:qa <page>` checks it (the user does not).
 
-**Do not QA twice what already passed.** The header and footer are checked with the first page
-(they never had a QA yet), and after that only when the user asks or their code changed since their last QA. A section (or a block reused from
+<!-- kit:added -->
+**Each part is checked when it is built.** With the commands, the QA agent checks the header and footer
+together right after both are built, before any page, and each section right after it is built (and
+animated), before the next one starts. The check of the whole page at the end is then short: it covers what
+no earlier check did (the animations for the whole page and for the header and footer, the page as a whole)
+and anything that changed or did not pass.
+<!-- /kit:added -->
+
+**Do not QA twice what already passed.** The header and footer are checked once, right after they are built
+(with the first page only if they never had a QA yet), and after that only when the user asks or their code changed since their last QA. A section (or a block reused from
 another page) that passed an earlier `/flux:qa` is skipped unless its files, or a shared file it uses
 (shared CSS, tokens, shared components), changed since. Skipped items go in the QA report's
 "Not checked" with the date they passed (the QA agent, step 0.4).

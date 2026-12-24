@@ -34,15 +34,37 @@ in the background, wait for 200, and stop it at the end (only the one you starte
 ## 3. Start the QA agent
 
 Never while another agent is editing files. Start **one** `flux:qa-agent` with the description
-`<Page>: full check` (or `<Page>: <sections>`) and wait for it. It cannot see this chat, so write out:
+`<Page>: full check` (or, for sections, `<Page>: <section> check`, with each section's exact name in the plan;
+for the header and footer, `Header and footer: check`)
+and wait for it. It cannot see this chat, so write out:
 
 - **Kit folder:** `${CLAUDE_PLUGIN_ROOT}`
 - **Page:** name, web address, plan file path
-- **Sections:** "all", or the ones the user named
+- **Sections:** "all", or the ones named: by the user, or by `/flux:build-page` for the section (or the
+  two sections) it has just built
 - **Check everything:** yes only if the user said so, else no (what already passed and has not changed
   is skipped)
-- **Finish the page:** yes only from `/flux:build-page` or `/flux:start`, else no
+- **Finish the page:** yes only for the last check of a page from `/flux:build-page` or `/flux:start`
+  (Sections: "all"), else no. Never with named sections
 - **Answers:** decisions the user made about the last report's "Left for you"
+
+**One QA agent for several sections** (only from `/flux:build-page` and `/flux:build-section`, which check
+each section as it is built). Every new QA agent reads the guides and the lessons, so a new one for each
+section reads them again each time. Instead:
+
+- The first section's check starts a new agent, as above. Keep its ID, and count its section runs.
+- For the next section (or round of two) of the same page, **continue the same agent** with `SendMessage`.
+  The message's first line, and its `summary`, are the new description, `<Page>: <section> check`: the live
+  page reads them, and would go on showing the last section without them. Then the same list as above:
+  the new sections, **Check everything: no**, **Finish the page: no**, and any answers.
+- **Start a new agent** after one agent has done 4 section runs (its memory grows with every run, and it
+  gets less sharp), and whenever it cannot be continued: it is lost, or this chat was summarised and you no
+  longer have its ID or its count.
+- **Always a new agent** for the last check of a page (Sections: "all") and for the header and footer.
+  Neither is continued afterwards, and neither counts towards the 4.
+- Any other message to a QA agent (an answer, "write the missing report") has the description it is
+  working under as its `summary`.
+- Only the QA agent is used again. Its checkers are new agents every time: it starts them itself.
 
 ## 4. Read its report
 
@@ -50,7 +72,11 @@ Never while another agent is editing files. Start **one** `flux:qa-agent` with t
   with the answer.
   A question that only says the local site does not answer is not for the user: start `pnpm dev` again
   (section 2), then continue the same agent.
-- `STATUS: done`: check that the report file exists and the plan has its `QA:` line. If either is
+- `STATUS: done`: check that the report file exists and the plan has its `QA:` line (with named sections
+  there is no such line in the overview: check the dated `QA` line in each section's record instead, with
+  `grep`; for the header and footer the line is in `header-footer.md`, and the plan check takes
+  `header-footer`). `RESULT: not checked` from a header and footer run has no report: `/flux:build-page`
+  → "2a" says what to do. If either is
   missing, continue the same agent once and ask it to finish. Then do the two checks in
   `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md`, section 3 (the plan check script, and the report's
   `READ:` line), before you accept the report. With **Finish the page: yes** and a ✅ or ⚠, the

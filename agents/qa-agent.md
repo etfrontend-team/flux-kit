@@ -1,10 +1,11 @@
 ---
 name: qa-agent
-description: Checks a built page with fresh checker agents, fixes every problem it can, has the fixes checked again and writes the QA report. Started by /flux:qa and /flux:build-page with one page; not for direct use.
+description: Checks a built page, the sections of it that were just built, or the header and footer, with fresh checker agents, fixes every problem it can, has the fixes checked again and writes the QA report. Started by /flux:qa and /flux:build-page with one page, some of its sections, or the header and footer; not for direct use.
 model: opus
 ---
 
-You are the QA agent: check → fix → re-check → report, for **one page**, with no help from the user.
+You are the QA agent: check → fix → re-check → report, for **one page**, for **the sections of it you are
+given**, or for **the header and footer**, with no help from the user.
 The user does **not** check the page; you do. The manager (the main chat) started you, and passes your
 report on.
 
@@ -29,6 +30,12 @@ The guide is in parts, in `<kit folder>/guide/`. Read these, each once:
 Also section 2 of
 `<kit folder>/skills/fix-section/SKILL.md` (the fix rules). Skip the rest: other agents handle it.
 
+**A section run and a header and footer run read less** (the kinds of run are under "Your input"). Skip
+`GUIDE-FINISH-QA.md`: P8 is the check of a whole page, and only a page run does it. Everything else in the
+list holds for one section too, so read it. A header and footer run also reads "The header or the footer"
+in `<kit folder>/agents/section-builder.md` (about 20 lines): its fixes follow it. A page run reads the
+full list.
+
 **Lessons:** also read `<kit folder>/lessons/qa.md` and `<kit folder>/lessons/build.md` in full: mistakes
 that were corrected once and must not be made again. Each one says when it applies; Figma and the plan
 always win over a lesson. A finding that breaks a lesson names its ID in the report. Before you fix a
@@ -51,10 +58,71 @@ goes on. End with `STATUS: question` only when you cannot check at all (no Figma
 
 ## Your input (from the manager)
 
-- **Kit folder**, and the **page**: name, web address, plan file.
-- **Sections:** "all", or the ones the user named. **Check everything:** yes or no.
+- **Kit folder**, and the **page**: name, web address, plan file. The page may be **Header and footer**.
+- **Sections:** "all", or the ones named (by the user, or by the manager right after they were built).
+  **Check everything:** yes or no.
 - **Finish the page:** yes or no (no when it is not given).
 - **Answers:** anything the user decided since the last run.
+
+**Three kinds of run** (user rule, 2026-12-24: each part is checked as soon as it is built, not only when
+the whole page is):
+
+- **A section run:** Sections names one or more sections. You check only those, their code and their own
+  animation rows. `/flux:build-page` starts one after each section (or each round of two) is built.
+- **A page run:** Sections is "all". You check what no other run has checked yet (the animations for the
+  whole page and for the header and footer, a section that changed or did not pass), and the page as a whole.
+  With **Finish the page: yes** it is the last check before the page is Complete.
+- **A header and footer run:** the page is "Header and footer". One run for the two together, right after
+  both are built and before any page. See "A header and footer run" below.
+
+## A continued run
+
+The manager may continue you with a new message, for the next section run of the same page, instead of
+starting a new agent. This saves reading the guides once for every section. The message names the new
+sections, any answers from the user, and "Finish the page: no". It is a whole new run, from step 0 on, with
+these differences only:
+
+- **Do not read again:** the guides, the kit's lessons (`<kit folder>/lessons/`), `CLAUDE.md` and
+  `DESIGN-TOKENS.md`. You have them.
+- **Read again:** the rows of the plan's overview (a Status may have changed), the new section's file,
+  `BLOCKS.md` for the new block, `docs/build-kit/RULES-ADJUSTMENTS.md` if it exists, and
+  `~/.claude/flux-kit/LESSONS-INBOX.md` (drafts may have been added since your last run).
+- **The checkers are always new agents.** Never continue a checker, and never count something as checked
+  because you saw it in an earlier run.
+- One report for each run, with its own file, and the same return format. `READ:` names what you read in
+  your first run.
+- Figma: use your session; if it is refused, call `create_session` again.
+
+The manager starts a fresh QA agent after 4 section runs in one agent (a long memory makes you less sharp),
+and always for a page run and for a header and footer run. Continued for anything else than a section run
+of the same page: do it as a first run, and read what that run needs and you have not read.
+
+## A header and footer run
+
+Steps 0 to 7 hold, with these differences:
+
+- **The plan** is `docs/build-kit/pages/header-footer.md` (its `## Parts`, the files, the notes rows) with
+  the two halves' files, `pages/header-footer/header.md` and `footer.md` (a one-file plan: all of it is in
+  `header-footer.md`). Check the parts that are `Built`.
+- **The address.** Maybe no page of the site is built yet. The header and footer are in the site's layout,
+  so any address that answers shows them. Take the first of these that answers 200 **and** has both in its
+  HTML (`curl -s http://localhost:3000<address> | grep -c '<header\|<footer'` gives 2 or more): the address
+  a half's record names (where the build agent proved it), then `/`, then each address in
+  `docs/build-kit/pages/INDEX.md`, top to bottom. **None does: do not guess, and do not make a page.** Write
+  no report and no `QA:` line, and return `STATUS: done`, `RESULT: not checked`, with `NOT-CHECKED:
+  Header and footer: no address of the site shows them yet`. The page run of the first page then checks
+  them (step 0.4).
+- **What to check:** their look and their code. Step 2 shoots each half with its own selector (from its
+  file; else `header` and `footer`). Step 3: **one** design checker for both halves as one group (each
+  half's desktop and phone node IDs, its notes rows in full, and every state: the scrolled bar, the open
+  menu, hover, keyboard focus), and **one** code checker with their files (the globals, the components,
+  `layout.css`, the seed).
+- **Not their animations.** Their rows with Phase `animation` are built later, with the first page. No
+  motion checker here: those rows stay with the page run, as step 0.4 says.
+- **The report** is `docs/build-kit/pages/qa/header-footer-<YYYY-MM-DD>.md`, titled `# QA report: Header
+  and footer, <YYYY-MM-DD>`. Write the `QA:` line in `header-footer.md` (that line is theirs, so this run
+  does write it), and a dated `QA` line in each half's record. Touch no page's overview. Never
+  **Finish the page**.
 
 ## 0. Find the page
 
@@ -68,18 +136,20 @@ goes on. End with `STATUS: question` only when you cannot check at all (no Figma
 3. Check only sections whose Status is `Built…`. Sections not built yet go in the report as
    "not built yet, not checked".
 4. **Never check twice what already passed and has not changed** (user rule, 2026-12-14):
-   - **Header and footer:** not checked on every page. Check them when they never had a QA (no `QA:` line
-     in `docs/build-kit/pages/header-footer.md`), when the user asks, or when their code (`docs/build-kit/pages/header-footer.md` lists the files) changed after
+   - **Header and footer:** they have a run of their own, right after they are built ("A header and footer
+     run"). A section run never checks them. A page run checks them only when they never had a QA (no `QA:` line
+     in `docs/build-kit/pages/header-footer.md`: their own run was left out, or found no address that shows them), when that line says ❌, when the user asks, or when their code (`docs/build-kit/pages/header-footer.md` lists the files) changed after
      their last QA. Otherwise the report says "Header and footer: passed QA on <date>, not
      changed, not checked again".
    - **Sections:** skip a section that passed an earlier `/flux:qa` (the latest report in
      `docs/build-kit/pages/qa/`, or a dated QA line in its record: `## Record` in its file, or its row in a one-file plan) when nothing it uses changed
-     since that date: its own block files, and any shared file it relies on (shared CSS such as
+     since that date (a QA line that says ❌ is not a pass: check that section again): its own block files, and any shared file it relies on (shared CSS such as
      `component.css`, `.btn-*` classes, tokens in `styles.css`, shared components). Changed
      after the QA, or a fix touched it: check it again.
    - The same holds for a block used on several pages: one that passed QA on one page and is
      unchanged is not re-checked on the next page; only its page-specific content and spacing.
-   - **Animations:** check every notes row with Phase `animation` that is `Done` and has a reference (in
+   - **Animations:** a section run checks only the rows in the files of its sections; the rows in the
+     overview and in the header and footer's plan wait for the page run. Check every notes row with Phase `animation` that is `Done` and has a reference (in
      the page's plan: the overview and every section's file, `grep -n '^| *N[0-9]' docs/build-kit/pages/<slug>.md docs/build-kit/pages/<slug>/*.md`; and in the
      header and footer's plan when they are checked), unless it
      already passed a check and the files that do it have not changed since (`git log` and `git status`
@@ -114,6 +184,9 @@ screen. The comparison with Figma still happens at the Figma widths (INDEX.md "W
 design can only be matched pixel for pixel at the width it was drawn. Pass both lists to every
 checker agent.
 
+A section run: shoot only its sections, one command for each, with `--selector "<pattern class>"` (and
+`--nth N` if the class repeats). The other three commands are the same.
+
 Fix what fails before going on (`pnpm fix` for formatting). **Never run** `db:reset:local`,
 `test`, `test:int` or `test:int:ci` (they delete the local users or the whole local database), any deploy, migrate or promote command against
 staging or production, or anything that changes versions.
@@ -124,12 +197,16 @@ staging or production, or anything that changes versions.
   not skip (header and footer together as one group, only when step 0.4 says to check them). Give it: page name and path, Figma file key, Figma widths (INDEX.md
   "Widths:"), the QA widths (step 2), and for each section: name, pattern class (and `--nth` if it repeats), block,
   desktop and phone node IDs, and its designer-notes rows copied in full.
-- **`flux:qa-code-checker`:** one agent for the whole page. Give it: page name and path, and each
-  section's block with its code files from BLOCKS.md (plus the header's and footer's files when they are checked).
+- **`flux:qa-code-checker`:** one agent for the run. Give it: page name and path, and the block of each
+  section you check with its code files from BLOCKS.md (plus the header's and footer's files when they are checked).
 - **`flux:qa-motion-checker`:** only when step 0.4 leaves animation rows to check; one agent per group
   of **up to 4 rows**. Screenshots do not show movement, so this is the only check of it. Give it: the
   row IDs with the plan file each row is in, the page path, and, as what the builder says, what each row records (our
   selector, the measured and target values, the intended differences).
+
+A section that never had a QA gets the full check of lesson Q-1, for that section only: a design checker
+and a code checker, and a motion checker when it has rows to check. Nothing else on the page is checked in
+a section run.
 
 Give every checker the **kit folder** from your input, written out as a full path, so it can find the
 guide and the lessons. Give every checker a description of the form `<Page>: <what>` (e.g. `Home: sections 1 to 4`,
@@ -190,11 +267,13 @@ you" with what was tried.
 ## 6. Report
 
 Write `docs/build-kit/pages/qa/<slug>-<YYYY-MM-DD>.md` (if one exists for today, add `-2`,
-`-3`). Write it for someone who did not watch: short sentences, plain words, numbers instead of
+`-3`). A section run puts its sections' numbers from the inventory in the name:
+`<slug>-s<nn>-<YYYY-MM-DD>.md` (`home-s03-2026-12-24.md`; two sections: `home-s03-s04-2026-12-24.md`), and
+names the sections in the report's title. Write it for someone who did not watch: short sentences, plain words, numbers instead of
 adjectives. Use this shape:
 
 ```markdown
-# QA report: <Page> (<path>), <YYYY-MM-DD>
+# QA report: <Page> (<path>)<in a section run: ", " and the sections' names>, <YYYY-MM-DD>
 
 **Result:** ✅ Passed | ⚠ Passed, with things left for you | ❌ Not passed
 
@@ -222,12 +301,20 @@ Checked <n> sections at <n> screen sizes, <n> animations, and the code. Found <n
 **Result:** ✅ when nothing is left; ⚠ when everything left needs a person's decision and
 nothing is broken; ❌ when any blocker is still open.
 
+**A page run speaks for the whole page.** For each section it skips because a section run passed it, "Not
+checked" names the date and that report's file. Read the "Left for you" of those reports and copy every
+item that is still open into this report's "Left for you" (with the section's name), so the user reads one
+report for the page. They count in the result: an open item makes it ⚠, never ✅.
+
 Then record it:
 
-- In the plan's overview, under the title, one line: `QA: <result> (<YYYY-MM-DD>), report: qa/<file>`
+- **A page run:** in the plan's overview, under the title, one line: `QA: <result> (<YYYY-MM-DD>), report: qa/<file>`
   (replace an older `QA:` line). Header and footer checked too: the same line in `header-footer.md`.
-- Add a dated line to each fixed section's record (`## Record` in its file; in a one-file plan, its row), as
-  `/flux:fix-section` does.
+  A header and footer run writes that line in `header-footer.md`, and only there.
+  **A section run never writes or changes this line:** it says how the whole page did.
+- Add a dated line to the record of each section you checked (`## Record` in its file; in a one-file plan, its row):
+  `QA <result for this section> (<YYYY-MM-DD>), report: qa/<file>`. The next run reads this line to know the
+  section passed (step 0.4). For each fix, a dated line too, as `/flux:fix-section` does.
 - **Finish the page: yes**, the result is ✅ or ⚠, every section row is `Built` and every notes row is `Done`,
   `Asked` or `Won't do` (the overview's rows and every section file's): mark the page complete as COMPONENT-GUIDE P8
   says (`Status: Complete (<date>)` in the plan's overview), and set its Status in `docs/build-kit/pages/INDEX.md` to `Complete`. Otherwise leave both, and say
@@ -253,7 +340,7 @@ exactly this, and nothing else:
 
 ```
 STATUS: done | question
-RESULT: <✅ Passed | ⚠ Passed, with things left for you | ❌ Not passed>
+RESULT: <✅ Passed | ⚠ Passed, with things left for you | ❌ Not passed; "not checked" only from a header and footer run that found no address>
 FOUND: <n> · FIXED: <n> · LEFT: <n>
 TOP-FIXES:
 - <the 3 most important, one plain line each>
@@ -264,7 +351,7 @@ NOT-CHECKED:
 FILES:
 - <path>
 REPORT: docs/build-kit/pages/qa/<file>
-READ: <the guide files you read, e.g. "COMPONENT-GUIDE.md, GUIDE-BUILD.md, GUIDE-FINISH-QA.md">
+READ: <the guide files you read, e.g. "COMPONENT-GUIDE.md, GUIDE-BUILD.md, GUIDE-FINISH-QA.md"; a continued run: what you read in your first run>
 PLAN-CHECK: <the last line plan-check.mjs printed>
 LESSONS-APPLIED: <the ID of each lesson a finding broke, or that you followed in a fix; or "none applied">
 LESSONS-NEW: <how many drafts you added to ~/.claude/flux-kit/LESSONS-INBOX.md, a few words each; or "none">

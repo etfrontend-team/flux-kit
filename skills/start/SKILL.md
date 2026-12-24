@@ -44,14 +44,17 @@ done, go straight back to 1.
 Follow `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md` for the page, from its gates to its hand-over:
 
 1. the first time only, the header and footer: the **plan agent** plans them, the user approves, and a
-   **build agent** builds the header, then another one the footer;
+   **build agent** builds the header, then another one the footer, and the **QA agent** checks the two
+   together before any page starts;
 2. the **plan agent** (`flux:plan-agent`) for the page, whose plan the user approves;
 3. a **build agent** (`flux:section-builder`) for each section, two at a time when `/flux:build-page` → "2b"
    says it is safe and one after the other when not, each followed by the
-   **animation agent** when that section has animations with a reference video or website, and a last
-   build agent to finish the page;
+   **animation agent** when that section has animations with a reference video or website, and then by the
+   **QA agent**, which checks that section before the next one is built (the same QA agent is continued
+   from section to section, as "2b" says); and a last build agent to finish the page;
 4. the **animation agent** for the animations that are left;
-5. the **QA agent**.
+5. a new **QA agent**, for what is left (those animations, the page as a whole). It marks the page
+   Complete.
 
 Only **one agent that edits files** works at a time. Only the checkers run side by side.
 
