@@ -18,6 +18,11 @@
 | 7 | `public/assets/images/`, `public/assets/icons/` | Static design assets exported from Figma as `.webp`. |
 | 8 | `src/payload-types.ts`, `src/migrations/*` | **Generated** by commands in Step 7. Commit both. |
 
+**Two sections built at the same time** (the commands do this when it is safe): rows 2, 4, 5 and 8, and the
+seed script of Step 7b, are shared files. Each build agent writes what it needs there under `## Join` in its
+section's file, and one join agent adds both sections, with one migration for the two. The build agent's own
+file has the steps ("A round of two").
+
 Never touch `wrangler.jsonc`, `next.config.ts`, `package.json`, `biome.json`, `src/platform/**` or
 `.github/**` for a section. They are Flux-owned (`docs/BUILD-HANDBOOK.md` → File ownership).
 

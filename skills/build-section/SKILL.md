@@ -48,8 +48,9 @@ plans only those, and comes back for the approval. Sections of several pages are
 
 ## 3. Build
 
-Each chosen row, in page order, goes to the **`flux:section-builder`** agent with job `section`, one at a
-time, exactly as `/flux:build-page` → "2b" says. If the chosen rows have notes with Phase `animation`, ask
+Each chosen row, in page order, goes to the **`flux:section-builder`** agent with job `section`, exactly as
+`/flux:build-page` → "2b" says: two at a time when its four conditions hold, else one by one. You decide;
+never ask the user which way to run. If the chosen rows have notes with Phase `animation`, ask
 once: build their motion now (`/flux:fix-animation`, sections 2 to 4, for these rows only) or leave them
 `To do` for the page's animation phase.
 

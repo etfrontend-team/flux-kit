@@ -91,7 +91,7 @@ next time you stop (at once, when nothing else can go on):
 |---|---|---|---|
 | 1 | **Header and footer** (always first: no section is built before them): their plan, then the header, then the footer | **`flux:plan-agent`**, then **`flux:section-builder`** twice (2a) | header-footer.md is `Built` |
 | 2 | **Plan:** Step 0, P1 to P3, your question to the user for the approval, then P4. Rows still `Later` are planned too, unless the user limited the scope | **`flux:plan-agent`** (2a) | The plan is no longer a `Draft` and every row has an approved decision |
-| 3 | **Sections:** every row with status `To do`, top to bottom, and every `Blocked` row once the user has answered its question. Each section is finished before the next one starts: built, then its animations that have a reference video or website | **`flux:section-builder`**, a new one for each row, then **`flux:animation-agent`** for that section when it has such rows (2b) | Every row `Built` |
+| 3 | **Sections:** every row with status `To do`, top to bottom, and every `Blocked` row once the user has answered its question. Two sections at a time when 2b says it is safe, else one by one. A section (or a round of two) is finished before the next one starts: built, then its animations that have a reference video or website | **`flux:section-builder`**, a new one for each row, then **`flux:animation-agent`** for that section when it has such rows (2b) | Every row `Built` |
 | 4 | **Finish the page:** migration check, list of real content, whole-page check (P6 to P8) | **`flux:section-builder`**, job `finish` (2b) | The list of real content is in the plan |
 | 5 | **Animation & behaviour:** every notes row with Phase `animation` that is still `To do`: the rows with no reference, the ones for the whole page (loader, smooth scroll, header on scroll), and the ones **in header-footer.md** | **`flux:animation-agent`** (2c) | Every such row `Done`, `Asked` or `Won't do` |
 | 6 | **QA:** it checks, fixes and reports by itself, and marks the page Complete. The user does not check. The header and footer are checked with the first page. What passed QA and has not changed is skipped | **`flux:qa-agent`** (2c) | QA result ✅ or ⚠ (nothing broken left), plan and INDEX.md say `Complete` |
@@ -137,7 +137,7 @@ Its report says:
 and the description `Header and footer: Header`, then a new one with job `footer` and `Header and footer:
 Footer`. A half whose rows are all `Built` is skipped.
 
-## 2b. The build agent, one job at a time
+## 2b. Build agents: together when safe, one by one when not
 
 Every job goes to a new **`flux:section-builder`**, which starts with a clean memory, does that one job,
 records it and reports back. This keeps the last section as sharp as the first, however long the page.
@@ -147,10 +147,67 @@ records it and reports back. This keeps the last section as sharp as the first, 
 http://localhost:3000/`. If it does not answer, start `pnpm dev` in the background and wait for 200. Stop it
 at the end of the run (only the one you started).
 
-**For each job, top to bottom:**
+**Before each round, decide by yourself. Never ask the user which way to run.**
 
-1. Start **one** and wait for it. Never two at once (they share the seed script, `RenderBlocks.tsx`,
-   `pageBlocks.ts`, the migrations and the plan), and never in the background.
+Take the next rows with status `To do`, top to bottom. Two rows may run together only when
+ALL of these are true:
+
+1. Each has a different block (BLOCKS.md). A `Reuse`, `Variant` or `Custom class` row never
+   runs beside the row that builds or changes the same block.
+2. Neither is `Blocked`, and neither waits on an answer from the user.
+3. Both jobs are `section`. The jobs `header`, `footer`, `fix` and `finish` always run alone.
+4. The site already has its section base (`src/blocks/pageBlocks.ts` and
+   `src/components/blocks/RenderBlocks.tsx` exist: the site's first section always runs alone), and
+   the plan is in parts (the folder `pages/<slug>/` exists: a one-file plan runs one by one).
+
+All true: start both build agents in ONE message, so they run at the same time (at most 2).
+Any one false, or only one row left: start one agent and wait for it, as before.
+
+**The rule behind it:** agents run together only while each one writes in its own section's
+files. Only ONE agent at a time writes the shared files: `pageBlocks.ts`, `RenderBlocks.tsx`,
+the seed script, the migrations, `payload-types.ts`, the shared stylesheets (`@theme` and the
+shared CSS files), the plan's overview, INDEX.md, BLOCKS.md, RULES-ADJUSTMENTS.md and the
+lessons inbox (`~/.claude/flux-kit/LESSONS-INBOX.md`). In a round, you are the one who writes
+the lessons: the agents report them and you add them.
+
+**A round of two:**
+
+1. **Build apart:** give both agents the input in step 2 below, plus **Round: together with
+   `<the other section>`**. Each builds its own block, component and CSS, and writes what it
+   needs in the shared files under `## Join` in its section's file. It touches no shared file,
+   and reports `STATUS: ready to join`.
+2. **Join once:** when both have reported, start one build agent with job `join` and the
+   description `<Page>: join <section> + <section>`. Give it the guide folder, the page, and the
+   path of each section's file that is `ready to join`. It adds both blocks to the shared files,
+   makes one migration for the round, and runs the seed. It reports `STATUS: joined`. A section
+   that reported `BLOCKED` is left out (only one section left to join: the join still runs, for
+   that one).
+3. **Check apart:** continue the same two agents, both in ONE message, and tell them the join is
+   done. Your message to each one also holds, under a line `Lessons from this round`, the whole text
+   of every lesson the OTHER agent or the join agent reported in this round (none: leave the line
+   out). Each proves its own section against Figma at every width and fixes only its own files. A
+   screenshot broken by a file that is not theirs: they wait 20 seconds and try again, up to 3
+   times, and never fix that file.
+   - One reports `STATUS: join again` (it needs one more change in a shared file, such as a field
+     it missed): wait for the other agent's report first, then start a `join` agent for that
+     section's file alone, then continue the agent that asked, again with `Lessons from this round`
+     (every lesson reported in the round since its last message that is not its own).
+4. **Records:** each agent writes its own section's file. You write the Status in the overview,
+   INDEX.md and BLOCKS.md (as its header says), from each report: `Built (<date>)`, or
+   `Blocked (<date>): <the question>`. A report names a rule adjustment: you add its `RA-n` entry
+   to `docs/build-kit/RULES-ADJUSTMENTS.md`, with the text the report gives.
+   - **Lessons:** a report's `LESSONS-NEW` line holds a draft: add it at the end of
+     `~/.claude/flux-kit/LESSONS-INBOX.md` as soon as you read that report, before you start or
+     continue any agent. Keep the inbox's format (`${CLAUDE_PLUGIN_ROOT}/lessons/README.md` → "Drafts")
+     and the agent's words; make the folder and the file if they are not there. Several drafts: one
+     after the other. Agents working alone write their own, as before.
+
+The user said "one by one" for this run: follow that, and run every job alone.
+
+**For each job** (alone, or one of a round), never in the background:
+
+1. Alone: start **one** and wait for it. A round: as above. Never more than two at once, and never
+   two that are not a round.
 2. Give it:
    - **Job:** `section`, `header`, `footer`, `fix` or `finish`
    - **Guide folder:** `${CLAUDE_PLUGIN_ROOT}/guide`
@@ -165,11 +222,12 @@ at the end of the run (only the one you started).
    - **Shared files** it will touch, and the blocks already built on this page
    - **Answers:** what the user decided about an earlier question
 3. Read its report:
-   - `STATUS: built`: check that the plan row in the overview (and INDEX.md) says so, and that each of its
+   - `STATUS: built`: check that the plan row in the overview (and INDEX.md) says so (in a round you write
+     them yourself, see "Records" above), and that each of its
      LEFT-DIFFERENCES is in the section's record too (`## Record` in its file; a one-file plan: on that row). Tell the user in one line: "Events built (1440 ✓, 393 ✓)". Keep its
      LEFT-DIFFERENCES, REAL-CONTENT and RULE-ADJUSTMENTS for the hand-over.
    - `STATUS: blocked`: check that the plan row says `Blocked (<date>): <the question>` (the question must
-     be in the file, not only in this chat), and go on with the next rows that don't depend on it.
+     be in the file, not only in this chat; in a round you write it), and go on with the next rows that don't depend on it.
      When no other row can go on, ask all the open questions together. With the answer, start a
      **new** build agent for that row and add the answer to its input. A report that only says the site
      does not answer is not this case: see "The local site is yours".
@@ -182,7 +240,8 @@ at the end of the run (only the one you started).
    link** go to the animation agent now, before the next section: follow
    `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 3 and 4, for these rows only, with the
    description `<Page>: <section> motion`. The build agent has finished, so still only one agent edits
-   files.
+   files. After a round of two: once both sections are `Built`, one animation agent for the first
+   section, then one for the second. Animation agents never run two at once.
    - Rows with **no** video or website link wait for stage 5, as do rows for the whole page (loader,
      smooth scroll, header on scroll) and the rows in header-footer.md.
    - The animation agent reports a question: check that its row says `Asked` with the question, and go on
@@ -193,7 +252,8 @@ The last job of a page is `finish`, with the description `<Page>: finish the pag
 
 ## 2c. Animation and QA
 
-**One agent that edits files at a time**, in this order: build agents, then animation, then QA.
+**One agent that edits files at a time** (the only exception is a round of two build agents, 2b), in this
+order: build agents, then animation, then QA.
 
 - **Stage 5:** follow `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 1 to 4, for every
   row still `To do`, in the overview and in every section's file (what 2b step 4 did not already give to the animation agent). The rows in header-footer.md go to an agent of their own, with the page

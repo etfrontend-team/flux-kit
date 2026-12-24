@@ -24,7 +24,8 @@ live in `docs/build-kit/`.
   five boxes in its Checklist are ticked, and the Figma file being built is in its Sources
   (see FIGMA-TOKENS.md → "The gate").
 - Build everything with COMPONENT-GUIDE.md (it says which of its parts holds what); `/flux:build-page`, `/flux:build-section` and `/flux:fix-section`
-  hand the header, the footer and each section to the build agent (`section-builder`), one at a time.
+  hand the header, the footer and each section to the build agent (`section-builder`): one at a time, or two
+  sections together when `/flux:build-page` → "2b" says it is safe.
 - Page builds resume from `docs/build-kit/pages/<slug>.md`; mark each section's Status there when built.
   A plan is in parts: that file is the overview, and each section has a small file of its own in
   `pages/<slug>/` (PLAN-FILES.md says what is where). An agent reads the overview and its own section's

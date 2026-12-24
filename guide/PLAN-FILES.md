@@ -46,6 +46,9 @@ It holds what the whole page shares, and nothing that only one section needs. Ke
   (`Rows in the overview that apply here: N7, N12`).
 - `## Responsive decisions` (P2b): this section's row.
 - Behaviour, accessibility, files, seed, assumptions and risks that are about this section only.
+- `## Join`: only for a section built at the same time as another one. What it needs in the shared files
+  (the block list, `RenderBlocks.tsx`, the seed script), ready to paste. The build agent writes it, the join
+  agent reads it. It stays in the file afterwards as a record.
 - `## Record`: dated lines, newest last: a difference that could not be removed (the numbers and why),
   each fix (what was wrong, what changed), each QA.
 
@@ -87,6 +90,7 @@ one-file plan passes as it is.
 | The manager (the main chat) | The overview. A section's file only to check a record an agent reported |
 | The plan agent | Writes the overview, then each section's file as soon as that section is planned |
 | The build agent, for one section | The overview and that section's file. No other section's file |
+| The build agent, joining two sections | `## Join` in each of the two sections' files |
 | The build agent, for the header or the footer | `pages/header-footer.md` and its own half's file |
 | The build agent, finishing a page | The overview, and the notes tables of every section file (the `grep` above) |
 | The animation agent, the motion checker | The overview and the file of each section its rows are in |

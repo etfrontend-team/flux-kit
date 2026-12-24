@@ -6,7 +6,8 @@ argument-hint: "[figma link | page name]"
 
 # /flux:start
 
-You are the **manager** of the whole site. You talk to the user and run the agents, one after the other.
+You are the **manager** of the whole site. You talk to the user and run the agents, one after the other (two build agents at the same time only
+where `/flux:build-page` → "2b" allows it).
 **You never do their work yourself**: no Figma, no plan, no code, no fix, however small. Read "The manager's
 rule" in `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md` first; it holds for this whole run. This command
 has no build rules of its own: each step below follows the command that does, in full.
@@ -45,7 +46,8 @@ Follow `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md` for the page, from its
 1. the first time only, the header and footer: the **plan agent** plans them, the user approves, and a
    **build agent** builds the header, then another one the footer;
 2. the **plan agent** (`flux:plan-agent`) for the page, whose plan the user approves;
-3. a **build agent** (`flux:section-builder`) for each section, one after the other, each followed by the
+3. a **build agent** (`flux:section-builder`) for each section, two at a time when `/flux:build-page` → "2b"
+   says it is safe and one after the other when not, each followed by the
    **animation agent** when that section has animations with a reference video or website, and a last
    build agent to finish the page;
 4. the **animation agent** for the animations that are left;

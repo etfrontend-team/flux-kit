@@ -340,6 +340,25 @@ function isSiteWork(s, e) {
   return tool === 'Bash' && /(^|[;&|\n(])\s*pnpm\s/.test(String(input.command ?? '').split('<<')[0])
 }
 
+/**
+ * The job Claude Code itself saved for an agent when it started (a small file named after the agent's ID),
+ * or ''. Two agents of the same kind started in the same second can only be told apart by this: their
+ * hooks arrive in any order, so "the first one waiting" may be the other agent's job.
+ */
+function savedJob(e) {
+  const id = String(e.agent_id ?? '')
+  if (!/^[\w-]+$/.test(id)) return ''
+  const session = String(e.transcript_path ?? ''), own = String(e.agent_transcript_path ?? '')
+  const folders = [session && path.join(session.replace(/\.jsonl$/, ''), 'subagents'), own && path.dirname(own), session && path.dirname(session)]
+  for (const folder of folders.filter(Boolean)) {
+    try {
+      const job = JSON.parse(fs.readFileSync(path.join(folder, `agent-${id}.meta.json`), 'utf8')).description
+      if (job) return clip(job, 80)
+    } catch {}
+  }
+  return ''
+}
+
 /** Returns false for an event that is not about building the site. */
 function handle(s, e) {
   // The hooks run in every chat of this project. Only the chat that typed a kit command last is the
@@ -352,6 +371,12 @@ function handle(s, e) {
   const main = !e.agent_id
   const agent = e.agent_id && s.agents.find((a) => a.id === e.agent_id)
   const mine = (a) => a.session === e.session_id && !a.end
+  // A job given by the order of the hooks may belong to the agent started beside it: put it right as soon
+  // as Claude Code's own note for this agent can be read.
+  if (agent && !agent.sure) {
+    const job = savedJob(e)
+    if (job) Object.assign(agent, { job, sure: true })
+  }
   // why: the reason the manager is idle ('done' its message ended, 'paused' the work was stopped,
   // 'closed' the chat ended), so the page can say why nothing runs and what to do next.
   const manager = (state, text = '', why = '') => {
@@ -484,9 +509,12 @@ function handle(s, e) {
         Object.assign(agent, { start: NOW, seen: NOW, end: 0, result: '', doing: 'Continuing with your answer' })
         break
       }
-      const i = s.pending.findIndex((p) => p.type === type || !p.type)
+      const known = savedJob(e)
+      const fits = (p) => p.type === type || !p.type
+      let i = known ? s.pending.findIndex((p) => fits(p) && p.job === known) : -1
+      if (i < 0) i = s.pending.findIndex(fits)
       const from = i < 0 ? {} : s.pending.splice(i, 1)[0]
-      const a = { id: e.agent_id, type, name: nameOf(type), job: from.job || '', by: from.by || '', bg: Boolean(from.bg), session: e.session_id, start: NOW, seen: NOW, end: 0, doing: 'Getting ready', result: '' }
+      const a = { id: e.agent_id, type, name: nameOf(type), job: known || from.job || '', sure: Boolean(known), by: from.by || '', bg: Boolean(from.bg), session: e.session_id, start: NOW, seen: NOW, end: 0, doing: 'Getting ready', result: '' }
       s.agents.push(a)
       say(s, a.name, `Started${taskOf(a)}`, 'start')
       // Its end arrived before its start (hooks run side by side): it is over already.

@@ -48,6 +48,10 @@ computer:** every agent reads the inbox before it starts and follows each entry 
 `In the kit`, so nobody has to approve it first. Because projects of different clients share the file, a
 draft never names a client. Reaching the kit, and so every other computer, is a second step (below).
 
+**One writer at a time.** Two build agents working at the same time, and the agent that joins their work, do
+not write the inbox: each puts its draft in its report, whole, and the manager adds it. An agent working
+alone writes its own.
+
 Every agent reads the whole inbox before it starts, so it must stay short. With 15 or more entries still
 marked `Draft`, the manager says so at the hand-over and points to `/flux:learn`, which sorts them.
 

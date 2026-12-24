@@ -57,7 +57,7 @@ The kit then works through these steps in order:
 | 3. Page map | Lists every page and its Figma frames | Check the page names and addresses |
 | 4. Header and footer | Plans them, then builds them, once for the whole site | Approve the plan |
 | 5. Plan a page | Writes the page's sections and the designer's notes into a plan | Approve the plan |
-| 6. Build the page | Builds the sections one by one and compares each with Figma at every screen width | Nothing, unless it asks |
+| 6. Build the page | Builds the sections, two at a time when they do not share files and one by one when they do, and compares each with Figma at every screen width | Nothing, unless it asks |
 | 7. Animations | Measures the designer's reference video or website and rebuilds the same motion. A section with a reference gets its animation right after it is built | Nothing, unless it asks |
 | 8. QA | Checker agents look for problems, the QA agent fixes them and writes a report | Read the short summary |
 | 9. Next page | Marks the page Complete, then does steps 5 to 8 for the next page | Approve the next plan |
