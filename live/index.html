@@ -406,9 +406,17 @@ h1,#side h2,#count,.clock,.n:not(.sec) .box b{font-family:var(--round)}
 #flow:not(.drag) .n .box:active{transform:translateY(2px);--lift:2px}
 .btn{box-shadow:0 2px 0 var(--line);transition:transform .12s ease,box-shadow .12s ease}.btn:active{transform:translateY(2px);box-shadow:none}
 /* The walker stands on the progress bar where the finished pages end */
-#track{position:relative;padding-top:20px}
-#walker{position:absolute;top:-4px;width:26px;height:26px;margin-left:-13px;color:var(--soft);transition:left 1s cubic-bezier(.34,1.35,.64,1)}
-#walker.go .bot svg{animation:b-waddle .5s ease-in-out infinite}
+#track{position:relative;padding-top:38px}
+/* The whole robot, with its feet on the bar. It waddles towards the flag and kicks up dust while the work goes on. */
+#walker{position:absolute;top:5px;width:32px;height:37px;margin-left:-16px;color:var(--soft);transition:left 1s cubic-bezier(.34,1.35,.64,1)}
+#walker .bot,#walker svg{display:block;width:100%;height:100%}#walker .shadow{display:none}
+#walker.go .bot svg{transform-origin:50% 90%;animation:b-waddle .5s ease-in-out infinite}
+#walker::before,#walker::after{content:"";position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%;background:var(--soft);opacity:0}
+#walker::before{left:0}#walker::after{left:5px}
+#walker.go::before{animation:puff .5s ease-out infinite}#walker.go::after{animation:puff .5s ease-out .25s infinite}
+/* The flag at the end of the bar: where the last page is done */
+#track::before{content:"";position:absolute;right:1px;bottom:8px;width:2px;height:18px;border-radius:1px;background:var(--soft)}
+#track::after{content:"";position:absolute;right:3px;bottom:17px;border:5px solid transparent;border-left:9px solid var(--done);border-right:0;transform-origin:0 50%;animation:flag 1.2s ease-in-out infinite}
 .who{display:flex;align-items:center;gap:12px}.pic{flex:none;width:72px;height:84px;margin:-6px 0 -2px -6px}
 #toast .bot{width:38px;height:38px;flex:none;border-radius:11px;overflow:hidden;background:color-mix(in srgb,var(--c) 24%,transparent)}
 #count.bump{animation:bump .5s cubic-bezier(.34,1.56,.64,1)}
@@ -475,6 +483,8 @@ h1,#side h2,#count,.clock,.n:not(.sec) .box b{font-family:var(--round)}
 @keyframes b-jump{40%{transform:translateY(-8px) scale(.96,1.06)}70%{transform:scale(1.06,.94)}}
 @keyframes b-waddle{0%,100%{transform:rotate(-7deg)}50%{transform:translateY(-2px) rotate(7deg)}}
 @keyframes bump{40%{transform:scale(1.25)}}
+@keyframes puff{0%{opacity:.7;transform:none}100%{opacity:0;transform:translate(-9px,-5px) scale(1.7)}}
+@keyframes flag{50%{transform:skewY(-10deg) scaleX(.85)}}
 @keyframes pulse{50%{opacity:.25}}
 @keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--work) 60%,transparent)}75%,100%{box-shadow:0 0 0 12px transparent}}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -669,7 +679,16 @@ const kidsOf = (a) => running().filter((b) => b.by === a.id)
 const seen = (a) => Math.max(a.seen || a.start, ...kidsOf(a).map(seen))
 const silent = () => Date.now() - S.updated > QUIET
 const stale = (a) => silent() || Date.now() - seen(a) > QUIET
-const waitsFor = (kids) => `Waiting for ${kids.length > 1 ? `${kids.length} ${kids.every((k) => HELPERS[TYPE[k.type]]) ? 'checkers' : 'helpers'}` : nameOf(kids[0]).replace('Helper agent', 'a helper')}`
+const cap = (t) => t.replace(/^[a-z]/, (c) => c.toUpperCase())
+/** What an agent waits for. Given the agent too, it counts the helpers that have finished: "2 of 8 checkers done". */
+const waitsFor = (kids, a) => {
+  const all = a ? S.agents.filter((b) => b.by === a.id) : kids, done = all.filter((b) => b.end).length
+  const word = all.every((k) => HELPERS[TYPE[k.type]]) ? 'checkers' : 'helpers'
+  if (done && all.length > 1) return `${done} of ${all.length} ${word} done`
+  return `Waiting for ${kids.length > 1 ? `${kids.length} ${word}` : nameOf(kids[0]).replace('Helper agent', 'a helper')}`
+}
+/** The tasks of a checker in this round: the ones that run, and the ones that finished while the agent they work for still runs. */
+const roundOf = (k, p) => agentsAt(k, p).filter((a) => !a.end || (a.result !== 'stopped' && running().some((b) => b.id === a.by)))
 const mins = (t) => since(t).replace(/ \d+ s$/, '')
 const tops = () => running().filter((a) => !running().some((b) => b.id === a.by))
 const named = (name) => name && pages().find((p) => [p.name, p.path].some((v) => v && squash(v) === squash(name)))
@@ -745,10 +764,14 @@ function boxes(p) {
     if (run.length) {
       const kids = run.flatMap(kidsOf), old = run.every(stale)
       st = old ? 'quiet' : run.every((a) => kidsOf(a).length) ? 'wait' : 'work'
-      sub = old ? `No update for ${mins(Math.max(...run.map(seen)))}` : run.length > 1 ? `${run.length} tasks at the same time` : st === 'wait' ? waitsFor(kids) : run[0].doing || 'Thinking'
+      sub = old ? `No update for ${mins(Math.max(...run.map(seen)))}` : run.length > 1 ? `${run.length} tasks at once` : st === 'wait' ? waitsFor(kids, run[0]) : run[0].doing || 'Thinking'
     }
+    // A checker with several tasks says how many are finished. When all are, its box stays beside its agent with a tick.
+    const round = HELPERS[k] ? roundOf(k, p) : [], ended = round.filter((a) => a.end).length, fin = ended > 0 && !run.length
+    if (ended && run.length && st !== 'quiet') sub = `${ended} of ${round.length} tasks done`
+    if (fin) [st, sub] = ['done', round.length > 1 ? `All ${round.length} tasks finished` : 'Finished']
     if (ask === k) { st = S.needs.kind === 'stopped' ? 'fail' : 'ask'; sub = askWord() }
-    out[k] = { st, sub }
+    out[k] = { st, sub, fin }
   }
   // The first step still to do is the next one, unless something is busy already
   const first = CHAIN.slice(1).find((k) => out[k].st !== 'done')
@@ -768,8 +791,8 @@ function ofAgent(a, d) {
   d.steps = kids.length ? [] : steps
   if (a.end) d.facts.push(['Duration', took(a)], ['Ended', a.result === 'stopped' ? 'Stopped before it finished' : a.result === 'question' ? 'With a question for you' : 'Finished'])
   else if (stale(a)) Object.assign(d, { label: 'Last step', now: a.doing || 'Thinking', since: 0 }), d.facts.push(['Last update', `${mins(seen(a))} ago. It may have stopped: check the chat.`])
-  else Object.assign(d, { label: 'Current step', now: kids.length ? waitsFor(kids) : a.doing || 'Thinking', since: a.start })
-  for (const k of kids) d.facts.push([esc(nameOf(k)), esc(k.doing || 'Thinking')])
+  else Object.assign(d, { label: 'Current step', now: kids.length ? waitsFor(kids, a) : a.doing || 'Thinking', since: a.start })
+  for (const k of S.agents.filter((b) => b.by === a.id && (!b.end || !a.end))) d.facts.push([esc(nameOf(k)), `<b>${esc(cap(job(k).thing))}</b><br>${esc(k.end ? (k.result === 'stopped' ? WORD.halt : 'Finished') : k.doing || 'Thinking')}`])
   return d
 }
 
@@ -815,12 +838,12 @@ function details(p, key, all) {
     Object.assign(d, { label: on ? 'Current step' : 'Status', now: on ? S.manager.doing || 'Thinking' : d.st === 'rest' && p !== livePage() ? 'Working on another page' : say.title, since: on ? S.manager.since : 0, steps: on || d.st === 'quiet' ? S.manager.steps || [] : [] })
     if (!on && say.sub) d.what = say.sub
     if (S.command) d.facts.push(['Command', `<code>/flux:${esc(`${S.command.name} ${S.command.args || ''}`.trim())}</code>`], ['Started', clock(S.command.start)])
-    for (const a of tops()) d.facts.push([esc(nameOf(a)), esc(kidsOf(a).length ? waitsFor(kidsOf(a)) : a.doing || 'Thinking')])
+    for (const a of tops()) d.facts.push([esc(nameOf(a)), esc(kidsOf(a).length ? waitsFor(kidsOf(a), a) : a.doing || 'Thinking')])
     if (last) d.facts.push(['Last finished', `${esc(nameOf(last))}${last.job ? `: ${esc(job(last).thing)}` : ''}, ${clock(last.end)}`])
     if (d.st === 'rest' && S.manager.state === 'idle') d.facts.push(['To continue', '<code>/flux:start</code>'])
   } else if (live.length > 1) {
     Object.assign(d, { label: 'Current step', now: `${live.length} tasks at the same time`, since: Math.min(...live.map((a) => a.start)) })
-    for (const a of live) d.facts.push([esc(job(a).thing), esc(a.doing || 'Thinking')])
+    for (const a of HELPERS[key] ? roundOf(key, p) : live) d.facts.push([esc(cap(job(a).thing)), esc(a.end ? 'Finished' : a.doing || 'Thinking')])
   } else {
     const left = secs.find((s) => s.status !== 'built')
     const wait = {
@@ -831,7 +854,7 @@ function details(p, key, all) {
       qa: ['Starts when', isDone('build', p) && (isDone('anim', p) || !m?.total) ? `${BOX.manager[0]} starts it` : 'The animations are done'],
     }
     const done = { plan: secs.length && !shared(p) ? `${secs.length} sections planned` : 'The plan is ready', setup: `${setupParts().got} of ${setupParts().total} steps are done`, build: secs.length ? `${built(p)} of ${secs.length} sections built` : 'Built', anim: m?.total ? `${m.done} of ${m.total} animations done` : 'No animations in the plan', qa: 'The page passed all checks' };
-    [d.label, d.now] = d.st === 'done' ? ['Result', done[key] || 'Nothing left to fix'] : d.st === 'halt' ? ['Status', 'Stopped before it finished'] : wait[key] || ['Starts when', `${BOX[HELPERS[key]][0]} asks for a check`]
+    [d.label, d.now] = d.st === 'done' ? ['Result', all[key]?.fin ? `Check finished. ${BOX[HELPERS[key]][0]} has its list.` : done[key] || 'Nothing left to fix'] : d.st === 'halt' ? ['Status', 'Stopped before it finished'] : wait[key] || ['Starts when', `${BOX[HELPERS[key]][0]} asks for a check`]
     if ((key === 'plan' && d.st === 'todo') || d.st === 'halt') d.facts.push(['To continue', p ? start : '<code>/flux:start</code>'])
     if (key === 'build') d.list = shared(p) ? sections(common()) : secs
     ofAgent(live[0] || runs[runs.length - 1], d)
@@ -894,7 +917,7 @@ function status() {
     return { tone: 'ask', word: 'Waiting for you', title: 'Waiting for your answer', sub: `${who} has a question. Reply in the chat and the work goes on.` }
   }
   if ((top.length || S.manager.state === 'working') && (top.length ? top.every(stale) : silent())) return { tone: 'quiet', word: 'No update', title: `No update for ${mins(S.updated)}`, sub: 'The work may have stopped. Check the chat. If it stopped, type /flux:start to continue.' }
-  if (top.length === 1) { const a = top[0], kids = kidsOf(a); return { tone: 'work', word: WORD.work, title: `${nameOf(a)} ${(SAYS[a.type] || (() => 'is working'))(job(a))}`, sub: kids.length ? waitsFor(kids) : a.doing || '' } }
+  if (top.length === 1) { const a = top[0], kids = kidsOf(a); return { tone: 'work', word: WORD.work, title: `${nameOf(a)} ${(SAYS[a.type] || (() => 'is working'))(job(a))}`, sub: kids.length ? waitsFor(kids, a) : a.doing || '' } }
   if (top.length) return { tone: 'work', word: WORD.work, title: `${top.length} agents are working`, sub: [...new Set(top.map(nameOf))].join(', ') }
   if (S.manager.state === 'working') {
     const last = lastEnded(), fresh = last && last.end >= S.manager.since
@@ -981,9 +1004,9 @@ function list(p) {
   if (counted !== null && n('done') > counted) { party(0, innerHeight, 80, 1); party(innerWidth, innerHeight, 80, -1); chime('big') }
   count(n('done'))
   const walker = $('walker'), mood = S.needs ? 'ask' : busy ? 'busy' : all.length && n('done') === all.length ? 'happy' : 'sleep'
-  if (walker.dataset.mood !== mood) { walker.dataset.mood = mood; walker.innerHTML = bot('walker', { busy: 'working', happy: 'done' }[mood] || mood, true) }
+  if (walker.dataset.mood !== mood) { walker.dataset.mood = mood; walker.innerHTML = bot('walker', { busy: 'idle', happy: 'done' }[mood] || mood) }
   walker.className = mood === 'busy' ? 'go' : ''
-  walker.style.left = `clamp(11px,${all.length ? (n('done') / all.length) * 100 : 0}%,calc(100% - 11px))`
+  walker.style.left = `clamp(14px,${all.length ? (n('done') / all.length) * 100 : 0}%,calc(100% - 26px))`
   $('of').textContent = `of ${all.length} pages`
   const odd = S.progress.unread || [], learnt = S.progress.lessons || 0
   $('unread').hidden = !odd.length
@@ -1200,12 +1223,18 @@ function tree(p, all) {
   const out = [], idle = [], add = (k, by, kind, st, name, sub, more) => out.push({ k, by, kind, st, name, sub, ...more })
   add('manager', '', 'manager', all.manager.st, BOX.manager[0], all.manager.sub)
   for (const k of CHAIN.slice(1)) {
-    const on = ON.test(all[k].st), help = Object.keys(HELPERS).filter((h) => HELPERS[h] === k && ON.test(all[h].st))
+    const on = ON.test(all[k].st), help = Object.keys(HELPERS).filter((h) => HELPERS[h] === k && (ON.test(all[h].st) || all[h].fin))
     if (on) add(k, 'manager', 'agent', all[k].st, BOX[k][0], all[k].sub)
     else if (k !== 'setup' || all[k].st !== 'done') idle.push(k) // setup runs once: when it is done its box is not needed any more
     if (on && k === 'build') leaves(p, add)
-    if (on && (k === 'anim' || k === 'qa')) for (const x of spots(k, p)) add(`at:${k}:${x.n}`, k, 'sec', 'work', x.name, WORD.work, { n: x.no, pick: k })
-    for (const h of help) add(h, on ? k : 'manager', 'help', all[h].st, BOX[h][0], all[h].sub)
+    // While checkers run, their own rows say where the work is: a "Home page" box among them would look like one more checker
+    if (on && (k === 'anim' || k === 'qa') && !help.length) for (const x of spots(k, p)) add(`at:${k}:${x.n}`, k, 'sec', 'work', x.name, WORD.work, { n: x.no, pick: k })
+    for (const h of help) {
+      add(h, on ? k : 'manager', 'help', all[h].st, BOX[h][0], all[h].sub)
+      // One row for each task of the checker, named as the agent named it ("Sections 1 to 3"). The code checker's one task is the whole page.
+      const tasks = roundOf(h, p)
+      if (tasks.length > 1 || h !== 'ccheck') for (const a of tasks) add(`task:${a.id}`, h, 'sec', a.end ? 'done' : stale(a) ? 'todo' : 'work', cap(job(a).thing), '', { pick: h })
+    }
   }
   for (const k of idle) add(k, '', 'idle', all[k].st, BOX[k][0], all[k].sub, { next: all[k].next })
   return out
@@ -1309,7 +1338,7 @@ function drawNodes(key) {
     if (x.toggles) { box.dataset.fold = x.k; box.setAttribute('aria-expanded', x.open) }
     else { box.dataset.pick = x.pick || x.k; box.setAttribute('aria-pressed', key === x.k) }
     // Round button on the edge of a box that has a branch
-    const n = x.kind === 'agent' ? kids(x.k) : 0, shut = saved.folds[x.k]
+    const n = x.kind === 'agent' || x.kind === 'help' ? kids(x.k) : 0, shut = saved.folds[x.k]
     let f = el.querySelector('.fold')
     if (!n) f?.remove()
     else {
@@ -1320,7 +1349,7 @@ function drawNodes(key) {
   }
   for (const [k, el] of NODE) if (!seen.has(k)) { el.remove(); NODE.delete(k) }
 }
-const hiddenBy = (x) => Boolean(x.by && saved.folds[x.by])
+const hiddenBy = (x) => { for (let up = x.by; up; up = now.tree.find((n) => n.k === up)?.by) if (saved.folds[up]) return true; return false } // folded anywhere above it
 
 // ---------- The tree: where each box goes, plus how far you dragged it ----------
 
@@ -1358,7 +1387,7 @@ function branch(x, shownNodes, depth = 0) {
   return out
 }
 
-const COLUMN = [0, SIZE.manager[0] + STEP, SIZE.manager[0] + SIZE.agent[0] + STEP * 2]
+const COLUMN = [0, SIZE.manager[0] + STEP, SIZE.manager[0] + SIZE.agent[0] + STEP * 2, SIZE.manager[0] + SIZE.agent[0] + SIZE.help[0] + STEP * 3] // the last one: the tasks of a checker
 /** The tidy place of every box, and the place after your drags. A dragged box takes its branch along. */
 function arrange() {
   const list = now.tree.filter((x) => !hiddenBy(x)), home = {}, real = {}, parent = Object.fromEntries(list.map((x) => [x.k, x.by]))
