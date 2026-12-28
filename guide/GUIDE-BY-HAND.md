@@ -97,7 +97,7 @@ Follow COMPONENT-GUIDE.md (page mode, P5, Step 8b for each).
 Finish the page in docs/build-kit/pages/<slug>.md: P6 migration and P7 admin fill-in list.
 ```
 
-**Animations and behaviour** (after the sections; whenever the plan's notes table has
+**Animations and behaviour** (after the section they belong to, or after all sections for the ones of the whole page; whenever the plan's notes table has
 `animation` rows or the page has a loader/state frame)
 
 ```

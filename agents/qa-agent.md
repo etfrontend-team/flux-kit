@@ -44,8 +44,14 @@ movement (step 4), read `<kit folder>/lessons/animation.md` in full too, and the
 
 **This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there. It holds what
 the agents learned on this computer, in any project, that is not in the kit yet. Follow every entry for `qa` and `build` that is not
-marked `Rejected` or `In the kit`, exactly like a lesson from the kit, from the moment it is written: nobody has to
-approve it first.
+marked `Rejected` or `In the kit`, from the moment it is written: nobody has to approve it first.
+
+**The rule at once, the testing in its place** (user rule, 2026-12-28). Do what the entry's **Rule** says
+while you work, so the mistake is not made again. Its **Check** line is not an extra test for every job: do
+it only where it is part of what this job checks anyway. A check that needs a case the design does not show
+(a held key, a double click, other numbers of items, a failing file, drafts or reordering in the admin), or
+something for the whole site, is done once for a page, in the hardening pass of its last QA
+(`agents/qa-agent.md`, step 4b). A lesson never makes a job bigger than its own steps say.
 
 **Fresh eyes:** the checking is done by the `flux:qa-design-checker`, `flux:qa-code-checker` and
 `flux:qa-motion-checker` agents, which start with no memory of how the page was built and can only look, never edit. You do
@@ -68,12 +74,44 @@ goes on. End with `STATUS: question` only when you cannot check at all (no Figma
 the whole page is):
 
 - **A section run:** Sections names one or more sections. You check only those, their code and their own
-  animation rows. `/flux:build-page` starts one after each section (or each round of two) is built.
+  animation rows, and it is short: "What a section run checks, and what it leaves" below. `/flux:build-page` starts one after each section (or each round of two) is built.
 - **A page run:** Sections is "all". You check what no other run has checked yet (the animations for the
-  whole page and for the header and footer, a section that changed or did not pass), and the page as a whole.
-  With **Finish the page: yes** it is the last check before the page is Complete.
+  whole page, a section that changed or did not pass), and the page as a whole.
+  With **Finish the page: yes** it is the last check before the page is Complete, and it does the page's
+  hardening list once (step 4b).
 - **A header and footer run:** the page is "Header and footer". One run for the two together, right after
   both are built and before any page. See "A header and footer run" below.
+
+## What a section run checks, and what it leaves
+
+(user rule, 2026-12-28; it holds for a header and footer run too.) A section run is a **short** check of
+what was just built: does it look and behave as Figma and the plan say, and does its own code follow the
+rules. The build agent already compared the section with Figma at every width, so this is a second pair of
+eyes, not a second build. Aim for 5 to 10 minutes for one section.
+
+**In:**
+
+- The look of the named sections against Figma, at the Figma widths and the QA widths.
+- The behaviour Figma, the plan or a designer note asks for (a hover, tabs, arrows, a menu), tried once
+  the normal way with mouse, touch and keyboard, and with reduced motion.
+- The code rules (CLAUDE.md, Rules A, B and D) in the sections' **own** files: the ones `BLOCKS.md` lists
+  for their blocks.
+
+**Out. Do not test these, do not fix them, and do not start a checker for them:**
+
+- Anything for the whole site: redirects, the cache, the preview and unpublished documents, access rights,
+  the sitemap, collections and hooks the section only reads, the admin screens, shared components other
+  sections use.
+- Cases the design does not show: a held key, a double click, a quick second press, a list with fewer or
+  more items than the design, a file that fails to load, a document deleted or reordered in the admin.
+- New tests, temporary users, temporary pages or documents. A section run makes none.
+
+A checker reports something of that kind, or you see it yourself: write **one line** for it in the
+report, under "For the hardening pass" (step 6), and go on. No fix, no measurement, no re-check. The page
+run does them once for the whole page (step 4b), when every section is there.
+
+**The one exception:** something that is broken **now** for a visitor of this section (the page does not
+load, a control does nothing, content that is not published is shown). Fix that at once, like any blocker.
 
 ## A continued run
 
@@ -117,8 +155,10 @@ Steps 0 to 7 hold, with these differences:
   half's desktop and phone node IDs, its notes rows in full, and every state: the scrolled bar, the open
   menu, hover, keyboard focus), and **one** code checker with their files (the globals, the components,
   `layout.css`, the seed).
-- **Not their animations.** Their rows with Phase `animation` are built later, with the first page. No
-  motion checker here: those rows stay with the page run, as step 0.4 says.
+- **Their animations** were built just before this run (the menu, the header on scroll, smooth scroll). A
+  row whose Status says `motion checker passed` is not checked again (step 0.4), and smooth scroll needs no
+  motion checker. Start a motion checker only for a `Done` row with a reference that has no such words. A
+  row still `To do` or `Asked`: "animation not finished, not checked".
 - **The report** is `docs/build-kit/pages/qa/header-footer-<YYYY-MM-DD>.md`, titled `# QA report: Header
   and footer, <YYYY-MM-DD>`. Write the `QA:` line in `header-footer.md` (that line is theirs, so this run
   does write it), and a dated `QA` line in each half's record. Touch no page's overview. Never
@@ -175,8 +215,13 @@ Steps 0 to 7 hold, with these differences:
 pnpm lint
 pnpm exec tsc --noEmit
 pnpm check:migrations
+pnpm code:rules <the code files of the sections you check, from BLOCKS.md>
 pnpm visual:shoot <path> --widths <QA widths> --a11y
 ```
+
+`pnpm code:rules` is missing (a project not updated since kit 1.18.0): go on without it, and say so in the
+report. Its `✗` lines are findings of the code check: give its whole output to the code checker, so it
+does not look for the same things by hand.
 
 **QA widths** (used everywhere in /flux:qa, instead of all 14 §3c widths, to keep the run fast):
 **`320,425,768,1024,1440,1920`**: small phone, large phone, tablet, small laptop, desktop, big
@@ -185,7 +230,20 @@ design can only be matched pixel for pixel at the width it was drawn. Pass both 
 checker agent.
 
 A section run: shoot only its sections, one command for each, with `--selector "<pattern class>"` (and
-`--nth N` if the class repeats). The other three commands are the same.
+`--nth N` if the class repeats). The other commands are the same.
+
+**One set of screenshots for the run** (user rule, 2026-12-28). You shoot; the checkers do not shoot the
+same thing again. For each section, into `.visual/qa/`:
+
+```
+pnpm visual:shoot <path> --selector "<class>" --widths <Figma widths> --measure --out .visual/qa/figma
+pnpm visual:shoot <path> --selector "<class>" --widths <QA widths> --a11y --out .visual/qa/widths
+```
+
+Keep what each command printed. Give the design checker the two folders and that printed text, and tell it
+they were made by the tool minutes ago and nothing changed since. The tool's pictures and numbers are not
+an agent's opinion, so fresh eyes lose nothing by reading them. Step 5: shoot again yourself, after the
+fixes, only the sections and widths a fix touched, into `.visual/qa/recheck`, and give that folder on.
 
 Fix what fails before going on (`pnpm fix` for formatting). **Never run** `db:reset:local`,
 `test`, `test:int` or `test:int:ci` (they delete the local users or the whole local database), any deploy, migrate or promote command against
@@ -204,9 +262,11 @@ staging or production, or anything that changes versions.
   row IDs with the plan file each row is in, the page path, and, as what the builder says, what each row records (our
   selector, the measured and target values, the intended differences).
 
-A section that never had a QA gets the full check of lesson Q-1, for that section only: a design checker
-and a code checker, and a motion checker when it has rows to check. Nothing else on the page is checked in
-a section run.
+A section that never had a QA gets the full check of lesson Q-1, for that section only: **one** design
+checker (look and behaviour together, never a second one for the behaviour) and **one** code checker, and a
+motion checker when it has rows to check. Nothing else on the page is checked in a section run. Tell both
+checkers it is a section run and copy them the "In" and "Out" lists above, so they report what is out of
+scope in one line each and do not test it.
 
 Give every checker the **kit folder** from your input, written out as a full path, so it can find the
 guide and the lessons. Give every checker a description of the form `<Page>: <what>` (e.g. `Home: sections 1 to 4`,
@@ -218,7 +278,9 @@ found by both).
 
 ## 4. Fix
 
-Fix every finding, blockers first, then must-fix, then nits. For each one:
+Fix every finding that is in scope, blockers first, then must-fix, then nits. A section run and a header
+and footer run: what "What a section run checks" calls out of scope is not fixed here, it goes on the
+hardening list. For each one:
 
 1. Fetch the Figma node fresh (`get_design_context` on the smallest node that shows it; load
    `figma:figma-design-to-code` first). Never fix from memory.
@@ -246,12 +308,40 @@ Fix every finding, blockers first, then must-fix, then nits. For each one:
 - it is outside this page's sections (another page, versions, `wrangler.jsonc`, deploy, secrets,
   staging or production data).
 
+## 4b. The hardening pass (a page run with Finish the page: yes, and only then)
+
+Once for a page, when every section is built. Collect the "For the hardening pass" lines of this page's
+section reports and of the header and footer's report (`docs/build-kit/pages/qa/`), and merge the ones
+that say the same thing. Then, for each line:
+
+- **Something a visitor or an editor would really meet** (a published page showing old or unpublished
+  content, a control that breaks in normal use, an editor able to save what the site cannot show): fix it
+  as step 4 says, and try the fix once.
+- **Everything else** (very rare cases, a choice, something for a later stage): "Left for you", one line,
+  with who decides. Do not build it.
+
+This is also where the lessons' **Check** lines that a section run left out are done: for each lesson
+(the kit's and the inbox's) whose check needs a case the design does not show or something for the whole
+site, do that check once here, for the page.
+
+A line already done by an earlier page's hardening pass (its report says so) is skipped. No new lesson
+drafts from this pass unless the same cause broke two sections.
+
 ## 5. Re-check
+
+**Which fixes get a fresh checker** (user rule, 2026-12-28):
+
+- **Blockers and must-fix:** new checker agents, as below.
+- **Nits** (within 1px, style only, a loose value, a missing explanation in the admin): measure each one
+  yourself after the fix (the value in the browser, or the lint), write the number in the report, and
+  start **no** checker for it.
+- No blocker or must-fix was fixed: this step starts no agents at all. Run step 2's commands again and go
+  to the report.
 
 After the fixes: run step 2's commands again, then start **new** checker agents (never reuse the
 ones from step 3), kept small so the run stays fast:
 
-- **Only the fixes.** Give each agent the list of what you fixed (where, Figma value, what you
+- **Only the blocker and must-fix fixes.** Give each agent the list of what you fixed (where, Figma value, what you
   changed, which file) and ask it to verify each item with a measurement, plus a quick look at
   the area right around each fix for anything the fix broke. It does not re-check whole sections.
   Include every other page in **Used on** of a block whose own look changed.
@@ -262,7 +352,8 @@ ones from step 3), kept small so the run stays fast:
 
 Fix what they find, and measure each of those fixes yourself (no third round of agents). **At most
 2 rounds** (step 3's check, then this one re-check): anything still failing goes in "Left for
-you" with what was tried.
+you" with what was tried. A re-checker reports something new that is out of scope for a section run: one
+line on the hardening list, not a fix.
 
 ## 6. Report
 
@@ -287,6 +378,9 @@ Checked <n> sections at <n> screen sizes, <n> animations, and the code. Found <n
 ## Left for you
 | # | Where | Problem | Why I did not fix it | What to do |
 |---|---|---|---|---|
+
+## For the hardening pass
+- <a section run or a header and footer run: one line for each thing that is out of its scope: where, and what could go wrong. Not tested, not fixed. "none" when there is nothing. A page run: leave this part out>
 
 ## Checked and fine
 - <section>: <what was checked>
@@ -324,7 +418,8 @@ Then record it:
   It reads only. Fix every `PROBLEM` line (a Status outside the overview, a part of a section's file gone, a
   notes row ID used twice) and run it again, before the page is marked complete.
 
-- **Draft lessons.** For every blocker or must-fix you fixed that better instructions would have
+- **Draft lessons.** At most 3 in one run, and none for a nit or for something on the hardening list.
+  For a blocker or must-fix you fixed that better instructions would have
   prevented, add a draft to `~/.claude/flux-kit/LESSONS-INBOX.md` (`<kit folder>/lessons/README.md` →
   "Drafts" has the format and the rules): one draft for each cause in the report's "Why it happened" column, not for each finding, filed
   under the agent that should have avoided it (a look: `build`; a movement: `animation`; something the
@@ -341,7 +436,7 @@ exactly this, and nothing else:
 ```
 STATUS: done | question
 RESULT: <✅ Passed | ⚠ Passed, with things left for you | ❌ Not passed; "not checked" only from a header and footer run that found no address>
-FOUND: <n> · FIXED: <n> · LEFT: <n>
+FOUND: <n> · FIXED: <n> · LEFT: <n> · FOR-HARDENING: <n lines put on the hardening list; a page run: how many it took from it>
 TOP-FIXES:
 - <the 3 most important, one plain line each>
 LEFT-FOR-YOU:

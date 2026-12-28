@@ -35,6 +35,9 @@ No drafts and nothing from the user: say so in one line and stop.
 - **Rewrite it to follow the rules** in the README: a way of working with no fixed design value, an
   "Applies to" line, a "Check" line, no client or page name in the rule.
 - **Cannot be made general** (it is one design's decision, or a one-off): suggest rejecting it, and say why.
+- **Only adds a test to every later job** (a held key, a double click, a list with one item, a failing
+  file, drafts and reordering in the admin) and has no rule for how to build: suggest rejecting it, or
+  rewording it as a rule for the build agent. Its test is done once for a page, in the hardening pass.
 
 ## 3. Show them and ask
 

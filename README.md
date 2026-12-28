@@ -12,7 +12,7 @@ You install it once on your computer. Then it works in every project made from o
 - **You only decide.** You approve each plan and answer questions. The agents do the Figma reading, the code, the checks and the fixes.
 - **Built to match Figma.** A section counts as built only after it is compared with Figma at every design width and checked from 320 to 1920.
 - **Animations copy the reference.** The kit measures the designer's video or website and rebuilds the same motion in our own library, then proves it with numbers.
-- **It checks its own work.** Separate checker agents that did not build the page look for problems. The QA agent fixes them and writes a plain report.
+- **It checks its own work.** Two scripts compare every number with Figma and every file with the code rules. Separate checker agents that did not build the page look at what a script cannot judge. The QA agent fixes what they find and writes a plain report.
 - **Nothing is checked twice.** What already passed and has not changed is skipped, so later pages go faster.
 - **It never loses its place.** Every status, question and decision is saved in the project's files. Any new chat carries on from the same point.
 - **It learns from mistakes.** A corrected mistake becomes a lesson every agent reads. Lessons you approve reach the whole team.
@@ -55,11 +55,11 @@ The kit then works through these steps in order:
 | 1. Prepare the project | Adds its tools, its build rules (in `CLAUDE.md`) and the `docs/build-kit/` folder | Say if you want smooth scrolling |
 | 2. Read the design | Reads the colours, fonts, sizes, headings and buttons from Figma and writes them into the CSS | Say which Figma pages are the real design, and decide colours or sizes that are almost the same |
 | 3. Page map | Lists every page and its Figma frames | Check the page names and addresses |
-| 4. Header and footer | Plans them, builds them, then checks the two together, once for the whole site | Approve the plan |
+| 4. Header and footer | Plans them, builds the two at the same time, adds their animations, then checks the two together, once for the whole site | Approve the plan |
 | 5. Plan a page | Writes the page's sections and the designer's notes into a plan | Approve the plan |
-| 6. Build the page | Builds the sections, two at a time when they do not share files and one by one when they do, and compares each with Figma at every screen width | Nothing, unless it asks |
-| 7. Animations | Measures the designer's reference video or website and rebuilds the same motion. A section with a reference gets its animation right after it is built | Nothing, unless it asks |
-| 8. QA | Checker agents look for problems, the QA agent fixes them and writes a report. Each section is checked right after it is built, by one QA agent that goes from section to section; a last, short check covers the page as a whole | Read the short summary |
+| 6. Build the page | Builds the sections, two at a time when they do not share files and one by one when they do. Two scripts check each one in seconds (its numbers against Figma's, and its code against the rules), and it is compared with Figma at every screen width | Nothing, unless it asks |
+| 7. Animations | Measures the designer's reference video or website and rebuilds the same motion. Each section, and the header and footer, get their animations right after they are built | Nothing, unless it asks |
+| 8. QA | Checker agents look for problems, the QA agent fixes them and writes a report. Each section gets a short check right after it is built (its look against Figma and its own code), by one QA agent that goes from section to section; a last check covers the page as a whole and, once, the rarer cases the section checks wrote down | Read the short summary |
 | 9. Next page | Marks the page Complete, then does steps 5 to 8 for the next page | Approve the next plan |
 
 Steps 1 to 3 are the **setup**. They run once per project.
@@ -142,8 +142,8 @@ what you see on the live page and in the activity list:
 | Bolt | Build agent | Builds and fixes the sections |
 | Turbo | Animation agent | Adds the animations |
 | Radar | QA agent | Checks the page and fixes problems |
-| Pixel | Design checker | Compares the page with Figma for Radar |
-| Byte | Code checker | Checks the code against the rules for Radar |
+| Pixel | Design checker | Compares the page with Figma for Radar: what the compare script cannot judge (photo crops, overlays, hover, line breaks) |
+| Byte | Code checker | Checks the code against the rules for Radar: what the rules script cannot see |
 | Echo | Motion checker | Compares the animations with the reference |
 
 The names are only for people. The commands and the guides still use the role ("the QA agent").
@@ -156,7 +156,8 @@ When a mistake is corrected (by you, or by the QA agent), the agent writes a sho
 why, and what to do next time.
 
 1. **On your computer, at once.** The lesson is saved in `~/.claude/flux-kit/LESSONS-INBOX.md`. Every agent
-   reads it before it starts, in every Flux project on your computer. You do nothing.
+   reads it before it starts and follows its rule, in every Flux project on your computer. You do nothing.
+   The lesson's extra tests for rare cases are run once for a page, at its last check, not on every section.
 2. **For the team, when you choose.** Type `/flux:learn`. It shows you the lessons, and sends the ones you
    keep to the kit's GitHub repository as a pull request. Nothing is sent by itself. Do this when the
    kit tells you 15 or more lessons are waiting: the agents read all of them before every job.
@@ -175,6 +176,15 @@ A page plan is one short overview (`pages/home.md`) and one small file for each 
 (`pages/home/03-rooms.md`), so an agent that builds one section reads only that section. Plans made
 before version 1.14.0 are one file each, and keep working as they are. After every agent, a small script
 (`scripts/plan-check.mjs`) checks that nothing is missing from these files or saved in the wrong one.
+
+The kit also adds four tools to the project (in `scripts/`), which the agents run and you can run too:
+
+| Command | What it does |
+|---|---|
+| `pnpm visual:shoot` | Screenshots and measurements of a page or a section at every screen width |
+| `pnpm figma:compare` | Compares Figma's numbers for a section with the site's, and lists what differs |
+| `pnpm code:rules` | Checks section code against the build rules a pattern can prove |
+| `pnpm motion:probe` | Measures an animation on a reference site or on ours, and compares the two |
 
 **This folder is only on your computer. It is not in git**, so don't delete it.
 

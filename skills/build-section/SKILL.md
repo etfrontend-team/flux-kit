@@ -31,6 +31,11 @@ Same as `/flux:build-page` step 1: tokens gate and page map (`docs/build-kit/pag
 the chosen sections. Tell the user the header and footer must be built first, and that
 `/flux:build-page <page>` builds them (then carries on with the page).
 
+**The header and footer's animations (the menu, the header on scroll, smooth scroll) must be on before the
+first section.** This command has no animation phase of its own, so do the check in `/flux:build-page` →
+"2a" → "Their animations, right away" here: an animation row in `header-footer.md` that is still `To do`
+goes to the animation agent before any section is planned or built.
+
 ## 2. Find and plan the sections
 
 **`<page>: <names>`, and the plan's overview (`pages/<slug>.md`) has every one of them approved** (`To do`, or `Built`): nothing to
@@ -51,9 +56,9 @@ plans only those, and comes back for the approval. Sections of several pages are
 Each chosen row, in page order, goes to the **`flux:section-builder`** agent with job `section`, exactly as
 `/flux:build-page` → "2b" says: two at a time when its four conditions hold, else one by one. You decide;
 never ask the user which way to run. Each section (or round of two) gets its QA right after it is built, as
-"2b" step 5 says. If the chosen rows have notes with Phase `animation`, ask
-once: build their motion now (`/flux:fix-animation`, sections 2 to 4, for these rows only) or leave them
-`To do` for the page's animation phase.
+"2b" step 5 says. If the chosen rows have notes with Phase `animation`, their motion is
+built right after each section, before its QA, as "2b" step 4 says: do not ask. Only when the user said
+"no animation" or "look only" are they left `To do` for the page's animation phase.
 
 ## 4. Records and hand-over
 

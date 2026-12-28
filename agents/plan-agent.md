@@ -46,8 +46,14 @@ reference link, a wrong split), add a draft lesson to `~/.claude/flux-kit/LESSON
 
 **This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there. It holds what
 the agents learned on this computer, in any project, that is not in the kit yet. Follow every entry for `plan` that is not
-marked `Rejected` or `In the kit`, exactly like a lesson from the kit, from the moment it is written: nobody has to
-approve it first.
+marked `Rejected` or `In the kit`, from the moment it is written: nobody has to approve it first.
+
+**The rule at once, the testing in its place** (user rule, 2026-12-28). Do what the entry's **Rule** says
+while you work, so the mistake is not made again. Its **Check** line is not an extra test for every job: do
+it only where it is part of what this job checks anyway. A check that needs a case the design does not show
+(a held key, a double click, other numbers of items, a failing file, drafts or reordering in the admin), or
+something for the whole site, is done once for a page, in the hardening pass of its last QA
+(`agents/qa-agent.md`, step 4b). A lesson never makes a job bigger than its own steps say.
 
 A plan file that is already there: carry on from it. `Status: Draft` means it was never approved: finish
 what is missing and report it again. Never plan an approved row a second time.

@@ -23,7 +23,10 @@ that were made before. For each lesson that applies to a section, do what its **
 lesson that is broken is a finding, with the lesson's ID in `what`. Figma always wins over a lesson.
 
 **This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there, and check
-every entry for `build` and `qa` that is not marked `Rejected` or `In the kit` in the same way.
+every entry for `build` and `qa` that is not marked `Rejected` or `In the kit` in the same way, a `Draft` too. Do a
+lesson's **Check** only where it is inside what you were asked to check: in a section run, a check that
+needs a case the design does not show, or something for the whole site, is one line under `OUT-OF-SCOPE`
+(the motion checker: under COULD-NOT-CHECK, "left for the page's hardening pass"), never a test you write.
 
 ## Your input (from the QA agent)
 
@@ -32,6 +35,13 @@ CSS pattern class (selector), block, desktop and phone node IDs, and its rows fr
 designer-notes table.
 
 ## Steps, for each section
+
+**Screenshots the QA agent already made.** Your input may name two folders (`.visual/qa/figma`,
+`.visual/qa/widths`, or `.visual/qa/recheck`) with what the tool printed. Then do **not** run the
+`visual:shoot` commands of steps 2 and 5 again: open those PNG and `.json` files and use them. They come
+from the tool, not from the builder, so they are as good as your own. Shoot yourself only what is not
+there: a width that is missing, a state (hover, open menu, scrolled bar), or a picture that looks cut or
+half loaded. No folders in your input: shoot as the steps say.
 
 1. **Figma.** Call `create_session` with the file key once (Figma server instructions), then for
    each node: `get_screenshot`, `get_metadata` (positions and sizes) and `get_design_context`
@@ -44,7 +54,18 @@ designer-notes table.
    height, letter spacing, where lines break, colour), colours and overlays, images (crop, focal
    point, ratio, corners), buttons, icons, dividers.
 4. **Measure every value, not only by eye.** The tool's `.json` (and `--measure` table) gives the
-   site's exact numbers; Figma's come from step 1. Compare **each** of these, for every element:
+   site's exact numbers; Figma's come from step 1.
+
+   **Let `pnpm figma:compare` do the comparing**, at each Figma width: run `<kit folder>/tools/figma-dump.js`
+   in Figma with `use_figma` (paste it as the code, set `NODE_ID`, and `Y_FROM` / `Y_TO` when the section
+   is a cut of the page's frame; it only reads), save what it returns as
+   `.visual/figma/<class>-<width>.json`, then
+   `pnpm figma:compare .visual/figma/<class>-<width>.json .visual/<slug>/<class>-<width>.json`. A dump the
+   build agent left in `.visual/figma/` is not yours: make your own. Each `✗` is a finding with both
+   numbers, unless the plan or the section's record says it was decided on purpose; look at each `⚠`
+   yourself. Then compare by hand only what the script cannot: the values in the table it did not
+   match, gradients and overlays, photo crops, where lines break. The script is missing in this project
+   (not updated since kit 1.18.0): compare **each** of these by hand, for every element:
 
    | Check | Site value (tool) | Must match |
    |---|---|---|
@@ -82,6 +103,12 @@ designer-notes table.
    COULD-NOT-CHECK ("read from the code only, not tried in a browser"), never under CHECKED-OK. How an
    animation moves against its reference is the motion checker's job, not yours.
 
+**A section run** (the QA agent says so, also for the header and footer): check what Figma, the plan and
+the notes rows show, each behaviour once the normal way (mouse, touch, keyboard, reduced motion). Do not
+write test scripts for cases the design does not show (a held key, a double click, a quick second press,
+other numbers of items, a failing file, the admin): one that you happen to see goes in one line under
+`OUT-OF-SCOPE`, not under FINDINGS. Only something broken now for a visitor of this section stays a finding.
+
 ## What you return (exactly this format, nothing else)
 
 ```
@@ -99,6 +126,9 @@ FINDINGS
 
 CHECKED-OK
 - <section>: <what you checked that is right, in a few words>
+
+OUT-OF-SCOPE
+- <a section run only: where, and what could go wrong, one line each; or "none">
 
 COULD-NOT-CHECK
 - <what, and why (e.g. a Figma node failed to load)>

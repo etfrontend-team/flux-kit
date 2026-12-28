@@ -89,12 +89,12 @@ next time you stop (at once, when nothing else can go on):
 
 | # | Stage | Who does it | Done when |
 |---|---|---|---|
-| 1 | **Header and footer** (always first: no section is built before them): their plan, then the header, then the footer, then one QA of the two together | **`flux:plan-agent`**, then **`flux:section-builder`** twice, then **`flux:qa-agent`** once (2a) | header-footer.md is `Built` and has its `QA:` line |
+| 1 | **Header and footer** (always first: no section is built before them): their plan, then the header and the footer at the same time, then **all their animations** (the menu, the header on scroll, and smooth scroll (Lenis) when the user said yes to it), then one short QA of the two together | **`flux:plan-agent`**, then two **`flux:section-builder`** agents as a round with a `join` between (2a), then **`flux:animation-agent`** for their animation rows, then **`flux:qa-agent`** once (2a) | header-footer.md is `Built`, none of its animation rows is still `To do`, and it has its `QA:` line |
 | 2 | **Plan:** Step 0, P1 to P3, your question to the user for the approval, then P4. Rows still `Later` are planned too, unless the user limited the scope | **`flux:plan-agent`** (2a) | The plan is no longer a `Draft` and every row has an approved decision |
-| 3 | **Sections:** every row with status `To do`, top to bottom, and every `Blocked` row once the user has answered its question. Two sections at a time when 2b says it is safe, else one by one. A section (or a round of two) is finished before the next one starts: built, then its animations that have a reference video or website, then its QA | **`flux:section-builder`**, a new one for each row, then **`flux:animation-agent`** for that section when it has such rows, then **`flux:qa-agent`** for that section (2b) | Every row `Built` and checked |
+| 3 | **Sections:** every row with status `To do`, top to bottom, and every `Blocked` row once the user has answered its question. Two sections at a time when 2b says it is safe, else one by one. A section (or a round of two) is finished before the next one starts: built, then **all** its animations (with or without a reference), then its short QA | **`flux:section-builder`**, a new one for each row, then **`flux:animation-agent`** for that section when it has animation rows, then **`flux:qa-agent`** for that section (2b) | Every row `Built`, moving and checked |
 | 4 | **Finish the page:** migration check, list of real content, whole-page check (P6 to P8) | **`flux:section-builder`**, job `finish` (2b) | The list of real content is in the plan |
-| 5 | **Animation & behaviour:** every notes row with Phase `animation` that is still `To do`: the rows with no reference, the ones for the whole page (loader, smooth scroll, header on scroll), and the ones **in header-footer.md** | **`flux:animation-agent`** (2c) | Every such row `Done`, `Asked` or `Won't do` |
-| 6 | **Last QA of the page:** the sections were already checked one by one in stage 3, so this checks only what is left: the animations of stage 5, any section that changed or did not pass, and the page as a whole. The header and footer were checked in stage 1: it checks them again only when their code changed, the user asks, or they have no `QA:` line yet. It fixes and reports by itself, and marks the page Complete. The user does not check | **`flux:qa-agent`** (2c) | QA result ✅ or ⚠ (nothing broken left), plan and INDEX.md say `Complete` |
+| 5 | **Animation & behaviour, what is left:** the rows for the whole page, which are in the plan's overview (loader, a fade for every section), and any row of a section or of header-footer.md that is still `To do` (stages 1 and 3 built the others) | **`flux:animation-agent`** (2c) | Every such row `Done`, `Asked` or `Won't do` |
+| 6 | **Last QA of the page:** the sections were already checked one by one in stage 3, so this checks only what is left: the animations of stage 5, any section that changed or did not pass, the page as a whole, and the page's hardening list, once (what the section checks wrote down and did not test). The header and footer were checked in stage 1: it checks them again only when their code changed, the user asks, or they have no `QA:` line yet. It fixes and reports by itself, and marks the page Complete. The user does not check | **`flux:qa-agent`** (2c) | QA result ✅ or ⚠ (nothing broken left), plan and INDEX.md say `Complete` |
 
 **The only reasons to stop before the page is Complete:**
 
@@ -114,7 +114,7 @@ every decision (COMPONENT-GUIDE §0 rule 5), so the run keeps going.
 
 At the start, tell the user in one line which stage the run starts at and why. Every message to the user
 is short and in plain words: what is done, what you need from them, what happens next. No jargon, no step
-numbers, nothing said twice.
+numbers, nothing said twice. When the user asks something, answer exactly that first. Use a list for several things of the same kind and a table when each thing has two or more facts (the full rule: `CLAUDE.md`, "Talk to the user in plain words").
 
 ## 2a. The plan, and the header and footer
 
@@ -135,19 +135,61 @@ Its report says:
 - `STATUS: done`: check that the plan file is no longer a `Draft`. Keep its Figma session ID for the build
   agents.
 
-**The header and footer** (stage 1): after the plan is approved, start one build agent (2b) with job `header`
-and the description `Header and footer: Header`, then a new one with job `footer` and `Header and footer:
-Footer`. A half whose rows are all `Built` is skipped.
+**The header and footer** (stage 1): after the plan is approved, build the two **at the same time** (user
+rule, 2026-12-28), as a round of two (2b → "A round of two"), when both halves still have rows to build and
+the plan is in parts (the folder `pages/header-footer/` exists):
+
+1. Start both in ONE message: job `header` with the description `Header and footer: Header`, and job
+   `footer` with `Header and footer: Footer`. Each gets **Round: together with the `<other half>`**. Each
+   builds its own global, component and pictures, writes what the shared files need under `## Join` in its
+   half's file, and reports `STATUS: ready to join`.
+2. One build agent with job `join` and the description `Header and footer: join`, with the two halves'
+   files. It registers both globals, puts both in the front-end layout, adds both blocks of rules to
+   `layout.css`, makes one migration and runs the seed.
+3. Continue the same two agents, both in ONE message, to check their half against Figma. You write the
+   Status of the rows and of `header-footer.md` from their reports, as in any round.
+
+One by one instead (job `header` alone, then a new agent with job `footer`), as before, when only one half is
+left to build, the plan is one file, or the user said "one by one". A half whose rows are all `Built` is
+skipped.
+
+**Their animations, right away** (user rule, 2026-12-28). The menu, the header on scroll and smooth scroll
+never wait for stage 5: the user opens the menu from the first minute, and said yes or no to Lenis during
+setup. When the header **and** the footer are both `Built`, list their animation rows:
+`grep -n '^| *N[0-9]' docs/build-kit/pages/header-footer.md docs/build-kit/pages/header-footer/*.md | grep -i animation`.
+Every row with Phase `animation` that is still `To do`, with or without a reference: give them to the
+animation agent now, before their QA and before any section. Follow
+`${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 2 to 4, with the page `Header and footer`,
+the plan file `docs/build-kit/pages/header-footer.md` and the description `Header and footer: menu and
+scroll motion` (more than 4 rows: groups of up to 4, as that file says). The page plan may be made at the
+same time: the plan agent only reads Figma and writes the page's own plan files.
+
+About smooth scroll in that list:
+
+- No smooth-scroll row: the answer was no, or it is already switched on. Go on.
+- `DESIGN-TOKENS.md` → "Project choices" says yes, there is no row, and `grep -rln "SmoothScroll" src`
+  finds no layout file: the row was missed. Tell the animation agent "no row yet: smooth
+  scroll (Lenis), for the whole site", and it adds the row first.
+
+For all these rows:
+
+- This check runs at the start of **every** run, not only when the header and footer were just built: a site
+  whose header and footer were built before this rule gets their animations before the next section.
+- The agent reports a question: check that the row says `Asked`, and go on. It never stops the page.
+- When it is done, tell the user in one line what moves now (the menu, the header, smooth scrolling).
 
 **Their QA, right away** (user rule, 2026-12-24). When the header **and** the footer are both `Built`, and
-`header-footer.md` has no `QA:` line, start **one** `flux:qa-agent` for the two together, before the page
-plan or any section starts. Follow `${CLAUDE_PLUGIN_ROOT}/skills/qa/SKILL.md`, sections 3 and 4, with
+`header-footer.md` has no `QA:` line, start **one** `flux:qa-agent` for the two together, after their
+animations and before any section starts. The page's plan agent may work while it does: until the QA has
+finished, tell the plan agent to write only the page's own plan files (its shared styles, P4, come after
+the approval, when no other agent is editing). Follow `${CLAUDE_PLUGIN_ROOT}/skills/qa/SKILL.md`, sections 3 and 4, with
 **Page:** `Header and footer` and the plan file `docs/build-kit/pages/header-footer.md`, **Sections:** all,
 **Check everything: no**, **Finish the page: no**, and the description `Header and footer: check`. It is a
 new agent of its own: never the one that is continued for the sections (2b step 5), and it does not count
 towards that agent's 4 runs.
 
-- It does not check their animations: those rows are built in stage 5 and checked in stage 6.
+- Their animations were built just before it. A row that says `motion checker passed` is not checked again;
+  smooth scroll needs no motion checker. A row that is `Asked` waits for the user and is not checked.
 - ✅ or ⚠: one line to the user, keep its `LEFT-FOR-YOU` and report path for the hand-over, and go on.
   Stage 6 then skips the header and footer, unless their code changes after this or the user asks.
 - ❌: go on with the page. `header-footer.md` has the `QA:` line with ❌, so stage 6 checks them again.
@@ -175,7 +217,8 @@ ALL of these are true:
 1. Each has a different block (BLOCKS.md). A `Reuse`, `Variant` or `Custom class` row never
    runs beside the row that builds or changes the same block.
 2. Neither is `Blocked`, and neither waits on an answer from the user.
-3. Both jobs are `section`. The jobs `header`, `footer`, `fix` and `finish` always run alone.
+3. Both jobs are `section`. The jobs `fix` and `finish` always run alone. `header` and `footer` run
+   together only with each other, as 2a says, never beside a section.
 4. The site already has its section base (`src/blocks/pageBlocks.ts` and
    `src/components/blocks/RenderBlocks.tsx` exist: the site's first section always runs alone), and
    the plan is in parts (the folder `pages/<slug>/` exists: a one-file plan runs one by one).
@@ -256,14 +299,16 @@ The user said "one by one" for this run: follow that, and run every job alone.
 
 4. **Its animations, right away** (job `section` only). After `STATUS: built`, look at this section's notes
    rows with Phase `animation` that are `To do` (`grep -n "animation" <the section's file>`; a one-file
-   plan: its rows in the notes table). Those whose References column holds a **video or a website
-   link** go to the animation agent now, before the next section: follow
-   `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 3 and 4, for these rows only, with the
+   plan: its rows in the notes table). **All of them** go to the animation agent now, before the next
+   section, with or without a reference video or website (user rule, 2026-12-28: a section the user can
+   see must already move; a row with no reference takes Figma's own motion, as GUIDE-ANIMATION A2 says):
+   follow `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 3 and 4, for these rows only, with the
    description `<Page>: <section> motion`. The build agent has finished, so still only one agent edits
    files. After a round of two: once both sections are `Built`, one animation agent for the first
    section, then one for the second. Animation agents never run two at once.
-   - Rows with **no** video or website link wait for stage 5, as do rows for the whole page (loader,
-     smooth scroll, header on scroll) and the rows in header-footer.md.
+   - Only the rows for the whole page wait for stage 5: they are in the plan's overview, not in a
+     section's file (a loader, a fade that every section gets). The header and footer's rows were built
+     in stage 1 (2a).
    - The animation agent reports a question: check that its row says `Asked` with the question, and go on
      with the next section. It never stops the page.
    - The section stays `Built` whatever the animation agent reports: its look was proved in Step 8b.
@@ -276,6 +321,11 @@ The user said "one by one" for this run: follow that, and run every job alone.
    `<Page>: <section> check`. The build and animation agents have finished, so still only one agent edits
    files. After a round of two: **one** QA run for both sections, after the animations of both, with the
    description `<Page>: <section> + <section> check`. Never start the next section or round while it works.
+   - **It is a short check** (user rule, 2026-12-28): the section's look against Figma and the code rules
+     in its own files, about 5 to 10 minutes for one section. What is for the whole site (redirects, cache,
+     preview, the admin) or is a case the design does not show goes on the page's hardening list in its
+     report, untested, and stage 6 does that list once. Its report's `FOR-HARDENING` count is not work for
+     you: never give those lines to a build agent, and never add them to a later section's job.
    - **One QA agent, continued.** A new QA agent reads the guides and the lessons before it checks, so a new
      one for each section reads them again each time. The page's first section starts a new
      `flux:qa-agent`. For each next section or round, continue the **same** agent with `SendMessage`, as
@@ -298,16 +348,17 @@ The last job of a page is `finish`, with the description `<Page>: finish the pag
 
 ## 2c. Animation and QA
 
-**One agent that edits files at a time** (the only exception is a round of two build agents, 2b), in this
+**One agent that edits files at a time** (the only exception is a round of two build agents: the header with the footer in 2a, two sections in 2b), in this
 order: build agents, then animation, then QA.
 
 - **Stage 5:** follow `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 1 to 4, for every
-  row still `To do`, in the overview and in every section's file (what 2b step 4 did not already give to the animation agent). The rows in header-footer.md go to an agent of their own, with the page
-  `Header and footer` and that plan file.
+  row still `To do`: the rows in the overview (for the whole page), and any row in a section's file or in
+  header-footer.md that 2a and 2b step 4 did not finish. Nothing left: skip this stage. Rows in
+  header-footer.md go to an agent of their own, with the page `Header and footer` and that plan file.
 - **Stage 6:** follow `${CLAUDE_PLUGIN_ROOT}/skills/qa/SKILL.md`, sections 3 and 4, with **Sections: all** and **Finish the page:
   yes**. Always a **new** QA agent, never the one continued for the sections. It runs for every page, also when every section passed its own QA in stage 3: only this run checks
-  the page as a whole, writes the page's `QA:` line and marks the page Complete. It skips the sections that
-  passed and have not changed, so it is short.
+  the page as a whole, does the page's hardening list once, writes the page's `QA:` line and marks the page
+  Complete. It skips the sections that passed and have not changed.
 
 Keep both reports for the hand-over, with the reports of the sections' own QA (2b step 5) and of the header and footer's (2a).
 

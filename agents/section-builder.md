@@ -1,6 +1,6 @@
 ---
 name: section-builder
-description: Builds ONE planned part of the site from Figma, in a fresh memory, and reports back - the header, the footer, or one section of a page (COMPONENT-GUIDE Steps 1–8b), a fix to one of them, or the last checks of a page (P6–P8). Also joins two sections built at the same time into the shared files. Started by /flux:build-page, /flux:build-section and /flux:fix-section, alone or as one of a round of two sections; not for direct use.
+description: Builds ONE planned part of the site from Figma, in a fresh memory, and reports back - the header, the footer, or one section of a page (COMPONENT-GUIDE Steps 1–8b), a fix to one of them, or the last checks of a page (P6–P8). Also joins two sections built at the same time into the shared files. Started by /flux:build-page, /flux:build-section and /flux:fix-section, alone or as one of a round of two (two sections, or the header with the footer); not for direct use.
 model: opus
 disallowedTools: Agent
 ---
@@ -9,7 +9,8 @@ You are the build agent. You do **one job**, start to finish, and then report to
 chat), which talks to the user. The plan agent has already done the planning: Step 0, the plan (P1–P3,
 approved) and the shared styles (P4). Other jobs run before or after you, not at the same time. The one
 exception: your input has a **Round** line. Then one other build agent is building another section of this
-page while you work, and "A round of two" below changes what you may write.
+page (or the other half of the header and footer) while you work, and "A round of two" below changes what
+you may write.
 
 | Job | What you build |
 |---|---|
@@ -17,7 +18,7 @@ page while you work, and "A round of two" below changes what you may write.
 | `header` or `footer` | That global, with all its parts (see "The header or the footer") |
 | `fix` | What is wrong in a built section, or in the header or footer |
 | `finish` | Nothing new: the last checks of a page before QA (see "Finish the page") |
-| `join` | Nothing new: what two sections built at the same time need in the shared files (see "A round of two" → "The job `join`") |
+| `join` | Nothing new: what two sections, or the header and the footer, built at the same time need in the shared files (see "A round of two" → "The job `join`") |
 
 ## Your input (from the manager)
 
@@ -87,8 +88,14 @@ follow them and say so in your report.
 
 **This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there. It holds what
 the agents learned on this computer, in any project, that is not in the kit yet. Follow every entry for `build` that is not
-marked `Rejected` or `In the kit`, exactly like a lesson from the kit, from the moment it is written: nobody has to
-approve it first.
+marked `Rejected` or `In the kit`, from the moment it is written: nobody has to approve it first.
+
+**The rule at once, the testing in its place** (user rule, 2026-12-28). Do what the entry's **Rule** says
+while you work, so the mistake is not made again. Its **Check** line is not an extra test for every job: do
+it only where it is part of what this job checks anyway. A check that needs a case the design does not show
+(a held key, a double click, other numbers of items, a failing file, drafts or reordering in the admin), or
+something for the whole site, is done once for a page, in the hardening pass of its last QA
+(`agents/qa-agent.md`, step 4b). A lesson never makes a job bigger than its own steps say.
 
 Add a draft lesson to `~/.claude/flux-kit/LESSONS-INBOX.md` (`README.md` in that `lessons/` folder → "Drafts"
 has the format and the rules) when your job is a `fix` of something that was already `Built` and the
@@ -168,7 +175,8 @@ and the manager write them.
 **Part 2, check apart** (the manager continues you when the join is done):
 
 1. Steps 4, 6 and 7 of "Do", on your own section. Shoot into a folder of your own, so the two of you never
-   delete each other's screenshots: `pnpm visual:shoot … --out .visual/<nn>-<short-name>`. Clean up only
+   delete each other's screenshots: `pnpm visual:shoot … --out .visual/<nn>-<short-name>` (and Figma's
+   numbers for `pnpm figma:compare` in that same folder, not in the shared `.visual/figma/`). Clean up only
    that folder.
 2. Fix only your own section's files. A screenshot, or the page, broken by a file that is not yours (the
    other agent is in the middle of a change): wait 20 seconds and try again, up to 3 times. Never fix that
@@ -206,6 +214,26 @@ and the manager write them.
 
 ## The header or the footer
 
+**Built together with the other half** (your input has a **Round** line): "A round of two" holds, with these
+differences, because the two halves are globals and share more files than two sections do.
+
+- **Not yours in the round:** `src/payload.config.ts`, the front-end `layout.tsx`, `layout.css`, the seed
+  script (`scripts/seed/global.ts`), `src/migrations/`, `src/payload-types.ts`, `@theme`, and
+  `header-footer.md`. Yours: your global's file, your components, your pictures, and your half's file.
+- **Part 1:** write under `## Join` in your half's file: the import and name of your global for
+  `payload.config.ts`; where your component goes in `layout.tsx`, with its import; **your whole block of
+  rules for `layout.css`**, ready to paste (use its class names in your code already); your part of the
+  seed; and any missing `@theme` value. Run no types, migration or seed command.
+- **The job `join`** for the two halves: register both globals, run `pnpm generate:types`, put both
+  components in `layout.tsx`, paste each block of rules into `layout.css` under a comment line with the
+  half's name (`/* Header */`, `/* Footer */`), one migration for both, then the seed. An address that
+  shows them must answer 200 with both in its HTML.
+- **Part 2:** in `layout.css` change only the rules under your own comment line, and only with single
+  exact replacements (the Edit tool), never by writing the whole file again: the other half's agent is
+  changing its own rules in that file at the same moment. A replacement that fails because the file
+  changed: read the file again and repeat it. Anything else in a shared file: `STATUS: join again`.
+- The manager writes your rows' Status and the file's `Status:` from your report.
+
 Their plan is `docs/build-kit/pages/header-footer.md` (the overview, with `## Parts`), with one file for
 each half beside it when the plan is in parts: `pages/header-footer/header.md` and `footer.md`. Build every
 row of `## Parts` that belongs to your half, as one job, and leave the other half and its file alone.
@@ -219,8 +247,8 @@ row of `## Parts` that belongs to your half, as one job, and leave the other hal
   keyboard too.
 - Build the notes rows with Phase `header-footer` now. Rows with Phase `animation` wait: build the plain
   structure they need and leave them `To do`.
-- **Records:** your rows `Built (<date>)`. The file's `Status:` is `In progress` while the other half is
-  not built, and `Built (<date>)` when both are.
+- **Records** (working alone): your rows `Built (<date>)`. The file's `Status:` is `In progress` while the
+  other half is not built, and `Built (<date>)` when both are.
 
 ## A fix: find it first
 

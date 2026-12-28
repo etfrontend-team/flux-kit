@@ -18,6 +18,14 @@ live in `docs/build-kit/`.
     did it, and never say the same thing twice.
   - An update is one line. A hand-over is at most six lines. A question is one decision, its choices, and
     the one you recommend.
+  - Stay on the topic (user rule, 2026-12-28). When the user asks something, the first sentence is the
+    answer to exactly that. Add nothing they did not ask about; a problem they must know of is one line
+    at the end.
+  - Use a list or a table where it reads faster than sentences (user rule, 2026-12-28):
+    - a **list** for several things of the same kind (what was fixed, what is left, the steps to take);
+    - a **table** when each thing has two or more facts (page and status; section, what is wrong, who
+      decides; choice, what you get, what it costs);
+    - plain sentences for one fact, an update or a question. Never a table with one row, or a list of one.
   - The `description` of a command is shown on the live page: a few plain words for what it does
     ("Checking the code"), never the command itself.
 - **Design-token gate:** no section or page build starts until `docs/build-kit/DESIGN-TOKENS.md` exists, all
@@ -25,7 +33,7 @@ live in `docs/build-kit/`.
   (see FIGMA-TOKENS.md → "The gate").
 - Build everything with COMPONENT-GUIDE.md (it says which of its parts holds what); `/flux:build-page`, `/flux:build-section` and `/flux:fix-section`
   hand the header, the footer and each section to the build agent (`section-builder`): one at a time, or two
-  sections together when `/flux:build-page` → "2b" says it is safe.
+  together (the header with the footer, or two sections) when `/flux:build-page` → "2a" and "2b" say it is safe.
 - Page builds resume from `docs/build-kit/pages/<slug>.md`; mark each section's Status there when built.
   A plan is in parts: that file is the overview, and each section has a small file of its own in
   `pages/<slug>/` (PLAN-FILES.md says what is where). An agent reads the overview and its own section's
@@ -39,12 +47,15 @@ live in `docs/build-kit/`.
   annotations; open every video/website link inside them, record full URLs, report any you can't
   open, and ask when references conflict (P1b → "Open every link").
 - Fidelity first (COMPONENT-GUIDE §0): a section is Built only after Claude compares it with
-  Figma's screenshots at every Figma width (Step 8b) and checks every other width (§3c).
+  Figma's screenshots at every Figma width (Step 8b) and checks every other width (§3c). Two tools do
+  the measuring: `pnpm figma:compare` (Figma's numbers against the site's) and `pnpm code:rules` (the
+  code against the rules a pattern can prove). Their `✗` lines are fixed or explained before `Built`.
 - A page is Complete only after `/flux:qa <page>` passes: fresh checker agents find problems, the
-  QA agent fixes them and reports to `docs/build-kit/pages/qa/`. The header and footer (the two together) and each section are checked this way as soon
-  as they are built; the check of the whole page at the end covers only what is left.
+  QA agent fixes them and reports to `docs/build-kit/pages/qa/`. The header and footer (the two together) and each section get a short check as soon
+  as they are built: their look against Figma and their own code. Rare cases and things for the whole site are written down, not tested, and done once in the check of the whole page at the end.
   Never QA twice what passed and has not changed: the header and footer once, right after they are built, then
   only when the user asks or their code changed; a section only if it, or a shared file it uses, changed since its last QA.
+- Animations are built right after the part they belong to (a section, or the header and footer), not at the end of the page; only the ones for the whole page wait.
 - Animations copy their reference (video or website) through `/flux:fix-animation` (the animation agent): measure it with
   `pnpm motion:probe`, rebuild it in the project's own animation library whatever the reference
   uses (never ask, never add its library or copy its code), and prove it with `--compare`.
@@ -56,7 +67,8 @@ live in `docs/build-kit/`.
 - Read CONTENT-MODEL.md before adding a collection, and FORMS.md before adding a form.
 - Lessons: every agent reads its lessons file in the kit's `lessons/` folder and this computer's
   `~/.claude/flux-kit/LESSONS-INBOX.md` before it starts, and writes a draft in that inbox when a mistake is
-  corrected. A draft works at once in every Flux project on this computer. Nothing is sent anywhere by
+  corrected. A draft works at once in every Flux project on this computer: its rule is followed in every
+  job, its extra tests for rare cases once for a page, at the last QA. Nothing is sent anywhere by
   itself: `/flux:learn` (the main chat does this one itself) shows the drafts to the user and sends the ones
   they keep to the kit's repository as a pull request.
 - Change a command, agent, tool or guide in the Flux kit (`flux` plugin), never in this project:

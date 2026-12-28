@@ -672,6 +672,7 @@ Rules for the script:
 pnpm lint            # Biome (CI runs the same check)
 pnpm dev             # http://localhost:3000/<slug> shows the seeded page (Step 7b)
 pnpm exec vitest run --config ./vitest.config.mts tests/int/discipline.int.spec.ts   # code-rules test (read / image / platform seams)
+pnpm code:rules <the section's own files>   # a different check from the test above: Rules A and B, and the Payload rules, that a pattern can prove
 pnpm preview         # real Workers runtime + caching (next dev forces no-store)
 ```
 
@@ -717,6 +718,21 @@ Claude does this itself, for every section, the header and the footer. The secti
    are line-height bugs (§2b → "Line height"); positions that differ with the right heights are
    structure bugs (§2b → "Gaps"). Fix every `⚠ line height` warning `visual:shoot` prints for the
    section, or write down why Figma really uses that value.
+
+   **Let the tool compare the numbers** (`pnpm figma:compare`, in seconds, at each Figma width):
+
+   1. Figma's numbers: run the kit's `tools/figma-dump.js` (beside the guide folder) in Figma with
+      `use_figma`: paste the file as the code, set `NODE_ID` (and `Y_FROM` / `Y_TO` when the plan row
+      says the section is a "cut" of the page's frame), and save what it returns, unchanged, as
+      `.visual/figma/<pattern-class>-<width>.json`. It only reads. Once for each Figma width; the
+      file stays good until the design changes.
+   2. `pnpm figma:compare .visual/figma/<pattern-class>-<width>.json .visual/<slug>/<pattern-class>-<width>.json`
+      (the second file is the one `visual:shoot` just wrote).
+   3. Every `✗` is a difference to fix, or one the plan decided on purpose: name that decision
+      beside it in the section's record. Every `⚠` needs a look. Run it again after each fix.
+
+   It compares place, size, font, colour and corners. It does not see a photo's crop, an overlay's
+   look, a hover or where a line breaks: the side-by-side comparison above still does those.
 
    Write each difference down as one line: *what, where, Figma value, local value*.
 3. **Fix and repeat** until no difference is left. Where a difference cannot be fixed (e.g. the
@@ -930,6 +946,8 @@ Every call-to-action button is defined once and drawn once:
 
 **Look (Step 8b, §3c)**
 - [ ] Every Figma frame of the section (`get_design_context` + `get_screenshot`) was read.
+- [ ] `pnpm figma:compare` at each Figma width: no `✗` left, or each one is a decision named in the section's record; each `⚠` looked at.
+- [ ] `pnpm code:rules` on the section's own files: no `✗` left, each `⚠` allowed by an `RA-n` entry that names the file.
 - [ ] Local screenshots at each Figma width compared side by side with Figma; no differences left (or each one agreed with the user).
 - [ ] Checked at every §3c width (`--all`): matches the P2b row, no sideways scroll, no overflow or clipping.
 - [ ] No page-width cap (P4): at 1920 and 2560 the section spans the screen with Figma's side padding; only elements Figma draws narrower (text columns) keep their own `max-w-*`.

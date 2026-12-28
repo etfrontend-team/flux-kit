@@ -113,10 +113,10 @@ this guide says "ask" or "show the user", an agent reports it and the manager as
 |---|---|---|---|
 | 1 | Design tokens ([FIGMA-TOKENS.md](FIGMA-TOKENS.md)), once per Figma file | Setup agent | Gate open |
 | 2 | Page plan: P1–P3, **including P1b (designer notes, state frames, motion) and P2b (responsive decisions)** (+ P4 shared styles) | Plan agent | Inventory, notes table and responsive table approved and saved to `docs/build-kit/pages/<slug>.md` |
-| 3 | Header and footer, **if not built yet: always before any section**. Planned and approved like a page | Plan agent, then Build agent (the header, then the footer) | Globals built, migrated, seeded locally (Step 7b) and verified (Step 8b) |
+| 3 | Header and footer, **if not built yet: always before any section**. Planned and approved like a page | Plan agent, then two Build agents (the header and the footer at the same time, joined by a third) | Globals built, migrated, seeded locally (Step 7b) and verified (Step 8b) |
 | 4 | Sections (P5), read from the inventory file | Build agent, a new one for each | Rows marked **Built** only after Step 8b passes, visible on the local site (Steps 7, 7b) |
 | 5 | P6 migration check, P7 real-content list, P8 whole-page check | Build agent | Drift gate clean, list in the plan |
-| 6 | Animation & behaviour (§3b): loader, smooth scroll, reveals, motion, every `animation` row in the plan's notes table. A section's rows with a reference video or website are done right after that section is built (phase 4); the rest after the sections | Animation agent | Every notes row **Done**, **Asked** or **Won't do** |
+| 6 | Animation & behaviour (§3b): loader, smooth scroll, reveals, motion, every `animation` row in the plan's notes table. Every row of a section is done right after that section is built (phase 4), with or without a reference, and the header and footer's rows (menu, header on scroll, smooth scroll) right after those two are built; only the rows for the whole page wait until after the sections | Animation agent | Every notes row **Done**, **Asked** or **Won't do** |
 | fix | Visual fixes (Figma node link or exact CSS in the prompt) | Build agent | Step 8b passes again for the section |
 
 **6. Fix prompts carry the answer.** "Header bg is wrong" makes Claude go and search for it.

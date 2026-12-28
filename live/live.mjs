@@ -51,7 +51,8 @@ const clip = (text, max) => {
 const plain = (md) =>
   String(md ?? '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[*_`#>]/g, '')
+    .replace(/[*_`]/g, '')
+    .replace(/^\s*[#>]+\s*/gm, '') // a heading or a quote mark, never the # of a colour (#393939) or a number
 const bare = (type) => String(type ?? '').replace(/^.*:/, '') // flux:section-builder -> section-builder
 const nameOf = (type) => NAMES[bare(type)] || 'Helper agent'
 /** "Home: What's on" -> "What's on (Home)", for the activity list. */
@@ -306,6 +307,8 @@ function doing(tool, input = {}) {
     const c = String(input.command ?? '')
     if (/visual:shoot/.test(c)) return 'Taking screenshots of the site'
     if (/motion:probe/.test(c)) return 'Measuring an animation'
+    if (/figma:compare/.test(c)) return 'Comparing the numbers with Figma'
+    if (/code:rules/.test(c)) return 'Checking the code rules'
     if (/setup-project\.sh/.test(c)) return 'Preparing the project'
     if (/migrate/.test(c)) return 'Updating the database'
     if (/\bseed\b/.test(c)) return 'Adding content to the page'

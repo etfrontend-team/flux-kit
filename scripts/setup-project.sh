@@ -5,7 +5,8 @@
 #
 # 0. Moves this client's files from docs/build-guide/ (the folder's name before 1.5.0) to docs/build-kit/
 # 1. Finds an old copied kit (install.sh era) and, with --remove-old-kit, moves it away
-# 2. Copies the tools into scripts/ and adds their pnpm scripts -> pnpm visual:shoot, pnpm motion:probe
+# 2. Copies the tools into scripts/ and adds their pnpm scripts -> pnpm visual:shoot, pnpm motion:probe,
+#    pnpm figma:compare, pnpm code:rules
 # 3. Adds or refreshes the "Starter build conventions" section of CLAUDE.md
 # 4. Keeps docs/build-kit/ (this client's build files) and screenshots out of git
 # 5. Makes docs/build-kit/ for this client's files, and clears a previous client's files

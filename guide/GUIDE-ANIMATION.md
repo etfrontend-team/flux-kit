@@ -5,12 +5,14 @@
 > Every rule is word for word as it was in the single guide; "this guide", "above" and "below" mean all the parts.
 
 <!-- /kit:added -->
-## 3b. Animation & behaviour phase (after the sections)
+## 3b. Animation & behaviour phase (after each part; for the whole page, after the sections)
 
 Section chats build structure and looks; motion is built here, by the animation agent. With
-`/flux:build-page`, a section's rows that have a reference video or website are built right after that
-section, so each section is finished before the next one starts; every other row (no reference, or
-for the whole page: loader, smooth scroll, header on scroll) is built in one pass after the sections. This phase is **not optional**: it runs whenever the
+`/flux:build-page`, **every** animation row of a section is built right after that section, with or
+without a reference video or website, so each section moves before the next one starts. The header and
+footer's rows (the menu, the header on scroll, smooth scroll (Lenis)) are built as soon as both are
+`Built`, before the site's first section. Only the rows for the whole page, which are in the plan's
+overview (a loader, a fade every section gets), are built in one pass after the sections. This phase is **not optional**: it runs whenever the
 plan's notes table has a row with Phase `animation`, or the page has a loader/state frame. Prompt:
 Rules E → "Animations and behaviour".
 

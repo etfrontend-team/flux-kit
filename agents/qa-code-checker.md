@@ -44,6 +44,7 @@ attributes (Rules A); every closed toggle panel is `inert` or `invisible`.
 Then run, and report every error as a finding:
 
 ```
+pnpm code:rules <the files you were given>
 pnpm lint
 pnpm exec tsc --noEmit
 pnpm check:migrations
@@ -51,12 +52,30 @@ pnpm check:migrations
 
 Exceptions written in `docs/build-kit/RULES-ADJUSTMENTS.md` are allowed: do not report them.
 
+**`pnpm code:rules` first.** It checks the rules a pattern can prove (inline styles, raw `<img>` and
+headings, link and button attributes, `[]` values, fixed sizes, `@media`, fields without an explanation,
+arrays without `maxRows`) and marks the ones an `RA-n` entry allows. The QA agent may have given you its
+output: then do not run it again. Each `✗` is a finding, with its line. Do not look for those same things
+by hand; spend your reading on what it cannot see: whether an empty optional field renders nothing, whether
+props are resolved values, whether a name is a pattern name, whether the migration drops anything. The
+script is missing in this project: check everything by reading, as before.
+
+**Stay in the files you were given.** Check the files in your input against the rules above, and nothing
+else. When the QA agent says it is a **section run** (or a header and footer run), a problem in another
+file, in something for the whole site (redirects, cache, preview, access, hooks of other collections, the
+admin) or in a case the design does not show (a held key, a list with other numbers of items, a failing
+file) is **not** a finding: put it in one line under `OUT-OF-SCOPE`, without looking into it further. Only
+something broken now for a visitor of this section stays a finding.
+
 **Lessons:** also read `<kit folder>/lessons/build.md` and `<kit folder>/lessons/qa.md` in full:
 mistakes that were made before. For each lesson about code that applies, do what its **Check** line
 says; a lesson that is broken is a finding, with the lesson's ID in `rule`.
 
 **This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there, and check
-every entry for `build` and `qa` that is not marked `Rejected` or `In the kit` in the same way.
+every entry for `build` and `qa` that is not marked `Rejected` or `In the kit` in the same way, a `Draft` too. Do a
+lesson's **Check** only where it is inside what you were asked to check: in a section run, a check that
+needs a case the design does not show, or something for the whole site, is one line under `OUT-OF-SCOPE`
+(the motion checker: under COULD-NOT-CHECK, "left for the page's hardening pass"), never a test you write.
 
 ## What you return (exactly this format, nothing else)
 
@@ -72,6 +91,9 @@ FINDINGS
 
 CHECKED-OK
 - <section>: <what you checked that is right, in a few words>
+
+OUT-OF-SCOPE
+- <a section run only: where, and what could go wrong, one line each; or "none">
 
 COULD-NOT-CHECK
 - <what, and why>

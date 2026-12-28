@@ -26,7 +26,8 @@ on: setup does not need it.
 `docs/build-kit/DESIGN-TOKENS.md` has a `Smooth scroll (Lenis):` line with yes or no, when `package.json`
 has `lenis`, or with `refresh`. Otherwise ask, before any agent starts: *"Do you want smooth scrolling
 (Lenis) on this site? Yes or no."* No Figma link given and no `DESIGN-TOKENS.md` yet: ask for the link in
-the same message. End your turn there and go on with the answer.
+the same message. End your turn there and go on with the answer. On a yes, tell the user in one line that
+smooth scrolling is switched on right after the header and footer are built, before the first section.
 
 Then start **one** `flux:setup-agent`, in the foreground, with the description `Setup: project and
 design`. It cannot see this chat, so write out:

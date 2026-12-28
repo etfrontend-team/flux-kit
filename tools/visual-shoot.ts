@@ -15,7 +15,7 @@
  *                        font, size, line height, weight, colour and letter spacing; for fills
  *                        their colour, gradient and opacity; and the section's padding and gap to
  *                        the sections above and below. Compare them with Figma's numbers
- *                        (Step 8b, "measure, do not only look")
+ *                        (Step 8b, "measure, do not only look"): `pnpm figma:compare` does it
  * and prints:
  *   ⚠ line height   text inheriting Tailwind's 1.5 or using `normal` (COMPONENT-GUIDE §2b)
  *   ✗ sideways scroll, naming the elements that stick out (exit code 1)
@@ -37,6 +37,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { type Browser, chromium, type Page } from '@playwright/test'
 
 /** COMPONENT-GUIDE §3c: every width a page is checked at. */
+/** How many widths are shot at the same time. */
+const SIDE_BY_SIDE = 3
 const ALL_WIDTHS = [320, 375, 393, 430, 768, 834, 1024, 1280, 1366, 1440, 1536, 1920, 2560]
 const FALLBACK_FIGMA_WIDTHS = [1440, 393]
 const PAGE_INDEX = 'docs/build-kit/pages/INDEX.md'
@@ -143,6 +145,10 @@ function fail(message: string): never {
 type Item = {
   kind: string
   label: string
+  /** The words of a text, whole (the label holds only the first 32 letters). `pnpm figma:compare` matches on them. */
+  text?: string
+  /** False when the browser draws a stand-in: the font's file is not loaded. */
+  fontLoaded?: boolean
   x: number
   y: number
   w: number
@@ -315,7 +321,12 @@ async function inspect(
           const lineHeight =
             cs.lineHeight === 'normal' ? 'normal' : r1(Number.parseFloat(cs.lineHeight))
           Object.assign(item, {
+            text: ((el as HTMLElement).innerText ?? el.textContent ?? '')
+              .trim()
+              .replace(/\s+/g, ' ')
+              .slice(0, 400),
             font: family,
+            fontLoaded: loadedFamilies.has(family),
             fontSize,
             lineHeight,
             fontWeight: cs.fontWeight,
@@ -426,6 +437,9 @@ async function shoot(browser: Browser, width: number) {
   const page = await context.newPage()
   const problems: string[] = []
   const jsErrors: string[] = []
+  // Widths are shot side by side, so each keeps its own lines and main() prints them in order.
+  const lines: string[] = []
+  const print = (line: string) => lines.push(line)
   page.on('pageerror', (error) => jsErrors.push(error.message.split('\n')[0]))
   page.on('console', (message) => {
     if (message.type() === 'error') jsErrors.push(message.text().split('\n')[0])
@@ -447,7 +461,7 @@ async function shoot(browser: Browser, width: number) {
     )
     if (args.selector && data.found < nth) {
       problems.push(`"${args.selector}" matched ${data.found} element(s), --nth ${nth} asked for`)
-      return { width, problems, warnings: 0 }
+      return { width, problems, warnings: 0, lines }
     }
 
     mkdirSync(outDir, { recursive: true })
@@ -480,7 +494,7 @@ async function shoot(browser: Browser, width: number) {
     )
 
     const overflow = data.scrollWidth > data.clientWidth + 1
-    console.log(
+    print(
       `${String(width).padStart(5)}px  ${png}  ${Math.round(box.h)}px tall` +
         (overflow ? '  ✗ sideways scroll' : '') +
         (data.lineHeight.length ? `  ⚠ ${data.lineHeight.length} line height` : ''),
@@ -490,28 +504,28 @@ async function shoot(browser: Browser, width: number) {
         `sideways scroll: page is ${data.scrollWidth}px wide in a ${data.clientWidth}px screen`,
       )
       for (const o of data.offenders) {
-        console.log(
+        print(
           `         sticks out to ${o.right}px: ${o.label}${o.inTarget ? '' : '  (outside this section)'}`,
         )
       }
     }
     for (const w of data.lineHeight.slice(0, 12)) {
-      console.log(
+      print(
         `         ⚠ line height ${w.fontSize}px/${w.lineHeight}: ${w.label}\n             ${w.problem}`,
       )
     }
     if (data.lineHeight.length > 12)
-      console.log(`         … ${data.lineHeight.length - 12} more in ${json}`)
+      print(`         … ${data.lineHeight.length - 12} more in ${json}`)
 
     if (args.measure) {
       const sp = data.spacing
       if (sp) {
-        console.log(
+        print(
           `         section: padding top ${sp.paddingTop} · bottom ${sp.paddingBottom}` +
             ` · gap to section above ${sp.gapAbove ?? '-'} · below ${sp.gapBelow ?? '-'}`,
         )
       }
-      console.log(
+      print(
         `         ${'kind'.padEnd(7)}${'y'.padStart(8)}${'h'.padStart(7)}${'x'.padStart(8)}${'w'.padStart(7)}  ${'size/line weight'.padEnd(17)}${'colour'.padEnd(13)}${'spacing'.padEnd(8)}element`,
       )
       for (const it of data.items.slice(0, 100)) {
@@ -520,18 +534,17 @@ async function shoot(browser: Browser, width: number) {
         const extra = [it.opacity !== undefined && `opacity ${it.opacity}`, it.textTransform]
           .filter(Boolean)
           .join(' ')
-        console.log(
+        print(
           `         ${it.kind.padEnd(7)}${String(it.y).padStart(8)}${String(it.h).padStart(7)}${String(it.x).padStart(8)}${String(it.w).padStart(7)}  ${font.padEnd(17)}${colour.padEnd(13)}${(it.letterSpacing !== undefined ? String(it.letterSpacing) : '').padEnd(8)}${it.label}${extra ? `  (${extra})` : ''}`,
         )
       }
-      if (data.items.length > 100)
-        console.log(`         … ${data.items.length - 100} more in ${json}`)
+      if (data.items.length > 100) print(`         … ${data.items.length - 100} more in ${json}`)
     }
     for (const message of [...new Set(jsErrors)].slice(0, 5)) {
-      console.log(`         ✗ JavaScript error: ${message.slice(0, 200)}`)
+      print(`         ✗ JavaScript error: ${message.slice(0, 200)}`)
     }
     if (jsErrors.length) problems.push(`${jsErrors.length} JavaScript error(s)`)
-    for (const src of brokenImages.slice(0, 5)) console.log(`         ✗ broken image: ${src}`)
+    for (const src of brokenImages.slice(0, 5)) print(`         ✗ broken image: ${src}`)
     if (brokenImages.length) problems.push(`${brokenImages.length} broken image(s)`)
 
     if (args.a11y) {
@@ -543,13 +556,11 @@ async function shoot(browser: Browser, width: number) {
           .slice(0, 3)
           .map((n) => n.target.join(' '))
           .join(' | ')
-        console.log(
-          `         ✗ a11y ${v.id} (${v.impact}): ${v.help}. ${v.nodes.length}×: ${where}`,
-        )
+        print(`         ✗ a11y ${v.id} (${v.impact}): ${v.help}. ${v.nodes.length}×: ${where}`)
       }
       if (violations.length) problems.push(`${violations.length} accessibility violation(s)`)
     }
-    return { width, problems, warnings: data.lineHeight.length }
+    return { width, problems, warnings: data.lineHeight.length, lines }
   } finally {
     await context.close()
   }
@@ -578,12 +589,22 @@ async function main() {
     `Shooting ${url}${args.selector ? ` → ${args.selector}${nth > 1 ? ` (match ${nth})` : ''}` : ' (whole page)'}` +
       ` at ${widths.join(', ')}${args.motion ? ', motion on' : ', reduced motion'}\n`,
   )
-  const results = []
+  // Three widths at a time: most of a shot is waiting for the page, so this is about three times
+  // as fast as one after the other, and still light enough for `next dev`.
+  const results: Awaited<ReturnType<typeof shoot>>[] = new Array(widths.length)
+  let next = 0
+  const worker = async () => {
+    while (next < widths.length) {
+      const at = next++
+      results[at] = await shoot(browser, widths[at])
+    }
+  }
   try {
-    for (const width of widths) results.push(await shoot(browser, width))
+    await Promise.all(Array.from({ length: Math.min(SIDE_BY_SIDE, widths.length) }, worker))
   } finally {
     await browser.close()
   }
+  for (const result of results) for (const line of result.lines) console.log(line)
 
   const failed = results.filter((r) => r.problems.length)
   const warnings = results.reduce((sum, r) => sum + r.warnings, 0)

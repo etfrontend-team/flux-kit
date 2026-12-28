@@ -23,7 +23,10 @@ lesson that applies to a row, do what its **Check** line says; a lesson that is 
 the lesson's ID in `what`. The designer's reference always wins over a lesson.
 
 **This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there, and check
-every entry for `animation` that is not marked `Rejected` or `In the kit` in the same way.
+every entry for `animation` that is not marked `Rejected` or `In the kit` in the same way, a `Draft` too. Do a
+lesson's **Check** only where it is inside what you were asked to check: in a section run, a check that
+needs a case the design does not show, or something for the whole site, is one line under `OUT-OF-SCOPE`
+(the motion checker: under COULD-NOT-CHECK, "left for the page's hardening pass"), never a test you write.
 
 ## Your input
 

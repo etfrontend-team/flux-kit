@@ -40,8 +40,14 @@ win over a lesson: if they disagree, follow them and say so in your report.
 
 **This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there. It holds what
 the agents learned on this computer, in any project, that is not in the kit yet. Follow every entry for `animation` that is not
-marked `Rejected` or `In the kit`, exactly like a lesson from the kit, from the moment it is written: nobody has to
-approve it first.
+marked `Rejected` or `In the kit`, from the moment it is written: nobody has to approve it first.
+
+**The rule at once, the testing in its place** (user rule, 2026-12-28). Do what the entry's **Rule** says
+while you work, so the mistake is not made again. Its **Check** line is not an extra test for every job: do
+it only where it is part of what this job checks anyway. A check that needs a case the design does not show
+(a held key, a double click, other numbers of items, a failing file, drafts or reordering in the admin), or
+something for the whole site, is done once for a page, in the hardening pass of its last QA
+(`agents/qa-agent.md`, step 4b). A lesson never makes a job bigger than its own steps say.
 
 Add a draft lesson to `~/.claude/flux-kit/LESSONS-INBOX.md` (`<kit folder>/lessons/README.md` → "Drafts" has
 the format and the rules) when you redo a row that was already `Done` because the user reported it, when
@@ -227,8 +233,18 @@ then, as what you say about each row: the reference selector, trigger and width 
 folder), our selector, the target values, and the intended differences with the row's words that ask
 for each. It reads the row and the reference itself first, makes its own list of everything that
 moves, then measures both and reports. Fix every finding (a part it found moving that you did not
-build is a finding, not an opinion) and re-check those rows (once more at most; start that second
-checker with `model: "sonnet"`, because it only measures the fixes). Give the checker the description
+build is a finding, not an opinion).
+
+**One motion check, not two** (user rule, 2026-12-28). After the fixes, measure each one yourself: run step
+4's two probes and the compare again for that row, and write the new numbers in the row. That is the
+re-check. Start a second checker **only** when the first one reported a **blocker** (it does not move at
+all, the wrong element moves, it never settles, it moves under reduced motion, or it breaks the page):
+then one more, for the blocker rows only, with `model: "sonnet"`, because it only measures the fixes. Never
+a third. A must-fix or a nit you fixed and measured needs no second checker.
+
+Ask the checker for the movement the row and its reference describe, each trigger once at each width the
+row names. Cases the reference does not show (slow photos, presses during the movement, resizing while it
+runs) are not part of this check. Give the checker the description
 `<Page>: <what>` (e.g. `Home: postcard motion`), which the user's live page shows, and **wait for its
 report**: never end your turn while it is running. Never mark a row checked that the agent did
 not check.
@@ -238,7 +254,9 @@ not check.
 - The row: Status `Done (<date>, <file that does it>; motion checker passed <date>)` with one line of
   proof ("ours vs reference: start 300 vs 300ms, 735 vs 735ms, curve within 3%; distance 25% of the
   reference as the note asks"), or `Asked` / `Won't do` with the reason. Write "motion checker passed"
-  only when the checker in step 5 checked this row and has no finding left on it: the QA agent reads
+  only when the checker in step 5 checked this row and no finding is left on it: it had none, or you fixed
+  each one and your own probe after the fix shows it matches (a blocker: the second checker confirmed it).
+  The QA agent reads
   those words and does not check the row a second time while its files are unchanged.
 - References column: keep the full URLs and add the measured values (the numbers themselves: the
   probe folders are deleted below).

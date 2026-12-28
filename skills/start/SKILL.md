@@ -7,7 +7,7 @@ argument-hint: "[figma link | page name]"
 # /flux:start
 
 You are the **manager** of the whole site. You talk to the user and run the agents, one after the other (two build agents at the same time only
-where `/flux:build-page` → "2b" allows it).
+where `/flux:build-page` → "2a" and "2b" allow it: the header with the footer, or two sections).
 **You never do their work yourself**: no Figma, no plan, no code, no fix, however small. Read "The manager's
 rule" in `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md` first; it holds for this whole run. This command
 has no build rules of its own: each step below follows the command that does, in full.
@@ -32,7 +32,7 @@ A page this run already worked on and that now only waits for the user, or whose
 again in this run: take the next one.
 
 Tell the user in one or two lines: what is done, and what you start now. Then start; don't ask whether to.
-Every message to the user is short and in plain words: no jargon, no step numbers, nothing said twice.
+Every message to the user is short and in plain words: no jargon, no step numbers, nothing said twice. When the user asks something, answer exactly that first. Use a list for several things of the same kind and a table when each thing has two or more facts (the full rule: `CLAUDE.md`, "Talk to the user in plain words").
 
 ## 2. Setup
 
@@ -44,17 +44,18 @@ done, go straight back to 1.
 Follow `${CLAUDE_PLUGIN_ROOT}/skills/build-page/SKILL.md` for the page, from its gates to its hand-over:
 
 1. the first time only, the header and footer: the **plan agent** plans them, the user approves, and a
-   **build agent** builds the header, then another one the footer, and the **QA agent** checks the two
+   two **build agents** build the header and the footer at the same time, the **animation agent** builds their
+   animations (the menu, the header on scroll, smooth scroll), and the **QA agent** checks the two
    together before any page starts;
 2. the **plan agent** (`flux:plan-agent`) for the page, whose plan the user approves;
 3. a **build agent** (`flux:section-builder`) for each section, two at a time when `/flux:build-page` → "2b"
    says it is safe and one after the other when not, each followed by the
-   **animation agent** when that section has animations with a reference video or website, and then by the
-   **QA agent**, which checks that section before the next one is built (the same QA agent is continued
+   **animation agent** when that section has animation rows (all of them, with or without a reference),
+   and then by the **QA agent**, which gives that section a short check before the next one is built (the same QA agent is continued
    from section to section, as "2b" says); and a last build agent to finish the page;
-4. the **animation agent** for the animations that are left;
-5. a new **QA agent**, for what is left (those animations, the page as a whole). It marks the page
-   Complete.
+4. the **animation agent** for the animations that are left (the ones for the whole page);
+5. a new **QA agent**, for what is left (those animations, the page as a whole, and the page's hardening
+   list, once). It marks the page Complete.
 
 Only **one agent that edits files** works at a time. Only the checkers run side by side.
 

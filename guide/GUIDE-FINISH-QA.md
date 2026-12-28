@@ -46,10 +46,12 @@ so gaps come from those, never from margins). Run Step 8b's full-page pass: `pnp
 
 <!-- kit:added -->
 **Each part is checked when it is built.** With the commands, the QA agent checks the header and footer
-together right after both are built, before any page, and each section right after it is built (and
-animated), before the next one starts. The check of the whole page at the end is then short: it covers what
-no earlier check did (the animations for the whole page and for the header and footer, the page as a whole)
-and anything that changed or did not pass.
+together right after both are built and animated, before any section, and each section right after it is
+built (and animated), before the next one starts. These are short checks: the part's look against Figma and
+its own code. Rare cases (a held key, other numbers of items, a failing file, the admin) and things for the
+whole site are written down in the report, not tested. The check of the whole page at the end covers what
+no earlier check did: the animations for the whole page, the page as a whole, anything that changed or did
+not pass, and that list of rare cases, once.
 <!-- /kit:added -->
 
 **Do not QA twice what already passed.** The header and footer are checked once, right after they are built

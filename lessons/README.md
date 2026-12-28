@@ -48,12 +48,23 @@ computer:** every agent reads the inbox before it starts and follows each entry 
 `In the kit`, so nobody has to approve it first. Because projects of different clients share the file, a
 draft never names a client. Reaching the kit, and so every other computer, is a second step (below).
 
+**The rule at once, the testing in its place** (user rule, 2026-12-28). An agent does what a lesson's
+**Rule** says while it works. The **Check** line is done only where it is part of what that job checks
+anyway; a check that needs a case the design does not show, or something for the whole site, is done once
+for a page, in the hardening pass of its last QA. Without this, drafts fed themselves: each QA run wrote
+new ones, every later agent ran all their tests on every section, found more, and wrote more.
+
 **One writer at a time.** Two build agents working at the same time, and the agent that joins their work, do
 not write the inbox: each puts its draft in its report, whole, and the manager adds it. An agent working
 alone writes its own.
 
-Every agent reads the whole inbox before it starts, so it must stay short. With 15 or more entries still
-marked `Draft`, the manager says so at the hand-over and points to `/flux:learn`, which sorts them.
+The inbox must stay short. With 15 or more entries still marked `Draft`, the manager says so at the
+hand-over and points to `/flux:learn`, which sorts them.
+
+**A draft is about the mistake that was made, not about more testing.** One draft for one cause, at most
+3 drafts from one agent's run. Never write a draft that only adds a test to every later job ("also try
+with a held key", "also try with one item"): a test belongs to the hardening list of the page
+(`agents/qa-agent.md` → "What a section run checks").
 
 ```markdown
 ### <YYYY-MM-DD> · <plan | build | animation | qa> · Draft

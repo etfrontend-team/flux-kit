@@ -348,7 +348,8 @@ Each client boilerplate is near-identical, but confirm before writing code:
    Lenis is browser-only, so it does not count toward the Worker bundle. Wire it in a client component
    and leave native scrolling under `prefers-reduced-motion: reduce`. Installing it changes nothing by
    itself: on a yes, the plan gets a notes row for it in `pages/header-footer.md` (Phase `animation`,
-   applies to the whole site), unless `SmoothScroll` is already in the front-end layout. §3b builds it.
+   applies to the whole site), unless `SmoothScroll` is already in the front-end layout. §3b builds it,
+   right after the header and footer are built and before the site's first section, not after the sections.
 10. **Section base:** `ls src/blocks/pageBlocks.ts src/components/blocks/RenderBlocks.tsx`. A fresh
    starter has neither: write "Section base: missing" in the project facts. The first section's build
    makes it (Step 0b).
