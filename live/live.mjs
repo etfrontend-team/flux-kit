@@ -370,6 +370,10 @@ function handle(s, e) {
   // A state file from an older kit has no owner yet: take the chat of the last kit agent.
   s.owner ??= s.agents.filter((a) => NAMES[a.type]).pop()?.session || ''
   if (commandOf(e)) s.owner = e.session_id
+  // In a new project the command is typed before this folder exists, so its event never arrives here and
+  // nobody is the manager yet. The first chat that works on the site (or starts a kit agent) becomes it.
+  const kitWork = (e.hook_event_name === 'PreToolUse' && isSiteWork(s, e)) || (e.hook_event_name === 'SubagentStart' && NAMES[bare(e.agent_type)])
+  if (!s.owner && kitWork) s.owner = e.session_id
   if (s.owner !== e.session_id) return false
 
   const main = !e.agent_id

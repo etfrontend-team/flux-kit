@@ -167,6 +167,10 @@ summary span{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;f
 #flow.drag,#flow.drag *{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 #flow.glide:not(.drag) #world{transition:transform .35s ease}
+#flow.glide:not(.drag){transition:background-position .35s ease}
+/* When the work itself changes the tree, the view moves with the same timing as the boxes: one move, no wobble. */
+#flow.follow:not(.drag) #world{transition:transform .5s cubic-bezier(.34,1.35,.64,1)}
+#flow.follow:not(.drag){transition:background-position .5s cubic-bezier(.34,1.35,.64,1)}
 #wires{position:absolute;left:0;top:0;width:10px;height:10px;overflow:visible;pointer-events:none;fill:none;stroke-width:2;stroke-linecap:round}
 #wires path{stroke:var(--wire);opacity:.75}#wires .done{stroke:var(--done);opacity:1}#wires .work{stroke:var(--work);opacity:1}#wires .ask{stroke:var(--ask-line);opacity:1}#wires .wait{stroke:var(--ink);opacity:1}#wires .fail{stroke:var(--fail);opacity:1}
 /* Boxes glide to their new place; the lines come back when they have arrived. */
@@ -666,7 +670,7 @@ function set(id, html) {
 // ---------- Pages ----------
 
 const idOf = (p) => `${p.path}|${p.name}`
-const shared = (p) => p.group === 'Site-wide' // header and footer: a part of every page, not a page
+const shared = (p) => p?.group === 'Site-wide' // header and footer: a part of every page, not a page
 function stage(p) {
   if (p.plan?.complete || /^complete/i.test(p.status) || (shared(p) && /^built/i.test(p.status))) return 'done'
   if (/^skip/i.test(p.status)) return 'skip'
@@ -1489,7 +1493,7 @@ flow.addEventListener('wheel', (e) => {
   const r = flow.getBoundingClientRect()
   if (e.ctrlKey) zoomBy(Math.exp(-clamp(e.deltaY, -50, 50) / 100), e.clientX - r.left, e.clientY - r.top)
   else { pan = [pan[0] - e.deltaX, pan[1] - e.deltaY]; free = true }
-  flow.classList.remove('glide')
+  flow.classList.remove('glide', 'follow')
   place()
 }, { passive: false })
 // The same with the arrow keys
@@ -1518,7 +1522,7 @@ document.addEventListener('click', (e) => {
   const pal = b.querySelector('.bot') // the robot of a box you click jumps
   if (pal) { pal.classList.remove('poke'); void pal.offsetWidth; pal.classList.add('poke') }
   const { pick, page, fold, go } = b.dataset, act = b.dataset.do
-  flow.classList.add('glide')
+  flow.classList.remove('follow'); flow.classList.add('glide')
   // A second click on the page you opened goes back to the current work
   if (page) { Object.assign(view, { page: page === (livePage() && idOf(livePage())) || (page === view.page && !view.pick) ? '' : page, pick: '' }); saved.closed = free = showAll = false }
   else if (fold) saved.folds[foldKey(fold)] = !saved.folds[foldKey(fold)]
@@ -1953,7 +1957,7 @@ function poll() {
       raw = text; const first = !S
       S = window.FLUX_STATE.progress ? window.FLUX_STATE : null
       if (S && version && S.page_version !== version) return location.reload() // the kit has a newer page
-      if (S) { version = S.page_version; if (first) { recall(); widen(saved.nav); $('world').hidden = false; setTimeout(() => flow.classList.add('ready'), 100) } draw() }
+      if (S) { version = S.page_version; if (first) { recall(); widen(saved.nav); $('world').hidden = false; setTimeout(() => flow.classList.add('ready'), 100) } else { flow.classList.remove('glide'); flow.classList.add('follow') } try { draw() } catch (err) { console.error(err); try { place() } catch {} } }
     }
     tick()
     setTimeout(poll, 1500)
