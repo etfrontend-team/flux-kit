@@ -102,7 +102,9 @@ next time you stop (at once, when nothing else can go on):
 - **Plan approval** (the header and footer, then the page): show the plan and wait. Once approved, carry on
   in the same run, without being asked again.
 - **A question only the user can answer that blocks the next step** (a conflicting reference, a
-  missing private link). Ask it, and first finish everything it does not block: an open question
+  private link that the signed-in Chrome could not download). A report with `PRIVATE-LINKS` is not
+  a question: download those through the signed-in Chrome at once (`GUIDE-PLAN.md` → P1b, step
+  2b) and continue the agent. Ask it, and first finish everything it does not block: an open question
   about one section's animation never stops the other sections being built.
 - **The user interrupts.** When they ask a question, answer it, then carry on from where the
   work stopped unless they said to stop. Never end the answer with "shall I carry on?"

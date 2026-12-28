@@ -63,8 +63,9 @@ download that. Until it arrives, seed the still and list "video not yet supplied
 For each one:
 
 - **Video** (Google Drive, Loom, Dropbox, an attached `.mov`/`.mp4`): download it yourself, then
-  step through it frame by frame. Ask the user before each download, naming the link. Never ask
-  them to download it for you unless every route below has failed.
+  step through it frame by frame. Do not ask before a download: say in your report which links
+  you downloaded and how. Never ask the user to download it for you unless every route below has
+  failed.
   1. **Download it as it is** (no compressing, resizing or trimming: only the extension may be
      fixed, step 2) into `docs/build-kit/ref-videos/<page-slug>/<section>-<what>.<ext>`
      (gitignored: these files run to hundreds of MB).
@@ -77,9 +78,26 @@ For each one:
        missing). A direct `.mp4`/`.mov` link: plain `curl -sSL -o <file> "<url>"`.
   2. **Check it is a video**, not a sign-in page: `file <file>` and
      `ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of compact <file>`.
-     An HTML result means the file is private: tell the user straight away and ask them to set
-     it to "Anyone with the link" or to connect the Drive connector. Fix the extension to the
-     real format (Drive often serves a `.mov`).
+     An HTML result means the file is private: go to step 2b straight away, without asking. Fix
+     the extension to the real format (Drive often serves a `.mov`).
+  2b. **A private file: download it through the user's signed-in Chrome, straight away.** The
+     user has agreed to this once for every project, so do not ask first.
+     - Open the file's download address in a new tab with Claude in Chrome (for Google Drive:
+       `https://drive.google.com/uc?export=download&id=<ID>`; when Drive shows a "can't scan
+       this file" page, press its download button). Wait until the file is whole in the user's
+       Downloads folder (no `.crdownload` left), move it into `ref-videos/` under the name from
+       step 1, close the tab, and check it again as in step 2.
+     - Limits: open only links that come from the designer's notes of this project. Only
+       download the file: never change, share, move or delete anything in the account, never
+       open other files or folders, and never type a password or approve a sign-in.
+     - An agent without the browser tool does not ask the user either: it lists the links in its
+       report under `PRIVATE-LINKS`, and the main chat downloads them this way at once and
+       continues the agent.
+     - **Ask the user only when this fails** (Chrome is not connected or not signed in, the
+       account has no access to the file, or the download does not arrive). Then put every
+       failed link in ONE question, with the note it belongs to and what happened, and offer:
+       the user downloads the files and says when they are in Downloads; or the owner shares
+       them with "Anyone with the link"; or the user connects the Drive connector.
   3. **Look at it, in the scratchpad.** Make a contact sheet first to see the whole sequence
      (`ffmpeg -i <file> -vf "fps=1/3,scale=480:-1,tile=4x3" -frames:v 1 contact.png`), then
      extract only the transition at full rate (`ffmpeg -ss <start> -to <end> -i <file> -vf fps=30 frame_%03d.png`).
@@ -91,8 +109,9 @@ For each one:
   behaviour, and measure it with `pnpm motion:probe <url> --selector "<css>" --trigger <t>`
   (frame-by-frame timing, curve, distances and the site's own CSS / GSAP values, whatever library
   it uses; `agents/animation-agent.md` in the kit → step 1).
-- **Can't open it** (private file, the site blocks automation, no browser tool): say so to the user
-  **straight away**, name the link, and ask for access or a screen recording. Never fall back to
+- **Can't open it** (step 2b failed for a private file, the site blocks automation, no browser
+  tool at all): say so to the user **straight away**, name the link, and ask for access or a
+  screen recording. Never fall back to
   a guessed timing silently.
 
 **A note with both a video and a website: each one has its own job.**

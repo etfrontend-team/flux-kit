@@ -172,6 +172,7 @@ QUESTIONS:
 - <plain words, one decision each, with the choices and the one you recommend>
 NOTES:
 - <shared styles added in P4, or anything the user must know; or "none">
+PRIVATE-LINKS: <only when you have no browser tool: each private reference link you could not download, with its note; else leave the line out>
 LESSONS-APPLIED: <the ID of each lesson that applied to this plan and what you did for it; or "none applied">
 LESSONS-NEW: <how many drafts you added to ~/.claude/flux-kit/LESSONS-INBOX.md, a few words each; or "none">
 ```
