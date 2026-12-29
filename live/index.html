@@ -54,6 +54,9 @@ body.sizing,body.sizing *{cursor:col-resize!important;user-select:none;-webkit-u
 
 /* Left: the project, what is done, and every page of the site */
 nav,#side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--card)}
+/* Both side panels still scroll (wheel, touch, keyboard); only the bar is hidden. */
+nav,#side{scrollbar-width:none}
+nav::-webkit-scrollbar,#side::-webkit-scrollbar{display:none}
 nav{border-right:1px solid var(--line);padding:0 20px 20px;display:flex;flex-direction:column;gap:24px;scroll-padding-top:140px}
 /* The project and its progress stay at the top; the steps scroll under them and fade out at the edge.
    As wide as the panel, so the ring round a picked row does not show beside it. */
@@ -214,9 +217,10 @@ h1.fail span{background:var(--fail);color:var(--card)}
 .sec .t:empty{display:none}.sec .t svg{width:14px;height:14px;stroke-width:2.2}
 .sec .w{flex-direction:row;align-items:center;gap:8px}.sec .box em{line-height:18px;padding-top:2px}
 .sec b{flex:1;font-weight:500;line-height:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.idle .box{padding:0 10px 0 7px;gap:9px;border-radius:13px}
+/* An idle agent is quiet and the same for all: who it is and its role. What it did last is in its details. */
+.idle .box{padding:0 14px 0 8px;gap:12px;border-radius:14px;border:1px solid var(--line);--edge:var(--line);--lift:2px}
 .idle .t{width:32px;height:32px;border-radius:9px}.idle .t svg{width:18px;height:18px}
-.idle b{font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.idle em{font-size:13px;line-height:17px}
+.idle b{font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.idle b i{display:block;margin:0;line-height:17px;color:var(--soft);opacity:1}.idle em{display:none}
 .todo .box{border-style:dashed;background:var(--bg)}.todo .t{background:var(--card)}
 .wait .box{border-color:var(--ink)}.wait .box .s{color:var(--ink)}
 .fail .box{border-color:var(--fail);background:var(--fail-bg)}.fail .box .t,.fail .box .s,.fail .box em{color:var(--fail)}
@@ -245,23 +249,32 @@ h1.fail span{background:var(--fail);color:var(--card)}
 /* Right: the details of the box you clicked, or of the one that is working */
 #side{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:18px}
 #side>*{flex:none}
-.top{position:relative;padding:16px 20px 18px;border-radius:14px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.top{padding:14px 16px 16px;border-radius:14px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
 .done>.top{background:var(--done-bg)}.done>.top .word{color:var(--done)}
 .fail>.top{background:var(--fail-bg)}.fail>.top .word{color:var(--fail)}
 .wait>.top{box-shadow:inset 0 0 0 2px var(--ink)}.quiet>.top,.halt>.top{box-shadow:inset 0 0 0 2px var(--work)}
 .work>.top{background:var(--work);color:var(--on-work)}
 .ask>.top{background:var(--ask);color:#101113}
-.word{font-weight:600;padding-right:44px}
-#side h2{font-size:25px;line-height:31px;font-weight:600;letter-spacing:-.025em;overflow-wrap:anywhere}
-.now{font-size:18px;line-height:25px;font-weight:600;text-wrap:pretty;overflow-wrap:anywhere}
-.clock{font-size:30px;line-height:34px;font-weight:600;letter-spacing:-.03em}
-.x{position:absolute;right:6px;top:6px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:none}
-.more{padding:0 6px 8px;display:flex;flex-direction:column;gap:18px}
-.more>div{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
-.more h3{font-size:15px;font-weight:600}.more>div:has(.steps){gap:8px}
+.top>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+.word{font-weight:600}
+#side h2{font-size:22px;line-height:27px;font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere}
+.now{font-size:20px;line-height:26px;font-weight:600;text-wrap:pretty;overflow-wrap:anywhere}
+.clock{font-size:17px;line-height:22px;font-weight:600}
+.x{flex:none;align-self:flex-start;width:44px;height:44px;margin:-6px -8px 0 0;display:grid;place-items:center;border:0;border-radius:12px;background:none}
+.more{padding:0 0 8px;display:flex;flex-direction:column;gap:18px}
+.more>div{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.more>div+div{border-top:1px solid var(--line);padding-top:18px}
+.more h3{font-size:15px;font-weight:600}.about{font-size:14px;line-height:20px}
 dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px}dt{color:var(--soft)}dd{overflow-wrap:anywhere}
-.steps{display:grid;gap:6px}.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;overflow-wrap:anywhere}
-.steps .on{font-weight:600;color:var(--work)}
+/* The steps before the one in the card, newest first, on one line from dot to dot */
+.steps{width:100%}.steps li{position:relative;padding:0 0 12px 24px;overflow-wrap:anywhere}.steps li:last-child{padding-bottom:0}
+.steps li::before{content:"";position:absolute;left:0;top:5px;width:12px;height:12px;border:2px solid var(--wire);border-radius:50%}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:5px;top:22px;bottom:0;width:2px;background:var(--line)}
+.steps small{display:block;font-size:13px;line-height:19px;color:var(--soft)}
+/* An agent that helps the one shown: its face, its task, and what it does now */
+.helper{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg);overflow-wrap:anywhere}
+.helper>span{flex:none;width:40px;height:40px;border-radius:10px;overflow:hidden;background:var(--track)}
+.helper b{font-weight:600}.helper p+p{font-size:14px;line-height:20px;color:var(--soft)}.helper .done{color:var(--done)}.helper .work{color:var(--work)}
 .secs{width:100%;display:grid;gap:4px}.secs li{display:flex;align-items:center;gap:10px;min-height:26px}
 .secs i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--wire);display:grid;place-items:center}
 .secs .done i{border:0;background:var(--done);color:var(--card)}.secs .done svg{width:12px;height:12px;stroke-width:3.4}
@@ -427,7 +440,7 @@ h1,#side h2,#count,.clock,.n:not(.sec) .box b{font-family:var(--round)}
 /* The flag at the end of the bar: where the last page is done */
 #track::before{content:"";position:absolute;right:1px;bottom:8px;width:2px;height:18px;border-radius:1px;background:var(--soft)}
 #track::after{content:"";position:absolute;right:3px;bottom:17px;border:5px solid transparent;border-left:9px solid var(--done);border-right:0;transform-origin:0 50%;animation:flag 1.2s ease-in-out infinite}
-.who{display:flex;align-items:center;gap:12px}.pic{flex:none;width:72px;height:84px;margin:-6px 0 -2px -6px}
+.who{display:flex;align-items:center;gap:12px}.pic{flex:none;width:56px;height:65px;margin:-4px 0 0 -4px}.who>div{flex:1}
 #toast .bot{width:38px;height:38px;flex:none;border-radius:11px;overflow:hidden;background:color-mix(in srgb,var(--c) 24%,transparent)}
 #count.bump{animation:bump .5s cubic-bezier(.34,1.56,.64,1)}
 #tools #sound{padding:0;display:grid;place-items:center}#sound svg{width:20px;height:20px}#sound[aria-pressed=false]{color:var(--soft)}
@@ -603,7 +616,7 @@ function bot(k, state, mini) {
   return `<span class="bot${mini ? ' mini' : ''}" data-state="${state}" style="--c:${c};--d:${d};--bd:-${(Object.keys(LOOK).indexOf(k) * 0.83).toFixed(2)}s"><svg viewBox="${mini ? '16 0 88 88' : '0 0 120 140'}" aria-hidden="true"><ellipse class="shadow" cx="60" cy="132" rx="26" ry="5"/><g class="all"><rect class="dk fl" x="42" y="112" width="13" height="15" rx="5"/><rect class="dk fr" x="65" y="112" width="13" height="15" rx="5"/><g class="arm al"><path d="M32 80q-12 3-15 16"/></g><g class="arm ar"><path d="M88 80q12 3 15 16"/></g><g transform="translate(60 29)">${ACC[wears] || ''}</g><rect class="skin" x="30" y="28" width="60" height="88" rx="${20 + round * 10}"/><rect class="belly" x="44" y="86" width="32" height="20" rx="8"/><circle class="chest" cx="60" cy="96" r="4"/><g class="eyes-open">${EYE(48)}${EYE(72)}</g><path class="eyes-happy" d="M40 61q8-11 16 0M64 61q8-11 16 0"/><path class="eyes-shut" d="M40 57q8 8 16 0M64 57q8 8 16 0"/><path class="mouth m-smile" d="M54 73q6 5 12 0"/><path class="mouth m-flat" d="M55 75h10"/><path class="mouth m-sad" d="M54 77q6-5 12 0"/><path class="mouth m-open" d="M53 71h14q-1 8-7 8t-7-8z"/><g class="lap"><rect class="bit" x="21" y="80" width="5" height="5" rx="1.5"/><rect class="bit" x="95" y="76" width="5" height="5" rx="1.5"/><rect class="bit" x="88" y="70" width="4" height="4" rx="1"/><rect class="lid" x="38" y="86" width="44" height="26" rx="5"/><circle class="lit" cx="60" cy="99" r="3.5"/><rect class="base" x="27" y="110" width="66" height="6" rx="3"/></g></g>${FX}</svg></span>`
 }
 // How a robot behaves in each state of its box. Work with no step yet is thinking; the next one to start is awake;
-// one with nothing to do is asleep, and so is one in the idle row that has done its part (its tick stays).
+// one with nothing to do is asleep, and so is every one in the idle row.
 const MOOD = { wait: 'waiting', ask: 'ask', fail: 'sad', quiet: 'sleepy', halt: 'sleepy', done: 'done' }
 const moodOf = (st, next, doing) => (st === 'work' ? (/^thinking/i.test(doing || 'Thinking') ? 'thinking' : 'working') : next ? 'idle' : MOOD[st] || 'sleep')
 const SPEAKER = ['M4 10v4h3l4 3.5v-11L7 10zM15.5 9.5l4.5 5M20 9.5l-4.5 5', 'M4 10v4h3l4 3.5v-11L7 10zM15 9.500a3.5 3.5 0 0 1 0 5M17.5 7a7 7 0 0 1 0 10'].map((d) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`)
@@ -618,7 +631,7 @@ const BOX = {
   setup: ['Spark', 'Prepares the project and reads the design from Figma.', 'Setup agent'],
   plan: ['Chip', 'Reads the design and plans the sections. You approve the plan.', 'Plan agent'],
   build: ['Bolt', 'Builds the header, the footer and the sections. Two at the same time when it is safe (the header with the footer, or two sections), one at a time when not.', 'Build agent'],
-  anim: ['Turbo', 'Adds the animations and matches them to the reference. Each section, and the header and footer, get their animations right after they are built.', 'Animation agent'],
+  anim: ['Turbo', 'Adds the animations and matches them to the reference, right after each part is built.', 'Animation agent'],
   qa: ['Radar', 'Gives the header and footer, then each section, a short check as soon as it is built, then checks the whole page. Fixes what is wrong.', 'QA agent'],
   mcheck: ['Echo', 'Compares the animations with the reference for Turbo, the Animation agent.', 'Motion checker'],
   dcheck: ['Pixel', 'Compares the page with Figma for Radar, the QA agent.', 'Design checker'],
@@ -751,6 +764,10 @@ function focus() {
   const one = (k) => { const c = k === 'build' ? crew(livePage()) : []; return c.length ? runKey(c.find(asks) || c[0]) : k }
   if (S.needs) return one(asker())
   const top = tops().find((a) => pageOf(a) === livePage()) || tops()[0]
+  // An agent that waits for one kind of checker: the checker does the work now, so its details show. With several
+  // kinds at once the agent itself stays, because its details list the step of each one.
+  const kids = top ? [...new Set(kidsOf(top).map(boxOf))] : []
+  if (kids.length === 1 && kids[0]) return kids[0]
   if (top) return one(boxOf(top) || 'manager')
   return S.manager.state === 'working' ? 'manager' : 'page'
 }
@@ -838,10 +855,11 @@ function ofAgent(a, d) {
   const kids = running().filter((b) => b.by === a.id), steps = a.steps || []
   d.facts.push(['Task', esc(job(a).thing.replace(/^[a-z]/, (c) => c.toUpperCase()))], ['Started', clock(a.start)])
   d.steps = kids.length ? [] : steps
+  d.end = a.end
   if (a.end) d.facts.push(['Duration', took(a)], ['Ended', a.result === 'stopped' ? 'Stopped before it finished' : a.result === 'question' ? 'With a question for you' : 'Finished'])
   else if (stale(a)) Object.assign(d, { label: 'Last step', now: a.doing || 'Thinking', since: 0 }), d.facts.push(['Last update', `${mins(seen(a))} ago. It may have stopped: check the chat.`])
   else Object.assign(d, { label: 'Current step', now: kids.length ? waitsFor(kids, a) : a.doing || 'Thinking', since: a.start })
-  for (const k of S.agents.filter((b) => b.by === a.id && (!b.end || !a.end))) d.facts.push([esc(nameOf(k)), `<b>${esc(cap(job(k).thing))}</b><br>${esc(k.end ? (k.result === 'stopped' ? WORD.halt : 'Finished') : k.doing || 'Thinking')}`])
+  for (const k of S.agents.filter((b) => b.by === a.id && (!b.end || !a.end))) d.helpers.push({ k: boxOf(k), name: nameOf(k), thing: cap(job(k).thing), st: !k.end ? 'work' : k.result === 'stopped' ? 'halt' : 'done', now: k.end ? (k.result === 'stopped' ? WORD.halt : 'Finished') : k.doing || 'Thinking' })
   return d
 }
 
@@ -855,7 +873,7 @@ function ofShared(s, d) {
 
 function details(p, key, all) {
   const own = all[key]?.run // one of two build agents: the details are about this one only
-  const d = { st: all[key]?.st || 'todo', name: BOX[baseOf(key)]?.[0] || '', what: BOX[baseOf(key)]?.[1] || '', label: '', now: '', facts: [], steps: [], list: [] }
+  const d = { st: all[key]?.st || 'todo', name: BOX[baseOf(key)]?.[0] || '', what: BOX[baseOf(key)]?.[1] || '', label: '', now: '', facts: [], steps: [], list: [], helpers: [] }
   const secs = sections(p), m = p?.plan?.motion, start = p && `<code>/flux:start ${esc(p.name.toLowerCase())}</code>`
   const pageFacts = () => [['Sections', p.plan?.unread ? 'The plan file could not be read' : secs.length ? `${built(p)} of ${secs.length} built` : shared(p) ? 'Not listed' : 'Not planned yet'], ['Animations', m?.total ? `${m.done} of ${m.total} done` : p.plan ? 'None in the plan' : 'Not planned yet'], ['QA', esc((p.plan?.qa || (p.plan?.checked && secs.length ? `${Math.min(p.plan.checked, secs.length)} of ${secs.length} sections checked, last check of the page to do` : WORD.todo)).replace(/^[^\w]+/, ''))]]
   if (key === 'page') {
@@ -880,7 +898,6 @@ function details(p, key, all) {
     return ofAgent(a, d)
   }
   if (own) d.what = 'One of two build agents. The manager started both, and each builds its own part.'
-  if (BOX[baseOf(key)]?.[2]) d.facts.push(['Role', esc(BOX[baseOf(key)][2])])
   // This agent works on another page now: say where, and offer the way there
   if (all[key]?.away) {
     const q = all[key].away.page
@@ -889,7 +906,7 @@ function details(p, key, all) {
     return ofAgent(own || tops().find((x) => boxOf(x) === key && pageOf(x) === q), d)
   }
   if (p && key !== 'manager') d.facts.push(['Page', esc(p.name)])
-  if (key === 'anim' || key === 'qa') { const at = spots(key, p).map((x) => x.name); if (at.length) d.facts.push(['Working on', esc(at.join(', '))]) }
+  if (key === 'anim' || key === 'qa') { const at = spots(key, p).map((x) => x.name); if (at.length && at.join() !== p?.name) d.facts.push(['Working on', esc(at.join(', '))]) }
   const runs = own ? [own] : agentsAt(key, p), live = runs.filter((a) => !a.end)
   if (key === 'manager') {
     const on = d.st === 'work', say = status(), last = lastEnded()
@@ -922,39 +939,32 @@ function details(p, key, all) {
   return d
 }
 
+const STEPS_SHOWN = 5
+let sideOf = '', allSteps = false
+/** How long a step took, short: "40 s", "9 min", "1 h 5 min". */
+const brief = (ms) => { const s = Math.max(0, Math.round(ms / 1000)), m = Math.round(s / 60); return s < 60 ? `${s} s` : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min` }
+
+/** The right side: who it is, what happens now, the steps before it (newest first), then the facts. */
 function card(p, key, all) {
   const d = details(p, key, all), word = d.word || (d.st === 'ask' ? askWord() : d.st === 'todo' && all[key]?.sub === WORD.next ? WORD.next : WORD[d.st])
-  const last = d.steps.length - 1
+  const who = BOX[baseOf(key)], sub = who?.[2] || d.what // a page or a section has no role: its own line goes under its name
+  // Another box, or a question for you, starts fresh: at the top, with the older steps folded
+  const what = `${p ? idOf(p) : ''}|${key}|${/^(ask|fail)$/.test(d.st) ? d.st : ''}`, fresh = what !== sideOf
+  if (fresh) { sideOf = what; allSteps = false }
+  // Each step lasted until the next one started. The step in the card is not repeated in the list.
+  const steps = d.steps.map((s, i) => ({ ...s, end: d.steps[i + 1]?.t || d.end }))
+  const live = Boolean(d.since && steps.length && steps[steps.length - 1].text === d.now)
+  if (live) steps.pop()
+  steps.reverse()
+  const more = steps.length - STEPS_SHOWN
   $('side').className = d.st
-  set('side', `<div class="top"><button class="x" data-do="close" data-id="x" aria-label="Close the details">${icon('close')}</button><div class="who">${BOX[baseOf(key)] ? `<span class="pic">${bot(baseOf(key), moodOf(d.st, all[key]?.next, d.now))}</span>` : ''}<div><p class="word">${word}</p><h2>${esc(d.name)}</h2></div></div>
-    <div><p>${d.label}</p><p class="now">${esc(d.now)}</p></div>${d.since ? `<p class="clock">${timer(d.since)}</p>` : ''}</div>
-    <div class="more"><div>${d.what ? `<p class="soft">${esc(d.what)}</p>` : ''}<dl class="num">${d.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${d.go ? `<button class="btn" data-page="${esc(d.go)}" data-id="go">${esc(d.goWord || 'Show the next page')}</button>` : ''}</div>
-    ${d.steps.length ? `<div><h3>Recent steps</h3><ol class="steps">${d.steps.map((s, i) => `<li${d.since && i === last ? ' class="on"' : ''}><span class="num">${clock(s.t)}</span><span>${esc(s.text)}</span></li>`).join('')}</ol></div>` : ''}
+  set('side', `<div class="who">${who ? `<span class="pic">${bot(baseOf(key), moodOf(d.st, all[key]?.next, d.now))}</span>` : ''}<div><h2>${esc(d.name)}</h2>${sub ? `<p class="soft">${esc(sub)}</p>` : ''}</div><button class="x" data-do="close" data-id="x" aria-label="Close the details">${icon('close')}</button></div>
+    <div class="top"><div><p class="word">${d.since && d.st === 'work' ? 'Working now' : word}</p>${d.since ? `<p class="clock">${timer(d.since)}</p>` : ''}</div>${d.since ? '' : `<p>${d.label}</p>`}<p class="now">${esc(d.now)}</p></div>
+    <div class="more">${steps.length ? `<div><h3>${live ? 'Before this' : 'Recent steps'}</h3><ol class="steps num">${(allSteps ? steps : steps.slice(0, STEPS_SHOWN)).map((s) => `<li>${esc(s.text)}<small>${clock(s.t)}${s.end ? `, took ${brief(s.end - s.t)}` : ''}</small></li>`).join('')}</ol>${more > 0 ? `<button class="btn" data-do="steps" data-id="steps" aria-expanded="${allSteps}">${allSteps ? 'Show fewer steps' : `Show ${more} more ${more === 1 ? 'step' : 'steps'}`}</button>` : ''}</div>` : ''}
+    ${d.facts.length || d.helpers.length || d.go || (who && d.what) ? `<div>${d.facts.length ? `<dl class="num">${d.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}${d.helpers.map((h) => `<div class="helper">${h.k ? `<span>${bot(h.k, h.st === 'work' ? 'working' : MOOD[h.st], true)}</span>` : ''}<div><p><b>${esc(h.name)}</b> <span class="${h.st}">${esc(h.now)}</span></p><p>${esc(h.thing)}</p></div></div>`).join('')}${d.go ? `<button class="btn" data-page="${esc(d.go)}" data-id="go">${esc(d.goWord || 'Show the next page')}</button>` : ''}${who && d.what ? `<p class="soft about">${esc(d.what)}</p>` : ''}</div>` : ''}
     ${d.list?.length ? `<div><h3>Sections</h3><ul class="secs">${d.list.map((x) => { const c = secState(p, x); return `<li class="${c}"><i>${c === 'done' ? TICK : ''}</i><span>${esc(x.name)}</span>${c === 'work' || c === 'ask' ? `<em>${c === 'work' ? WORD.work : 'Question'}</em>` : ''}</li>` }).join('')}</ul></div>` : ''}</div>`)
-  keepUp(`${p ? idOf(p) : ''}|${key}|${/^(ask|fail)$/.test(d.st) ? d.st : ''}`, Boolean(d.since && d.steps.length))
+  if (fresh) $('side').scrollTop = 0
 }
-
-// The details scroll by themselves, only as far as needed to show the newest step. Scroll away to read and they stay
-// where you are; scroll back to that step and they follow again. Another box, or a question for you, starts fresh.
-const side = $('side')
-let following = true, sideTop = 0, sideOf = ''
-/** Where the panel has to stand for the newest step to be in view: 0 when it fits without scrolling. */
-function stepTop() {
-  const on = side.querySelector('.steps .on')
-  if (!on) return 0
-  const end = on.getBoundingClientRect().bottom - side.getBoundingClientRect().top + side.scrollTop + 24
-  return clamp(end - side.clientHeight, 0, side.scrollHeight - side.clientHeight)
-}
-function keepUp(what, live) {
-  if (what !== sideOf) { sideOf = what; following = true; if (!live) side.scrollTop = sideTop = 0 } // its top says what it is, or what you are asked
-  if (live && following) side.scrollTo({ top: stepTop(), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })
-}
-side.addEventListener('scroll', () => {
-  const top = side.scrollTop, goal = stepTop(), off = Math.abs(top - goal)
-  if (off < 24) following = true
-  else if (off > Math.abs(sideTop - goal)) following = false // only you move away from the step: following moves towards it
-  sideTop = top
-})
 
 // ---------- Drawing ----------
 
@@ -1033,7 +1043,7 @@ function rail(p, all, key) {
   const inside = (title, items) => {
     const left = items.filter((x) => x.st !== 'done'), at = left.find((x) => ON.test(x.st)) || left[0]
     if (!at) return ''
-    const one = (x, i) => `<li><button class="step ${x.st}${x === at ? ' at' : ''}" data-pick="${x.k}" data-id="step:${x.k}:${i}" aria-pressed="${baseOf(key) === x.k && (x === at || x.k !== at.k)}"><span class="s" aria-hidden="true">${SIGN(x.st, x.next)}</span><b>${x.name}</b>${x === at ? `<em>${esc(x.next && x.word === WORD.todo ? WORD.next : x.word)}</em>` : x.st === 'done' ? '<em class="sr">Done</em>' : ''}</button></li>`
+    const one = (x, i) => `<li><button class="step ${x.st}${x === at ? ' at' : ''}" data-pick="${x.k}" data-id="step:${x.k}:${i}" aria-pressed="${(HELPERS[key] || baseOf(key)) === x.k && (x === at || x.k !== at.k)}"><span class="s" aria-hidden="true">${SIGN(x.st, x.next)}</span><b>${x.name}</b>${x === at ? `<em>${esc(x.next && x.word === WORD.todo ? WORD.next : x.word)}</em>` : x.st === 'done' ? '<em class="sr">Done</em>' : ''}</button></li>`
     return `<div class="in">${title ? `<b>${esc(title)}</b>` : ''}<ul>${items.map(one).join('')}</ul></div>`
   }
   // The header and footer have an Animate step only when their plan has animations (the menu, the header on scroll)
@@ -1221,7 +1231,8 @@ function toast() {
 
 let now = { key: '', tree: [], page: null }, early = null, drawn = 0
 // A box you picked while it worked is followed, not pinned: when its work ends, the details move on with the work.
-// A box you picked while nothing happened in it (a built section, an agent that waits) stays until you leave it.
+// The same when it hands its work to another agent and waits. A box you picked while nothing happened in it
+// (a built section, an agent that waits) stays until you leave it, or until its agent ends.
 let trail = false, pickAt = null
 function keepPick(p, all, nodes) {
   const drop = () => { view.pick = ''; trail = false; pickAt = null }
@@ -1232,7 +1243,8 @@ function keepPick(p, all, nodes) {
   // The work went to another page. Section 8 there is a different section, so the pick means nothing any more.
   if (pickAt !== here) { if (sec || trail) return drop(); pickAt = here }
   const st = sec ? nodes.find((n) => n.k === view.pick)?.st : all[view.pick]?.st
-  if (sec ? st === 'work' : ON.test(st || '')) return void (trail = true)
+  if (!sec && st === 'wait' && trail === 'work' && p === livePage()) return drop()
+  if (sec ? st === 'work' : ON.test(st || '')) return void (trail = st === 'work' ? 'work' : trail || 'wait')
   if (!trail || p !== livePage()) return
   if (sec) {
     // The next section in work takes its place. Between two sections the finished one stays, with its result.
@@ -1280,14 +1292,14 @@ function draw() {
 
 // ---------- The tree: which boxes it has ----------
 
-const SIZE = { manager: [184, 176], agent: [280, 84], help: [264, 64], sec: [236, 44], idle: [252, 52] }
+const SIZE = { manager: [184, 176], agent: [280, 84], help: [264, 64], sec: [236, 44], idle: [184, 56] }
 const LONG = 8, AHEAD = 3 // a page with more sections than LONG shows only the next AHEAD, and folds the rest
 const foldKey = (k) => (/^(built|later)$/.test(k) ? `${idOf(now.page)}|${k}` : k)
 
 /**
  * The manager with the agents that work now (or wait for you) beside it, each with what it works on.
- * Every other agent is in the idle row: an agent that finishes goes back there, and its result stays
- * on its box, in the Activity list and in the short message.
+ * Every other agent is in the idle row: an agent that finishes goes back there. Its result is not on its box:
+ * it is in its details, in the Activity list and in the short message.
  */
 function tree(p, all) {
   const out = [], idle = [], add = (k, by, kind, st, name, sub, more) => out.push({ k, by, kind, st, name, sub, ...more })
@@ -1308,7 +1320,7 @@ function tree(p, all) {
       if (tasks.length > 1 || h !== 'ccheck') for (const a of tasks) add(`task:${a.id}`, h, 'sec', a.end ? 'done' : stale(a) ? 'todo' : 'work', cap(job(a).thing), '', { pick: h })
     }
   }
-  for (const k of idle) add(k, '', 'idle', all[k].st, BOX[k][0], all[k].sub, { next: all[k].next })
+  for (const k of idle) add(k, '', 'idle', 'rest', BOX[k][0], '')
   return out
 }
 // The header, the footer and the whole page have no number: a small picture of the place stands there, so every name starts on one line
@@ -1407,7 +1419,7 @@ function drawNodes(key) {
     const spot = x.kind === 'sec' && !x.n && SPOT[x.k.split(':').pop()]
     if (spot) { const t = box.querySelector('.t'); if (!t.firstElementChild) t.innerHTML = spot }
     else if (x.kind === 'sec') text('.t', String(x.n ?? ''))
-    else { const t = box.querySelector('.t'), mood = x.kind === 'idle' && x.st === 'done' ? 'sleep' : moodOf(x.st, x.next, x.sub); if (t.firstChild) t.firstChild.dataset.state = mood; else { t.innerHTML = bot(x.box || x.k, mood, x.kind !== 'manager'); el.style.setProperty('--me', LOOK[x.box || x.k][0]) } }
+    else { const t = box.querySelector('.t'), mood = moodOf(x.st, x.next, x.sub); if (t.firstChild) t.firstChild.dataset.state = mood; else { t.innerHTML = bot(x.box || x.k, mood, x.kind !== 'manager'); el.style.setProperty('--me', LOOK[x.box || x.k][0]) } }
     const role = BOX[x.box || x.k]?.[2] || '', b = box.querySelector('b')
     if (!role) text('b', x.name)
     else if (b.dataset.name !== x.name) { b.dataset.name = x.name; b.innerHTML = `${esc(x.name)}<i>${esc(role)}</i>` }
@@ -1473,9 +1485,9 @@ const COLUMN = [0, SIZE.manager[0] + STEP, SIZE.manager[0] + SIZE.agent[0] + STE
 function arrange() {
   const list = now.tree.filter((x) => !hiddenBy(x)), home = {}, real = {}, parent = Object.fromEntries(list.map((x) => [x.k, x.by]))
   for (const i of branch(list[0], list.filter((x) => x.kind !== 'idle')).items) home[i.x.k] = [COLUMN[i.depth], i.y, ...SIZE[i.x.kind]]
-  // The idle row, under the working area, three in a line: as wide as the manager, an agent and its sections
+  // The idle row, under the working area, four in a line: as wide as the manager, an agent and its sections
   const idle = list.filter((x) => x.kind === 'idle'), [w, h] = SIZE.idle, top = bounds(home)[3] + 78
-  idle.forEach((x, i) => { home[x.k] = [(i % 3) * (w + GAP), top + Math.floor(i / 3) * (h + GAP), w, h] })
+  idle.forEach((x, i) => { home[x.k] = [(i % 4) * (w + GAP), top + Math.floor(i / 4) * (h + GAP), w, h] })
   $('bench').hidden = !idle.length
   $('bench').style.left = '2px'; $('bench').style.top = `${top - 30}px`
   for (const k of Object.keys(home)) {
@@ -1604,6 +1616,7 @@ document.addEventListener('click', (e) => {
   else if (act === 'all') showAll = true
   else if (act === 'less') { showAll = false; query = $('find').value = '' }
   else if (act === 'close') saved.closed = true
+  else if (act === 'steps') allSteps = !allSteps
   else if (act === 'sound') { saved.sound = !saved.sound; chime('done') }
   else if (act === 'intern') saved.intern = saved.intern === false // on unless you turned it off
   else if (act === 'tidy') { saved.moved = {}; saved.folds = {}; free = false }

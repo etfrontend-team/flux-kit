@@ -239,7 +239,7 @@ async function update(change) {
 /** What someone does now, plus the few steps before it, so the page can show both. */
 function step(who, text) {
   if (!text || text === who.doing) return
-  who.steps = [...(who.steps || []), { t: NOW, text }].slice(-5)
+  who.steps = [...(who.steps || []), { t: NOW, text }].slice(-30)
   who.doing = text
 }
 
