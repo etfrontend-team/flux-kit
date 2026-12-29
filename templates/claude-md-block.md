@@ -46,6 +46,9 @@ live in `docs/build-kit/`.
   phase (§3b) runs before the page is marked Complete. "Comments" usually means dev-mode
   annotations; open every video/website link inside them, record full URLs, report any you can't
   open, and ask when references conflict (P1b → "Open every link").
+- A content video or photo Figma does not give is looked for on the client's current public website
+  before the user is asked (P1b → "Look before you ask"). The plan or build agent does that search,
+  never the main chat.
 - Fidelity first (COMPONENT-GUIDE §0): a section is Built only after Claude compares it with
   Figma's screenshots at every Figma width (Step 8b) and checks every other width (§3c). Two tools do
   the measuring: `pnpm figma:compare` (Figma's numbers against the site's) and `pnpm code:rules` (the

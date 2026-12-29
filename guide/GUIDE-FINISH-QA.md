@@ -32,6 +32,9 @@ the admin on the environment where the client works:
 **Close the notes rows here.** Every row with Phase `content` goes on this list, and its Status becomes
 `Done (in the real-content list)`. A page with a notes row still `To do` can never be Complete.
 
+A video or photo goes on this list as missing or too small only with where it was looked for
+(GUIDE-PLAN P1b → "Look before you ask"). Its notes row does not say: do that search first.
+
 Claude lists, per block, exactly what to type and upload (text copied from Figma), so this is
 copy-paste. How local content reaches staging is the clone's process (README → "Content & media",
 e.g. `pnpm promote:staging`); ask Flux before running it.

@@ -57,7 +57,7 @@ That is everything one section needs. Open another part only in these cases, and
 | Job `fix` | `GUIDE-BY-HAND.md` → "Fix visual differences" (the last lines of the file) |
 | Job `finish` | `GUIDE-FINISH-QA.md`, in full (P6 to P8) |
 | A **Variant** or **Custom class** row | `GUIDE-PLAN.md` → the note under P2 ("same layout, different look") |
-| A video to download, or a link in a note to open | `GUIDE-PLAN.md` → P1b, from "Two kinds of video" to "Conflicting references" |
+| A video or photo to find or download, or a link in a note to open | `GUIDE-PLAN.md` → P1b, from "Two kinds of video" to "Conflicting references" |
 | The plan has no project facts | `GUIDE-PLAN.md` → Step 0 |
 
 Other agents handle the rest (`GUIDE-ANIMATION.md`, the rest of `GUIDE-PLAN.md` and `GUIDE-BY-HAND.md`).
@@ -119,6 +119,9 @@ same; where it goes is your report ("A round of two" below).
    existing block as P2 says, and must not change how it looks on the other pages in **Used on**.
 3. **Schema:** Step 7 (types, `pnpm migrate:create <name>`, `pnpm db:migrate:local`) and Step 7b
    (seed script, run it). Read the migration: an unintended `DROP` means stop and report `BLOCKED`.
+   Before the seed uses a still in place of a content video (or a photo that is missing or too small), check
+   that the section's notes rows say where it was looked for. They do not: do that search first
+   (`GUIDE-PLAN.md` → P1b → "Look before you ask"), and only then report the question.
 4. **Prove it:** Step 8b at every Figma width, then the §3c widths for this section. Fix and
    repeat until it matches. The local site must already be running at `http://localhost:3000`
    (the manager starts it). If it does not answer, report `BLOCKED`; do not start servers.

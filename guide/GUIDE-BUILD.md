@@ -623,16 +623,23 @@ nothing until a page in the database uses it, so Claude puts the content there:
    Header and Footer globals, and Site settings → General.
 2. Text is copied from Figma. Images are the Figma exports as `.webp` in `scripts/seed/media/`
    (committed, because the chat's scratchpad is temporary), uploaded to Media with real alt text.
-   Links Figma does not give are `#`.
+   Links Figma does not give are `#`. A content photo Figma does not give, or gives too small: find
+   it as P1b → "Look before you ask" says, the same way as a video (step 1 below).
    **Videos** (a layer with a video fill: `get_design_context` may show nothing for it, so check
    the fills, as in "Overlays: never miss one" above): Figma never hands over the video file itself. Its
    exports give only the poster still. Seed the real video like this:
-   1. **Get the source.** Ask the user for a link to the video file (a Drive link is fine). Do
+   1. **Get the source.** First use the file the plan recorded: the section's notes rows give
+      its source address and its saved copy. The plan does not say where the video was looked
+      for (a plan approved before kit 1.18.9, or a video the plan missed): do that search now,
+      as P1b → "Look before you ask" says, and write the result in the notes row. Ask the user
+      for the file only after that, saying where was looked (a Drive link is fine). Do
       not use a video linked in a comment or annotation: that is a reference, not content (P1b →
       "Two kinds of video"). Until it arrives, seed the poster
-      still as an image, and add "video not yet supplied" to the P7 list.
-   2. **Download it** exactly as for a reference video (P1b → "Open every link"), into
-      `docs/build-kit/ref-videos/<page-slug>/` (gitignored: it is the untouched source).
+      still as an image (or the smaller version the search found), and add "video not yet
+      supplied" to the P7 list.
+   2. **Download it**, when the plan has no saved copy, exactly as for a reference video (P1b →
+      "Open every link"), into `docs/build-kit/ref-videos/<page-slug>/content/` (gitignored: it
+      is the untouched source).
    3. **Compress it to the budgets** in BUILD-HANDBOOK → "Media weight" with its `ffmpeg`
       commands (1080p H.264 under 3 MB, no audio, `+faststart`, a WebP poster under 150 KB
       taken from the video's first frame). Save both as `scripts/seed/media/<slug>-<section>.mp4`
@@ -661,7 +668,7 @@ Rules for the script:
   run creates nothing twice. It overwrites that page and the globals with the script's content;
   say so in the chat when edits made in the admin would be lost.
 - Spread the existing Site settings before updating, so the Flux tab is untouched.
-- Placeholder content (Figma's lorem ipsum, a still where no video source was supplied) stays marked as such in
+- Placeholder content (Figma's lorem ipsum, a still where no video source was found or supplied) stays marked as such in
   the page plan's P7 list, for the client's real content to replace.
 
 ---

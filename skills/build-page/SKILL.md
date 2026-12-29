@@ -108,7 +108,9 @@ next time you stop (at once, when nothing else can go on):
 - **A question only the user can answer that blocks the next step** (a conflicting reference, a
   private link that the signed-in Chrome could not download). A report with `PRIVATE-LINKS` is not
   a question: download those through the signed-in Chrome at once (`GUIDE-PLAN.md` → P1b, step
-  2b) and continue the agent. Ask it, and first finish everything it does not block: an open question
+  2b) and continue the agent. A question about a missing video or photo that does not say where it
+  was looked for is not ready either: continue the agent to do that search first (`GUIDE-PLAN.md` →
+  P1b → "Look before you ask"); never do it yourself. Ask it, and first finish everything it does not block: an open question
   about one section's animation never stops the other sections being built.
 - **The user interrupts.** When they ask a question, answer it, then carry on from where the
   work stopped unless they said to stop. Never end the answer with "shall I carry on?"
@@ -415,7 +417,7 @@ and ask it to write it.
 ## 4. Hand over
 
 End with what was done, the `/flux:qa` summary (what the sections' checks and the last check fixed, added up; what is left; the path of the page's report, which lists the sections' reports), anything waiting on the user (approvals, private links, missing content
-videos, conflicts, every notes row marked `Asked`), one line when the agents' reports had `LESSONS-NEW` (*"The
+videos and photos with where each was looked for, conflicts, every notes row marked `Asked`), one line when the agents' reports had `LESSONS-NEW` (*"The
 agents wrote down n draft lessons. `/flux:learn` shows them to you."*; when
 `grep -c '· Draft' ~/.claude/flux-kit/LESSONS-INBOX.md` gives 15 or more, say instead that n drafts are
 waiting, that every agent reads all of them before it starts, and that `/flux:learn` keeps the list short), and the next command, e.g. *"Next: `/flux:build-page stay`"*. Never tell the user to start a new chat; the

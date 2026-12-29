@@ -79,7 +79,7 @@ Tell the user the site's pages are built, and list in plain words:
   in the section files beside them). With an answer, the agent that owns it does it (a movement: `/flux:fix-animation <page> <row>`; a
   look: `/flux:fix-section`);
 - what each QA report left for a person;
-- content and videos still missing (each plan's list of real content).
+- content and videos still missing, with where each video or photo was looked for (each plan's list of real content).
 
 Putting the site live is not part of this command: never deploy, migrate staging or production, or push.
 

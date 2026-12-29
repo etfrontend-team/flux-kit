@@ -52,11 +52,45 @@ Collect all four kinds before P2:
 | Where the video is in Figma | What it means | What to do |
 |---|---|---|
 | A **link in a comment, annotation or note** | A **reference**: it shows how the block should move or animate. It is never shown on the site. | Download it **as it is, never compressed or resized** (full quality and frame rate are what make frame-by-frame timing accurate) into `docs/build-kit/ref-videos/<page-slug>/`, and study it frame by frame (below). |
-| **Inside the block itself** (a layer with a video fill) | **Content**: the client wants this video shown in that block. | Download it, compress it, and load it into Payload through the seed script (Step 7b → "Videos"). |
+| **Inside the block itself** (a layer with a video fill) | **Content**: the client wants this video shown in that block. | Find its file ("Look before you ask" below), compress it, and load it into Payload through the seed script (Step 7b → "Videos"). |
+
+**Look before you ask: a content video or photo Figma does not give** (user rule, 2026-12-29).
 
 Figma never hands over the file of a video placed in a block: its exports give only a still
-photo of it. For a content video, ask the user for a link to the file (e.g. Google Drive) and
-download that. Until it arrives, seed the still and list "video not yet supplied" in P7.
+photo of it. A content photo can be missing too (a placeholder, a note asking for the client's
+real photo), or be too small: smaller than the block shows it in Figma's desktop frame. The file
+is often on the client's current public website already, so look there before the user is asked:
+
+1. **Find the client's current public website.** Take its address from the project's files or the
+   user's answers, else search for it. Make sure it is really this client's site (the name, the
+   logo and the place match the design), not one with a similar name.
+2. **Look through every page in its sitemap**, not only the page being planned: the same video
+   can be on another page. `<site>/sitemap.xml`, or the `Sitemap:` line of `<site>/robots.txt`,
+   lists the pages; with no sitemap, follow the links of the menu and the footer. In each page
+   look for video files and embeds (`<video>`, `<source>`, `poster=`, `.mp4`, `.webm`, `.m3u8`,
+   `<iframe>`), and for a photo `<img>`, `srcset` and background images. A page that loads its
+   media with a script: open it in the browser (Claude in Chrome) and read the addresses there.
+3. **Compare each candidate with Figma's still.** Take frames from the candidate with `ffmpeg` and
+   look at them beside the still. The picture must match: the same scene, framing and details.
+   The same subject or a file name that fits is not enough. If nothing matches, say so, and never
+   use a similar video or photo instead.
+4. **Take only files the site serves openly** to every visitor. Never get around a login or a
+   protection. No stock previews, and nothing with a watermark. For a YouTube or Vimeo embed,
+   write down its address and do not download it.
+5. **Save the largest matching version, untouched** (not compressed, resized or trimmed), in
+   `docs/build-kit/ref-videos/<page-slug>/content/`, apart from the designer's reference videos.
+   Check it with `file` and `ffprobe` ("Open every link" below, step 2).
+6. **Write it in the plan's notes table** (Phase `content`): the source address in full, the saved
+   file's path, its length, pixel size and file size, whether it is smaller than in Figma, and
+   "the client must confirm the rights". For a photo there is no length.
+7. **Ask the user for the file only when this finds nothing, or only a version that is too
+   small.** Say where you looked: the site and how many of its pages. The row is then `Asked`. A
+   smaller version may be used until the original arrives; with nothing found, seed the still.
+   Both are listed as "video not yet supplied" (or "photo not yet supplied") in P7.
+
+This search takes one file and nothing else: the current site's layout, text and behaviour are
+not the design. A video linked in a designer's note or comment stays a reference for movement
+(the table above), also when it shows the same scene: it is never content for the site.
 
 **Open every link in a note, comment or annotation (never skip).** A link ("See the reference",
 "like this", `[Video]`, `[Website]`) *is* the instruction; the words around it are only a pointer.
@@ -188,7 +222,7 @@ Write them into the plan's **Designer notes & behaviour** table (P3), one row pe
 | N1 | comment | `12:34` | "Header turns solid after 80px of scroll" | — | header | header-footer | To do |
 | N2 | canvas note | `12:90` | "Logos scroll on a loop, slow" | — | section 2 | animation | To do |
 | N3 | frame | `12:77` Loader | Logo fade-in loader before the page | — | site-wide | animation | To do |
-| N4 | comment | `12:55` | "Use the client's real photos here" | — | section 3 | ask | Asked |
+| N4 | comment | `12:55` | "Use the client's real photos here" | `https://example.com` looked through (all 24 pages of its sitemap): no photo matches Figma's | section 3 | ask | Asked: the client's photos for section 3 |
 | N5 | annotation | `12:60` | Link hover: "the line animates in like this" | `https://drive.google.com/file/d/…` opened: draws L→R, 500ms ease-out; `https://example.com/offers` opened: same, exits to the right | header | header-footer | To do |
 
 **Phase** is where it gets built: `section` (in that section's build chat), `header-footer`,

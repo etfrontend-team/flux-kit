@@ -98,6 +98,9 @@ again, which is the slowest thing that can happen to a plan.
    - **Sections:** P1 for the whole page when it has no plan yet (the split only), then P1b, P2 and P2b for
      the chosen rows. Every other row is `Later`.
    - **Header and footer:** see below.
+   - **A content video or photo Figma does not give** (only a still, a placeholder, or too small): never
+     call it missing in the plan before you have done the search in P1b → "Look before you ask". Write where
+     you looked and what you found in its notes row and in your report (`NOTES`).
 5. **Save the plan as you go, never only at the end.**
    - Right after the split (P1): write the overview with `Status: Draft (waiting for approval)` under the
      title, the project facts, and one inventory row for every section (name, desktop and phone frame).
@@ -148,9 +151,11 @@ It is approved like a page plan.
 
 - Build anything: no component, block, global, migration or seed. The build agents do that.
 - Do the build agents' research: no collecting content or photos for the seed, and no reading of the
-  project's helpers, access rules or routes beyond Step 0.
+  project's helpers, access rules or routes beyond Step 0. The one exception: a content video or photo
+  Figma does not give (P1b → "Look before you ask").
 - Study the client's current live site or its booking system, unless a designer's note or the user names
-  it as a reference. When a section needs something Figma does not show (where the booking bar sends
+  it as a reference. Looking through it for a missing content video or photo (P1b → "Look before you
+  ask") is allowed, and takes that file only. When a section needs something Figma does not show (where the booking bar sends
   people, for example), write it as a question.
 - Approve your own plan, or decide an `Assumption` that changes the layout. Those are the user's.
 - Shorten the plan or leave out a flag under `SHOW`: the user decides from it.
@@ -177,7 +182,7 @@ decisions, complete; or "none">
 QUESTIONS:
 - <plain words, one decision each, with the choices and the one you recommend>
 NOTES:
-- <shared styles added in P4, or anything the user must know; or "none">
+- <shared styles added in P4, where you looked for each content video or photo Figma did not give and what you found, or anything the user must know; or "none">
 PRIVATE-LINKS: <only when you have no browser tool: each private reference link you could not download, with its note; else leave the line out>
 LESSONS-APPLIED: <the ID of each lesson that applied to this plan and what you did for it; or "none applied">
 LESSONS-NEW: <how many drafts you added to ~/.claude/flux-kit/LESSONS-INBOX.md, a few words each; or "none">
