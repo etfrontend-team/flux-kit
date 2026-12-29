@@ -90,6 +90,7 @@ A live page opens in your browser and shows what is happening:
 - **The line at the top** says what happens now, or why the work stopped and what to do next.
 - **Beside the Manager** are only the agents that work right now, each with its current step. A turning
   ring means working, three dots mean waiting for another agent.
+- **Two Bolt boxes** mean two Build agents work at the same time, each on the part named in its box.
 - **Yellow with a ?** means it needs you. Go to the chat and answer.
 - **Idle agents** are in the row below. An agent goes back there when it finishes, with a tick when its
   part of the page is done.

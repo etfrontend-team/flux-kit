@@ -211,8 +211,8 @@ h1.fail span{background:var(--fail);color:var(--card)}
 .manager .box em{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:18px;overflow-wrap:anywhere}
 .sec .box{padding:0 12px;gap:10px;border-radius:12px}
 .sec .t{width:22px;height:22px;border-radius:50%;font-size:13px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
-.sec .t:empty{display:none}
-.sec .w{flex-direction:row;align-items:center;gap:8px}
+.sec .t:empty{display:none}.sec .t svg{width:14px;height:14px;stroke-width:2.2}
+.sec .w{flex-direction:row;align-items:center;gap:8px}.sec .box em{line-height:18px;padding-top:2px}
 .sec b{flex:1;font-weight:500;line-height:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .idle .box{padding:0 10px 0 7px;gap:9px;border-radius:13px}
 .idle .t{width:32px;height:32px;border-radius:9px}.idle .t svg{width:18px;height:18px}
@@ -328,6 +328,11 @@ h1,#side h2,#count,.clock,.n:not(.sec) .box b{font-family:var(--round)}
 .bot[data-state=sleep] .eyes-shut,.bot[data-state=sleep] .m-flat,.bot[data-state=sleep] .fx-sleep{opacity:1}
 .bot[data-state=sleep] .all{animation:b-snooze 3.6s ease-in-out infinite}
 .bot[data-state=sleep] .fx-sleep text{animation:b-zz 2.6s ease-in-out infinite}
+/* In the idle row the robot is small: it breathes deeper, and its z's rise beside the picture, between it and the name */
+.n.idle .bot[data-state=sleep]{position:relative}
+.n.idle .bot[data-state=sleep] .all{animation-name:b-doze;animation-delay:var(--bd,0s)}
+.n.idle .bot[data-state=sleep]::before,.n.idle .bot[data-state=sleep]::after{content:"z";content:"z" / "";position:absolute;left:100%;top:-1px;font:700 11px/1 ui-sans-serif,system-ui,sans-serif;color:var(--ink);opacity:.8;pointer-events:none;animation:b-zzz 3.6s ease-out var(--bd,0s) infinite backwards}
+.n.idle .bot[data-state=sleep]::after{top:-11px;font-size:14px;animation-delay:calc(var(--bd,0s) - 1.8s)}
 /* No update, or stopped early: eyes shut and leaning, but not asleep */
 .bot[data-state=sleepy] .eyes-open,.bot[data-state=sleepy] .m-smile{opacity:0}
 .bot[data-state=sleepy] .eyes-shut,.bot[data-state=sleepy] .m-flat{opacity:1}
@@ -396,7 +401,7 @@ h1,#side h2,#count,.clock,.n:not(.sec) .box b{font-family:var(--round)}
 .bot.poke svg{animation:b-jump .55s cubic-bezier(.3,1.5,.6,1)}
 /* The place of a robot in its box: a soft plate in its own colour */
 .n .box .t:has(.bot){width:46px;height:46px;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--me,var(--wire)) 24%,transparent)}
-.n.idle .box .t:has(.bot){width:38px;height:38px;border-radius:11px}
+.n.idle .box .t:has(.bot){width:38px;height:38px;border-radius:11px;overflow:visible}.n.idle .bot svg{border-radius:11px}
 .n:is(.work,.ask) .box .t:has(.bot){background:rgba(255,255,255,.3)}
 .n.manager .box .t:has(.bot){width:64px;height:75px;border-radius:0;overflow:visible;background:none}
 /* What a busy agent does is plain text under its name, in the colour of its box: up to two lines, then … */
@@ -406,11 +411,11 @@ h1,#side h2,#count,.clock,.n:not(.sec) .box b{font-family:var(--round)}
    An agent that rests lies flat. */
 .box{transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
 .sec .box{--lift:3px}
-.todo .box{--edge:transparent}.done .box{--edge:var(--done-line)}.work .box{--edge:color-mix(in srgb,var(--work) 62%,#000)}.ask .box{--edge:var(--ask-edge)}.wait .box{--edge:var(--ink)}.fail .box{--edge:var(--fail)}.quiet .box,.halt .box{--edge:var(--work)}
+.todo .box{--edge:transparent}.done .box{--edge:color-mix(in srgb,var(--done-line) 62%,#000)}.work .box{--edge:color-mix(in srgb,var(--work) 62%,#000)}.ask .box{--edge:var(--ask-edge)}.wait .box{--edge:var(--ink)}.fail .box{--edge:var(--fail)}.quiet .box,.halt .box{--edge:var(--work)}
 #flow:not(.drag) .n:hover .box{transform:translateY(-2px);--lift:6px}
 #flow:not(.drag) .n .box:active{transform:translateY(2px);--lift:2px}
 .btn{box-shadow:0 2px 0 var(--line);transition:transform .12s ease,box-shadow .12s ease}.btn:active{transform:translateY(2px);box-shadow:none}
-/* The walker stands on the progress bar where the finished pages end */
+/* The walker stands on the progress bar where the finished pages and the ones in work end */
 #track{position:relative;padding-top:38px}
 /* The whole robot, with its feet on the bar. It waddles towards the flag and kicks up dust while the work goes on. */
 #walker{position:absolute;top:5px;width:32px;height:37px;margin-left:-16px;color:var(--soft);transition:left 1s cubic-bezier(.34,1.35,.64,1)}
@@ -442,7 +447,7 @@ h1,#side h2,#count,.clock,.n:not(.sec) .box b{font-family:var(--round)}
 #intern.air .prop,#intern.held .prop{animation:b-prop .16s linear infinite}
 .bot[data-state=held] .m-smile,.bot[data-state=dizzy] .m-smile{opacity:0}
 .bot[data-state=held] .m-open,.bot[data-state=dizzy] .m-flat{opacity:1}
-.bot[data-state=held] .al{transform:rotate(128deg)}.bot[data-state=held] .ar{transform:rotate(-128deg)}
+.bot[data-state=held] .al{transform:rotate(100deg)}.bot[data-state=held] .ar{transform:rotate(-100deg)}
 .bot[data-state=dizzy] .track{animation:b-dizzy .5s linear infinite}
 /* Dizzy, it lies on its head: a star turns on each side of the head, and its shadow is gone while it is off its feet */
 #intern .dz{position:absolute;left:-18px;right:-18px;bottom:8px;display:flex;justify-content:space-between;font:normal 14px/1 system-ui,sans-serif;color:#ffcf3f;opacity:0;pointer-events:none}
@@ -464,6 +469,8 @@ h1,#side h2,#count,.clock,.n:not(.sec) .box b{font-family:var(--round)}
 @keyframes b-breathe{50%{transform:scale(1.015,.985)}}
 @keyframes b-blink{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
 @keyframes b-snooze{50%{transform:scale(1.03,.96)}}
+@keyframes b-doze{50%{transform:scale(1.06,.9)}}
+@keyframes b-zzz{0%{opacity:0;transform:translate(-3px,9px) scale(.6)}30%,60%{opacity:.9}100%{opacity:0;transform:translate(4px,-7px) scale(1.1)}}
 @keyframes b-zz{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(5px,-9px)}}
 @keyframes b-think{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
 @keyframes b-ponder{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-2deg)}}
@@ -479,10 +486,11 @@ h1,#side h2,#count,.clock,.n:not(.sec) .box b{font-family:var(--round)}
 @keyframes b-foot{50%{transform:rotate(-16deg)}}
 @keyframes b-hop{0%,30%,100%{transform:none}15%{transform:translateY(-6px)}}
 @keyframes b-nudge{0%,30%,100%{transform:none}15%{transform:scale(1.25) rotate(8deg)}}
-@keyframes b-hello{0%,100%{transform:rotate(-128deg)}50%{transform:rotate(-146deg)}}
+/* A raised arm stays under about 105 degrees: further up it goes behind the body and only a bump shows */
+@keyframes b-hello{0%,100%{transform:rotate(-68deg)}50%{transform:rotate(-104deg)}}
 @keyframes b-cheer{0%{transform:scale(1.08,.88)}35%{transform:translateY(-12px) scale(.97,1.05)}60%{transform:scale(1.05,.94)}100%{transform:none}}
-@keyframes b-yayl{0%,100%{transform:none}25%,65%{transform:rotate(128deg)}}
-@keyframes b-yayr{0%,100%{transform:none}25%,65%{transform:rotate(-128deg)}}
+@keyframes b-yayl{0%,100%{transform:none}25%,65%{transform:rotate(100deg)}}
+@keyframes b-yayr{0%,100%{transform:none}25%,65%{transform:rotate(-100deg)}}
 @keyframes b-ripple{0%{transform:scale(1);opacity:.7}100%{transform:scale(2);opacity:0}}
 @keyframes b-star{0%{transform:scale(0)}40%{transform:scale(1.1) rotate(30deg)}100%{transform:scale(0) rotate(80deg)}}
 @keyframes b-jump{40%{transform:translateY(-8px) scale(.96,1.06)}70%{transform:scale(1.06,.94)}}
@@ -595,7 +603,7 @@ function bot(k, state, mini) {
   return `<span class="bot${mini ? ' mini' : ''}" data-state="${state}" style="--c:${c};--d:${d};--bd:-${(Object.keys(LOOK).indexOf(k) * 0.83).toFixed(2)}s"><svg viewBox="${mini ? '16 0 88 88' : '0 0 120 140'}" aria-hidden="true"><ellipse class="shadow" cx="60" cy="132" rx="26" ry="5"/><g class="all"><rect class="dk fl" x="42" y="112" width="13" height="15" rx="5"/><rect class="dk fr" x="65" y="112" width="13" height="15" rx="5"/><g class="arm al"><path d="M32 80q-12 3-15 16"/></g><g class="arm ar"><path d="M88 80q12 3 15 16"/></g><g transform="translate(60 29)">${ACC[wears] || ''}</g><rect class="skin" x="30" y="28" width="60" height="88" rx="${20 + round * 10}"/><rect class="belly" x="44" y="86" width="32" height="20" rx="8"/><circle class="chest" cx="60" cy="96" r="4"/><g class="eyes-open">${EYE(48)}${EYE(72)}</g><path class="eyes-happy" d="M40 61q8-11 16 0M64 61q8-11 16 0"/><path class="eyes-shut" d="M40 57q8 8 16 0M64 57q8 8 16 0"/><path class="mouth m-smile" d="M54 73q6 5 12 0"/><path class="mouth m-flat" d="M55 75h10"/><path class="mouth m-sad" d="M54 77q6-5 12 0"/><path class="mouth m-open" d="M53 71h14q-1 8-7 8t-7-8z"/><g class="lap"><rect class="bit" x="21" y="80" width="5" height="5" rx="1.5"/><rect class="bit" x="95" y="76" width="5" height="5" rx="1.5"/><rect class="bit" x="88" y="70" width="4" height="4" rx="1"/><rect class="lid" x="38" y="86" width="44" height="26" rx="5"/><circle class="lit" cx="60" cy="99" r="3.5"/><rect class="base" x="27" y="110" width="66" height="6" rx="3"/></g></g>${FX}</svg></span>`
 }
 // How a robot behaves in each state of its box. Work with no step yet is thinking; the next one to start is awake;
-// one with nothing to do is asleep.
+// one with nothing to do is asleep, and so is one in the idle row that has done its part (its tick stays).
 const MOOD = { wait: 'waiting', ask: 'ask', fail: 'sad', quiet: 'sleepy', halt: 'sleepy', done: 'done' }
 const moodOf = (st, next, doing) => (st === 'work' ? (/^thinking/i.test(doing || 'Thinking') ? 'thinking' : 'working') : next ? 'idle' : MOOD[st] || 'sleep')
 const SPEAKER = ['M4 10v4h3l4 3.5v-11L7 10zM15.5 9.5l4.5 5M20 9.5l-4.5 5', 'M4 10v4h3l4 3.5v-11L7 10zM15 9.500a3.5 3.5 0 0 1 0 5M17.5 7a7 7 0 0 1 0 10'].map((d) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`)
@@ -740,12 +748,28 @@ function asker() {
 }
 /** The box to look at when you have not picked one. */
 function focus() {
-  if (S.needs) return asker()
+  const one = (k) => { const c = k === 'build' ? crew(livePage()) : []; return c.length ? runKey(c.find(asks) || c[0]) : k }
+  if (S.needs) return one(asker())
   const top = tops().find((a) => pageOf(a) === livePage()) || tops()[0]
-  if (top) return boxOf(top) || 'manager'
+  if (top) return one(boxOf(top) || 'manager')
   return S.manager.state === 'working' ? 'manager' : 'page'
 }
 const agentsAt = (k, p) => S.agents.filter((a) => boxOf(a) === k && (k === 'setup' || (pageOf(a) || livePage()) === p))
+// Two build agents at once: the manager started each of them, so each has a box of its own beside it ("build:<id>").
+// One box for both, with their sections beside it, looked like a Bolt that runs two helpers.
+const runKey = (a) => `build:${a.id}`
+const baseOf = (k) => (k.startsWith('build:') ? 'build' : k)
+/** Does your answer or permission go to this agent? */
+const asks = (a) => Boolean(S.needs) && asker() === 'build' && (S.needs.agent ? S.needs.agent === a.id : a.end && a === lastEnded())
+/** The section of its page this build agent works on. */
+const secOf = (a) => sections(pageOf(a) || livePage()).find((s) => isSec(a, s))
+/** The build agents to show as separate boxes, in the order of the page. Empty when only one works. */
+function crew(p) {
+  const here = agentsAt('build', p).filter((a) => !a.end || (p === livePage() && asks(a)))
+  const all = here.length ? here : tops().filter((a) => boxOf(a) === 'build' && pageOf(a) && pageOf(a) !== p)
+  const place = (a) => { const i = sections(pageOf(a) || livePage()).indexOf(secOf(a)); return i < 0 ? Infinity : i }
+  return all.length > 1 ? all.sort((a, b) => place(a) - place(b) || a.start - b.start) : []
+}
 const isDone = (k, p) => {
   const whole = p && stage(p) === 'done', secs = sections(p), m = p?.plan?.motion
   if (k === 'setup') return setupDone()
@@ -781,7 +805,7 @@ function boxes(p) {
     if (run.length) {
       const kids = run.flatMap(kidsOf), old = run.every(stale)
       st = old ? 'quiet' : run.every((a) => kidsOf(a).length) ? 'wait' : 'work'
-      sub = old ? `No update for ${mins(Math.max(...run.map(seen)))}` : run.length > 1 ? `${run.length} tasks at once` : st === 'wait' ? waitsFor(kids, run[0]) : run[0].doing || 'Thinking'
+      sub = old ? `No update for ${mins(Math.max(...run.map(seen)))}` : run.length > 1 ? `${run.length} ${k === 'build' ? 'agents' : 'tasks'} at once` : st === 'wait' ? waitsFor(kids, run[0]) : run[0].doing || 'Thinking'
     }
     // A checker with several tasks says how many are finished. When all are, its box stays beside its agent with a tick.
     const round = HELPERS[k] ? roundOf(k, p) : [], ended = round.filter((a) => a.end).length, fin = ended > 0 && !run.length
@@ -792,6 +816,11 @@ function boxes(p) {
     // The same agent at work on another page: its box says where, and the steps of this page stay as they are
     const far = run.length || HELPERS[k] || k === 'manager' ? [] : top.filter((a) => boxOf(a) === k && pageOf(a) && pageOf(a) !== p)
     if (far.length) out[k].away = { page: pageOf(far[0]), st: far.every(stale) ? 'quiet' : 'work', sub: cap(`on ${the(pageOf(far[0]))}`) }
+  }
+  for (const a of crew(p)) {
+    const kids = kidsOf(a), away = !agentsAt('build', p).includes(a), st = live && asks(a) ? 'ask' : stale(a) ? 'quiet' : kids.length ? 'wait' : 'work'
+    const word = st === 'ask' ? askWord() : st === 'wait' ? waitsFor(kids, a) : away && st === 'work' ? 'On another page' : WORD[st]
+    out[runKey(a)] = { st, sub: `${secOf(a)?.name || cap(job(a).thing)} · ${word}`, run: a, ...(away && { away: { page: pageOf(a), st } }) }
   }
   // The first step still to do is the next one, unless something is busy already
   const first = CHAIN.slice(1).find((k) => out[k].st !== 'done')
@@ -825,7 +854,8 @@ function ofShared(s, d) {
 }
 
 function details(p, key, all) {
-  const d = { st: all[key]?.st || 'todo', name: BOX[key]?.[0] || '', what: BOX[key]?.[1] || '', label: '', now: '', facts: [], steps: [], list: [] }
+  const own = all[key]?.run // one of two build agents: the details are about this one only
+  const d = { st: all[key]?.st || 'todo', name: BOX[baseOf(key)]?.[0] || '', what: BOX[baseOf(key)]?.[1] || '', label: '', now: '', facts: [], steps: [], list: [] }
   const secs = sections(p), m = p?.plan?.motion, start = p && `<code>/flux:start ${esc(p.name.toLowerCase())}</code>`
   const pageFacts = () => [['Sections', p.plan?.unread ? 'The plan file could not be read' : secs.length ? `${built(p)} of ${secs.length} built` : shared(p) ? 'Not listed' : 'Not planned yet'], ['Animations', m?.total ? `${m.done} of ${m.total} done` : p.plan ? 'None in the plan' : 'Not planned yet'], ['QA', esc((p.plan?.qa || (p.plan?.checked && secs.length ? `${Math.min(p.plan.checked, secs.length)} of ${secs.length} sections checked, last check of the page to do` : WORD.todo)).replace(/^[^\w]+/, ''))]]
   if (key === 'page') {
@@ -849,17 +879,18 @@ function details(p, key, all) {
     [d.label, d.now] = s.status === 'built' ? ['Result', 'Built and compared with Figma'] : s.status === 'ask' ? ['Question', 'This section needs your answer. The question is in the chat.'] : ['Starts when', i && secs[i - 1].status !== 'built' ? `${secs[i - 1].name} is built` : `${BOX.build[0]} reaches it`]
     return ofAgent(a, d)
   }
-  if (BOX[key]?.[2]) d.facts.push(['Role', esc(BOX[key][2])])
+  if (own) d.what = 'One of two build agents. The manager started both, and each builds its own part.'
+  if (BOX[baseOf(key)]?.[2]) d.facts.push(['Role', esc(BOX[baseOf(key)][2])])
   // This agent works on another page now: say where, and offer the way there
   if (all[key]?.away) {
     const q = all[key].away.page
     Object.assign(d, { st: all[key].away.st, go: idOf(q), goWord: `Show ${the(q)}` })
     d.facts.push(['Page', esc(q.name)])
-    return ofAgent(tops().find((x) => boxOf(x) === key && pageOf(x) === q), d)
+    return ofAgent(own || tops().find((x) => boxOf(x) === key && pageOf(x) === q), d)
   }
   if (p && key !== 'manager') d.facts.push(['Page', esc(p.name)])
   if (key === 'anim' || key === 'qa') { const at = spots(key, p).map((x) => x.name); if (at.length) d.facts.push(['Working on', esc(at.join(', '))]) }
-  const runs = agentsAt(key, p), live = runs.filter((a) => !a.end)
+  const runs = own ? [own] : agentsAt(key, p), live = runs.filter((a) => !a.end)
   if (key === 'manager') {
     const on = d.st === 'work', say = status(), last = lastEnded()
     Object.assign(d, { label: on ? 'Current step' : 'Status', now: on ? S.manager.doing || 'Thinking' : d.st === 'rest' && p !== livePage() ? 'Working on another page' : say.title, since: on ? S.manager.since : 0, steps: on || d.st === 'quiet' ? S.manager.steps || [] : [] })
@@ -869,7 +900,7 @@ function details(p, key, all) {
     if (last) d.facts.push(['Last finished', `${esc(nameOf(last))}${last.job ? `: ${esc(job(last).thing)}` : ''}, ${clock(last.end)}`])
     if (d.st === 'rest' && S.manager.state === 'idle') d.facts.push(['To continue', '<code>/flux:start</code>'])
   } else if (live.length > 1) {
-    Object.assign(d, { label: 'Current step', now: `${live.length} tasks at the same time`, since: Math.min(...live.map((a) => a.start)) })
+    Object.assign(d, { label: 'Current step', now: `${live.length} ${key === 'build' ? 'agents' : 'tasks'} at the same time`, since: Math.min(...live.map((a) => a.start)) })
     for (const a of HELPERS[key] ? roundOf(key, p) : live) d.facts.push([esc(cap(job(a).thing)), esc(a.end ? 'Finished' : a.doing || 'Thinking')])
   } else {
     const left = secs.find((s) => s.status !== 'built')
@@ -881,9 +912,9 @@ function details(p, key, all) {
       qa: ['Starts when', shared(p) ? (isDone('build', p) ? `${BOX.manager[0]} starts it` : 'The header and the footer are both built') : isDone('build', p) && (isDone('anim', p) || !m?.total) ? `${BOX.manager[0]} starts it` : 'A section is built: it is checked right away. The last check of the page waits for the animations'],
     }
     const done = { plan: secs.length && !shared(p) ? `${secs.length} sections planned` : 'The plan is ready', setup: `${setupParts().got} of ${setupParts().total} steps are done`, build: secs.length ? `${built(p)} of ${secs.length} sections built` : 'Built', anim: m?.total ? `${m.done} of ${m.total} animations done` : 'No animations in the plan', qa: shared(p) ? 'The header and footer passed their check' : 'The page passed all checks' };
-    [d.label, d.now] = d.st === 'done' ? ['Result', all[key]?.fin ? `Check finished. ${BOX[HELPERS[key]][0]} has its list.` : done[key] || 'Nothing left to fix'] : d.st === 'halt' ? ['Status', 'Stopped before it finished'] : wait[key] || ['Starts when', `${BOX[HELPERS[key]][0]} asks for a check`]
+    [d.label, d.now] = d.st === 'done' ? ['Result', all[key]?.fin ? `Check finished. ${BOX[HELPERS[key]][0]} has its list.` : done[key] || 'Nothing left to fix'] : d.st === 'halt' ? ['Status', 'Stopped before it finished'] : wait[baseOf(key)] || ['Starts when', `${BOX[HELPERS[key]][0]} asks for a check`]
     if ((key === 'plan' && d.st === 'todo') || d.st === 'halt') d.facts.push(['To continue', p ? start : '<code>/flux:start</code>'])
-    if (key === 'build') d.list = shared(p) ? sections(common()) : secs
+    if (baseOf(key) === 'build') d.list = shared(p) ? sections(common()) : secs
     ofAgent(live[0] || runs[runs.length - 1], d)
   }
   if ((d.st === 'ask' || d.st === 'fail') && key === 'manager') d.what = ''
@@ -895,7 +926,7 @@ function card(p, key, all) {
   const d = details(p, key, all), word = d.word || (d.st === 'ask' ? askWord() : d.st === 'todo' && all[key]?.sub === WORD.next ? WORD.next : WORD[d.st])
   const last = d.steps.length - 1
   $('side').className = d.st
-  set('side', `<div class="top"><button class="x" data-do="close" data-id="x" aria-label="Close the details">${icon('close')}</button><div class="who">${BOX[key] ? `<span class="pic">${bot(key, moodOf(d.st, all[key]?.next, d.now))}</span>` : ''}<div><p class="word">${word}</p><h2>${esc(d.name)}</h2></div></div>
+  set('side', `<div class="top"><button class="x" data-do="close" data-id="x" aria-label="Close the details">${icon('close')}</button><div class="who">${BOX[baseOf(key)] ? `<span class="pic">${bot(baseOf(key), moodOf(d.st, all[key]?.next, d.now))}</span>` : ''}<div><p class="word">${word}</p><h2>${esc(d.name)}</h2></div></div>
     <div><p>${d.label}</p><p class="now">${esc(d.now)}</p></div>${d.since ? `<p class="clock">${timer(d.since)}</p>` : ''}</div>
     <div class="more"><div>${d.what ? `<p class="soft">${esc(d.what)}</p>` : ''}<dl class="num">${d.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${d.go ? `<button class="btn" data-page="${esc(d.go)}" data-id="go">${esc(d.goWord || 'Show the next page')}</button>` : ''}</div>
     ${d.steps.length ? `<div><h3>Recent steps</h3><ol class="steps">${d.steps.map((s, i) => `<li${d.since && i === last ? ' class="on"' : ''}><span class="num">${clock(s.t)}</span><span>${esc(s.text)}</span></li>`).join('')}</ol></div>` : ''}
@@ -1002,7 +1033,7 @@ function rail(p, all, key) {
   const inside = (title, items) => {
     const left = items.filter((x) => x.st !== 'done'), at = left.find((x) => ON.test(x.st)) || left[0]
     if (!at) return ''
-    const one = (x, i) => `<li><button class="step ${x.st}${x === at ? ' at' : ''}" data-pick="${x.k}" data-id="step:${x.k}:${i}" aria-pressed="${key === x.k && (x === at || x.k !== at.k)}"><span class="s" aria-hidden="true">${SIGN(x.st, x.next)}</span><b>${x.name}</b>${x === at ? `<em>${esc(x.next && x.word === WORD.todo ? WORD.next : x.word)}</em>` : x.st === 'done' ? '<em class="sr">Done</em>' : ''}</button></li>`
+    const one = (x, i) => `<li><button class="step ${x.st}${x === at ? ' at' : ''}" data-pick="${x.k}" data-id="step:${x.k}:${i}" aria-pressed="${baseOf(key) === x.k && (x === at || x.k !== at.k)}"><span class="s" aria-hidden="true">${SIGN(x.st, x.next)}</span><b>${x.name}</b>${x === at ? `<em>${esc(x.next && x.word === WORD.todo ? WORD.next : x.word)}</em>` : x.st === 'done' ? '<em class="sr">Done</em>' : ''}</button></li>`
     return `<div class="in">${title ? `<b>${esc(title)}</b>` : ''}<ul>${items.map(one).join('')}</ul></div>`
   }
   // The header and footer have an Animate step only when their plan has animations (the menu, the header on scroll)
@@ -1043,7 +1074,8 @@ function list(p) {
   const walker = $('walker'), mood = S.needs ? 'ask' : busy ? 'busy' : all.length && n('done') === all.length ? 'happy' : 'sleep'
   if (walker.dataset.mood !== mood) { walker.dataset.mood = mood; walker.innerHTML = bot('walker', { busy: 'idle', happy: 'done' }[mood] || mood) }
   walker.className = mood === 'busy' ? 'go' : ''
-  walker.style.left = `clamp(14px,${all.length ? (n('done') / all.length) * 100 : 0}%,calc(100% - 26px))`
+  // It stands where the coloured part of the bar ends: the finished pages and the ones in work
+  walker.style.left = `clamp(14px,${all.length ? ((n('done') + n('work') + n('part')) / all.length) * 100 : 0}%,calc(100% - 26px))`
   $('of').textContent = `of ${all.length} pages`
   const odd = S.progress.unread || [], learnt = S.progress.lessons || 0
   $('unread').hidden = !odd.length
@@ -1196,6 +1228,7 @@ function keepPick(p, all, nodes) {
   if (!view.pick) return drop()
   const here = p ? idOf(p) : '', sec = view.pick.startsWith('sec:')
   if (pickAt === null) pickAt = here
+  if (baseOf(view.pick) !== view.pick && !all[view.pick]) return drop() // one of two build agents ended: its box is gone
   // The work went to another page. Section 8 there is a different section, so the pick means nothing any more.
   if (pickAt !== here) { if (sec || trail) return drop(); pickAt = here }
   const st = sec ? nodes.find((n) => n.k === view.pick)?.st : all[view.pick]?.st
@@ -1203,7 +1236,7 @@ function keepPick(p, all, nodes) {
   if (!trail || p !== livePage()) return
   if (sec) {
     // The next section in work takes its place. Between two sections the finished one stays, with its result.
-    const next = nodes.find((n) => n.k.startsWith('sec:') && n.st === 'work')
+    const next = nodes.find((n) => /^(sec|build):/.test(n.k) && n.st === 'work')
     if (next) view.pick = next.k
     else if (isDone('build', p)) drop() // the last section: on to whatever comes after the build
   } else if (tops().length || S.manager.state === 'working') drop() // its agent ended and the work goes on elsewhere
@@ -1261,9 +1294,11 @@ function tree(p, all) {
   add('manager', '', 'manager', all.manager.st, BOX.manager[0], all.manager.sub)
   for (const k of CHAIN.slice(1)) {
     const away = all[k].away, on = ON.test(all[k].st) || Boolean(away), help = away ? [] : Object.keys(HELPERS).filter((h) => HELPERS[h] === k && (ON.test(all[h].st) || all[h].fin))
-    if (on) add(k, 'manager', 'agent', away ? away.st : all[k].st, BOX[k][0], away ? away.sub : all[k].sub)
+    const two = k === 'build' && on ? Object.keys(all).filter((x) => baseOf(x) !== x) : []
+    if (two.length) for (const x of two) add(x, 'manager', 'agent', all[x].st, BOX.build[0], all[x].sub, { box: 'build' })
+    else if (on) add(k, 'manager', 'agent', away ? away.st : all[k].st, BOX[k][0], away ? away.sub : all[k].sub)
     else if (k !== 'setup' || all[k].st !== 'done') idle.push(k) // setup runs once: when it is done its box is not needed any more
-    if (on && k === 'build' && !away) leaves(p, add)
+    if (on && k === 'build' && !away && !two.length) leaves(p, add)
     // While checkers run, their own rows say where the work is: a "Home page" box among them would look like one more checker
     if (on && (k === 'anim' || k === 'qa') && !help.length) for (const x of spots(k, p)) add(`at:${k}:${x.n}`, k, 'sec', 'work', x.name, WORD.work, { n: x.no, pick: k })
     for (const h of help) {
@@ -1276,6 +1311,8 @@ function tree(p, all) {
   for (const k of idle) add(k, '', 'idle', all[k].st, BOX[k][0], all[k].sub, { next: all[k].next })
   return out
 }
+// The header, the footer and the whole page have no number: a small picture of the place stands there, so every name starts on one line
+const SPOT = Object.fromEntries(Object.entries({ header: 'M4 9.500h16', footer: 'M4 14.500h16', page: 'M8 9h8M8 12.500h8M8 16h5' }).map(([k, d]) => [k, `<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4.500" width="16" height="15" rx="2.500"/><path d="${d}"/></svg>`]))
 // Words of a task's name that say what is done, not where
 const DULL = /^(motion|animations?|sections?|pages?|whole|checks?|recheck|fix(es|ed)?)$/
 /** The sections a task's name points at: "sections 1 to 4", then a section's name, then a word only one section has ("rooms"). */
@@ -1332,7 +1369,7 @@ function leaves(p, add) {
   if (!p || !shared(p)) middle(p, add)
   edge('footer')
 }
-const SECTION = { work: WORD.work, ask: 'Question' } // a built section shows its tick
+const SECTION = { work: WORD.work, ask: 'Question', done: WORD.done }
 /** The sections of the page. On a long page the built ones and the far ones are one box each. */
 function middle(p, add) {
   const secs = sections(p), crew = agentsAt('build', p).filter((a) => !a.end && !stale(a)), long = secs.length > LONG
@@ -1367,9 +1404,11 @@ function drawNodes(key) {
     const box = el.firstChild, text = (q, v) => { const t = box.querySelector(q); if (t.textContent !== v) t.textContent = v }
     el.className = `n ${x.kind} ${x.st}`
     el.style.width = `${SIZE[x.kind][0]}px`; el.style.height = `${SIZE[x.kind][1]}px`
-    if (x.kind === 'sec') text('.t', String(x.n ?? ''))
-    else { const t = box.querySelector('.t'), mood = moodOf(x.st, x.next, x.sub); if (t.firstChild) t.firstChild.dataset.state = mood; else { t.innerHTML = bot(x.k, mood, x.kind !== 'manager'); el.style.setProperty('--me', LOOK[x.k][0]) } }
-    const role = BOX[x.k]?.[2] || '', b = box.querySelector('b')
+    const spot = x.kind === 'sec' && !x.n && SPOT[x.k.split(':').pop()]
+    if (spot) { const t = box.querySelector('.t'); if (!t.firstElementChild) t.innerHTML = spot }
+    else if (x.kind === 'sec') text('.t', String(x.n ?? ''))
+    else { const t = box.querySelector('.t'), mood = x.kind === 'idle' && x.st === 'done' ? 'sleep' : moodOf(x.st, x.next, x.sub); if (t.firstChild) t.firstChild.dataset.state = mood; else { t.innerHTML = bot(x.box || x.k, mood, x.kind !== 'manager'); el.style.setProperty('--me', LOOK[x.box || x.k][0]) } }
+    const role = BOX[x.box || x.k]?.[2] || '', b = box.querySelector('b')
     if (!role) text('b', x.name)
     else if (b.dataset.name !== x.name) { b.dataset.name = x.name; b.innerHTML = `${esc(x.name)}<i>${esc(role)}</i>` }
     text('em', x.sub || '')
@@ -1377,7 +1416,7 @@ function drawNodes(key) {
     if (s.dataset.st !== sign) { s.dataset.st = sign; s.innerHTML = MARK[sign] || '' }
     box.title = x.kind === 'sec' ? x.name : [role && `${x.name}, the ${role}`, x.sub].filter(Boolean).join(': ')
     if (x.toggles) { box.dataset.fold = x.k; box.setAttribute('aria-expanded', x.open) }
-    else { box.dataset.pick = x.pick || x.k; box.setAttribute('aria-pressed', key === x.k) }
+    else { box.dataset.pick = x.pick || x.k; box.setAttribute('aria-pressed', key === x.k || key === x.box) }
     // Round button on the edge of a box that has a branch
     const n = x.kind === 'agent' || x.kind === 'help' ? kids(x.k) : 0, shut = saved.folds[x.k]
     let f = el.querySelector('.fold')
