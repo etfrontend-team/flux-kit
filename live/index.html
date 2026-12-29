@@ -54,9 +54,9 @@ body.sizing,body.sizing *{cursor:col-resize!important;user-select:none;-webkit-u
 
 /* Left: the project, what is done, and every page of the site */
 nav,#side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--card)}
-/* Both side panels still scroll (wheel, touch, keyboard); only the bar is hidden. */
-nav,#side{scrollbar-width:none}
-nav::-webkit-scrollbar,#side::-webkit-scrollbar{display:none}
+/* The bar of a side panel shows only while you point at the panel or use the keyboard in it. Its room is kept, so nothing jumps. */
+nav,#side{scrollbar-width:thin;scrollbar-color:transparent transparent}
+nav:hover,#side:hover,nav:has(:focus-visible),#side:has(:focus-visible){scrollbar-color:var(--wire) transparent}
 nav{border-right:1px solid var(--line);padding:0 20px 20px;display:flex;flex-direction:column;gap:24px;scroll-padding-top:140px}
 /* The project and its progress stay at the top; the steps scroll under them and fade out at the edge.
    As wide as the panel, so the ring round a picked row does not show beside it. */
@@ -266,10 +266,11 @@ h1.fail span{background:var(--fail);color:var(--card)}
 .more>div+div{border-top:1px solid var(--line);padding-top:18px}
 .more h3{font-size:15px;font-weight:600}.about{font-size:14px;line-height:20px}
 dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px}dt{color:var(--soft)}dd{overflow-wrap:anywhere}
-/* The steps before the one in the card, newest first, on one line from dot to dot */
+/* The steps, newest first, on one line from dot to dot. The one that runs now has a filled dot. */
 .steps{width:100%}.steps li{position:relative;padding:0 0 12px 24px;overflow-wrap:anywhere}.steps li:last-child{padding-bottom:0}
 .steps li::before{content:"";position:absolute;left:0;top:5px;width:12px;height:12px;border:2px solid var(--wire);border-radius:50%}
 .steps li:not(:last-child)::after{content:"";position:absolute;left:5px;top:22px;bottom:0;width:2px;background:var(--line)}
+.steps .on{font-weight:600;color:var(--work)}.steps .on::before{border-color:var(--work);background:var(--work)}.steps .on small{font-weight:400}
 .steps small{display:block;font-size:13px;line-height:19px;color:var(--soft)}
 /* An agent that helps the one shown: its face, its task, and what it does now */
 .helper{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg);overflow-wrap:anywhere}
@@ -944,23 +945,22 @@ let sideOf = '', allSteps = false
 /** How long a step took, short: "40 s", "9 min", "1 h 5 min". */
 const brief = (ms) => { const s = Math.max(0, Math.round(ms / 1000)), m = Math.round(s / 60); return s < 60 ? `${s} s` : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min` }
 
-/** The right side: who it is, what happens now, the steps before it (newest first), then the facts. */
+/** The right side: who it is, what happens now, the steps (newest first, the one that runs now on top), then the facts. */
 function card(p, key, all) {
   const d = details(p, key, all), word = d.word || (d.st === 'ask' ? askWord() : d.st === 'todo' && all[key]?.sub === WORD.next ? WORD.next : WORD[d.st])
   const who = BOX[baseOf(key)], sub = who?.[2] || d.what // a page or a section has no role: its own line goes under its name
   // Another box, or a question for you, starts fresh: at the top, with the older steps folded
   const what = `${p ? idOf(p) : ''}|${key}|${/^(ask|fail)$/.test(d.st) ? d.st : ''}`, fresh = what !== sideOf
   if (fresh) { sideOf = what; allSteps = false }
-  // Each step lasted until the next one started. The step in the card is not repeated in the list.
+  // Each step lasted until the next one started.
   const steps = d.steps.map((s, i) => ({ ...s, end: d.steps[i + 1]?.t || d.end }))
   const live = Boolean(d.since && steps.length && steps[steps.length - 1].text === d.now)
-  if (live) steps.pop()
   steps.reverse()
   const more = steps.length - STEPS_SHOWN
   $('side').className = d.st
   set('side', `<div class="who">${who ? `<span class="pic">${bot(baseOf(key), moodOf(d.st, all[key]?.next, d.now))}</span>` : ''}<div><h2>${esc(d.name)}</h2>${sub ? `<p class="soft">${esc(sub)}</p>` : ''}</div><button class="x" data-do="close" data-id="x" aria-label="Close the details">${icon('close')}</button></div>
     <div class="top"><div><p class="word">${d.since && d.st === 'work' ? 'Working now' : word}</p>${d.since ? `<p class="clock">${timer(d.since)}</p>` : ''}</div>${d.since ? '' : `<p>${d.label}</p>`}<p class="now">${esc(d.now)}</p></div>
-    <div class="more">${steps.length ? `<div><h3>${live ? 'Before this' : 'Recent steps'}</h3><ol class="steps num">${(allSteps ? steps : steps.slice(0, STEPS_SHOWN)).map((s) => `<li>${esc(s.text)}<small>${clock(s.t)}${s.end ? `, took ${brief(s.end - s.t)}` : ''}</small></li>`).join('')}</ol>${more > 0 ? `<button class="btn" data-do="steps" data-id="steps" aria-expanded="${allSteps}">${allSteps ? 'Show fewer steps' : `Show ${more} more ${more === 1 ? 'step' : 'steps'}`}</button>` : ''}</div>` : ''}
+    <div class="more">${steps.length ? `<div><h3>${live ? 'Steps' : 'Recent steps'}</h3><ol class="steps num">${(allSteps ? steps : steps.slice(0, STEPS_SHOWN)).map((s, i) => `<li${live && !i ? ' class="on" aria-current="step"' : ''}>${esc(s.text)}<small>${clock(s.t)}${live && !i ? `, now for ${timer(s.t)}` : s.end ? `, took ${brief(s.end - s.t)}` : ''}</small></li>`).join('')}</ol>${more > 0 ? `<button class="btn" data-do="steps" data-id="steps" aria-expanded="${allSteps}">${allSteps ? 'Show fewer steps' : `Show ${more} more ${more === 1 ? 'step' : 'steps'}`}</button>` : ''}</div>` : ''}
     ${d.facts.length || d.helpers.length || d.go || (who && d.what) ? `<div>${d.facts.length ? `<dl class="num">${d.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}${d.helpers.map((h) => `<div class="helper">${h.k ? `<span>${bot(h.k, h.st === 'work' ? 'working' : MOOD[h.st], true)}</span>` : ''}<div><p><b>${esc(h.name)}</b> <span class="${h.st}">${esc(h.now)}</span></p><p>${esc(h.thing)}</p></div></div>`).join('')}${d.go ? `<button class="btn" data-page="${esc(d.go)}" data-id="go">${esc(d.goWord || 'Show the next page')}</button>` : ''}${who && d.what ? `<p class="soft about">${esc(d.what)}</p>` : ''}</div>` : ''}
     ${d.list?.length ? `<div><h3>Sections</h3><ul class="secs">${d.list.map((x) => { const c = secState(p, x); return `<li class="${c}"><i>${c === 'done' ? TICK : ''}</i><span>${esc(x.name)}</span>${c === 'work' || c === 'ask' ? `<em>${c === 'work' ? WORD.work : 'Question'}</em>` : ''}</li>` }).join('')}</ul></div>` : ''}</div>`)
   if (fresh) $('side').scrollTop = 0
