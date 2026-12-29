@@ -112,7 +112,8 @@ For each one:
 - **Can't open it** (step 2b failed for a private file, the site blocks automation, no browser
   tool at all): say so to the user **straight away**, name the link, and ask for access or a
   screen recording. Never fall back to
-  a guessed timing silently.
+  a guessed timing silently. What to build from while a link is closed: "The designer's references come
+  first" below.
 
 **A note with both a video and a website: each one has its own job.**
 
@@ -124,8 +125,29 @@ For each one:
 
 Build from the website's values, shaped by the video's sequence, then apply the note's changes.
 **If the video and the website disagree** (the site has usually changed since the recording),
-**the website wins**. No need to ask. Write the difference and "website used" in the row's
-References column, and mention it in the hand-over.
+**the website wins**, when it is the designer's own (below). No need to ask. Write the difference and
+"website used" in the row's References column, and mention it in the hand-over.
+
+**The designer's references come first: a stand-in never beats them** (user rule, 2026-12-29).
+
+- **The designer's own website** is the one linked for this movement: in this row's note, or given by the
+  user for this row. Only that website gives the exact values and wins over the video.
+- **That website cannot be opened, but the video can:** take the timing and the strength (how far, how
+  pale, how big) from the video, frame by frame (trap "A video with no website" below), and write
+  `from video` in the row. Tell the user the website did not open ("Can't open it" above), and go on.
+- **A website the designer did not link for this movement** (another page of the same site, a site linked
+  for another row, one you found yourself) is only a **stand-in**. Use it only when none of the designer's
+  references for this row can be opened, and write `stand-in, not the reference` beside its values in the
+  row. The row is still `Asked` for the access, so a stand-in never passes as the reference. It never wins
+  over a reference of the designer's, also not over a video's rougher timing.
+- **A private video saved after the plan was made** (through the signed-in Chrome, or by the user): measure
+  it before anything is built for the row, and replace every stand-in value with what it shows.
+- **No new question for that.** Values measured from the designer's reference are what the designer asked
+  for. Only when the user chose a different value themselves (the row says so): keep the user's value, and
+  the difference is a question ("Conflicting references" below).
+
+Example: a hover was planned from a stand-in as 50% in 500ms. The designer's video, saved later, shows
+about 43% in 100ms. Build 43% in 100ms, and write both in the row.
 
 **Four traps that made Home's motion differ from its references (2026-12-14; the animation agent has
 the same list in its step 1c):**

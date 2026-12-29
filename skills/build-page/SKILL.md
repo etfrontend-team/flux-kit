@@ -32,7 +32,11 @@ You read none of those parts yourself.
 - An agent failed or left something out: continue it, or start a new one with what is missing. It failed
   twice: tell the user what is wrong. Never finish the work yourself.
 - The user asks for a change while you work: give it to the agent that owns it (a look to the build agent
-  with job `fix`, a movement to the animation agent, the plan to the plan agent).
+  with job `fix`, a movement to the animation agent, the plan to the plan agent). A small change to a built
+  animation (only its colour, opacity, strength, duration, delay or curve) is one job of its own: say "small
+  change" in the animation agent's input and add no other test or fix to it (user rule, 2026-12-29;
+  `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, section 3). Anything else that needs testing goes
+  to the next QA.
 - An agent cannot see this chat and cannot ask the user anything. Write its input out in full, and bring
   its questions here. Show what is under its `SHOW` complete, with its recommendation. Never answer for
   the user.
@@ -161,7 +165,17 @@ Every row with Phase `animation` that is still `To do`, with or without a refere
 animation agent now, before their QA and before any section. Follow
 `${CLAUDE_PLUGIN_ROOT}/skills/fix-animation/SKILL.md`, sections 2 to 4, with the page `Header and footer`,
 the plan file `docs/build-kit/pages/header-footer.md` and the description `Header and footer: menu and
-scroll motion` (more than 4 rows: groups of up to 4, as that file says). The page plan may be made at the
+scroll motion` (more than 4 rows: groups of up to 4, as that file says).
+
+**One motion check, in their QA** (user rule, 2026-12-29). Write **QA follows: yes** in the input of every
+animation agent of this stage when their QA (below) will run right after. The agent then measures and
+compares as always, but starts no motion checker of its own: the QA starts the checker for all the rows, at
+the same time as its design and code checkers. Each row gets the same fresh check; it only stops being
+three checkers one after another, each with an agent waiting for it (25 of the 57 minutes the animations of
+one header and footer took). Leave the words out when no QA follows: the user said "skip QA" or "check at
+the end", or `header-footer.md` already has a `QA:` line. The agent then starts its own checker, as before.
+
+The page plan may be made at the
 same time: the plan agent only reads Figma and writes the page's own plan files.
 
 About smooth scroll in that list:
@@ -189,6 +203,8 @@ new agent of its own: never the one that is continued for the sections (2b step 
 towards that agent's 4 runs.
 
 - Their animations were built just before it. A row that says `motion checker passed` is not checked again;
+  a row that says `motion checker: not run, for the QA` is checked in this run (with "QA follows", that is
+  every row with a reference: say so in the QA agent's input);
   smooth scroll needs no motion checker. A row that is `Asked` waits for the user and is not checked.
 - ✅ or ⚠: one line to the user, keep its `LEFT-FOR-YOU` and report path for the hand-over, and go on.
   Stage 6 then skips the header and footer, unless their code changes after this or the user asks.
@@ -306,6 +322,9 @@ The user said "one by one" for this run: follow that, and run every job alone.
    description `<Page>: <section> motion`. The build agent has finished, so still only one agent edits
    files. After a round of two: once both sections are `Built`, one animation agent for the first
    section, then one for the second. Animation agents never run two at once.
+   - Write **QA follows: yes** in the animation agent's input when step 5 will run for this section (not
+     when the user said "skip QA" or "check at the end"). It then starts no motion checker of its own,
+     and the section's QA starts it beside its other checkers (2a → "One motion check, in their QA").
    - Only the rows for the whole page wait for stage 5: they are in the plan's overview, not in a
      section's file (a loader, a fade that every section gets). The header and footer's rows were built
      in stage 1 (2a).

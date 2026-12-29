@@ -45,7 +45,7 @@ Editor adds block in admin → saved in Pages.layout (D1 database)
 | Pick up new or changed Figma pages | `/flux:build-page refresh-map` | FIGMA-TOKENS.md → T8 "Refresh" |
 | Only some sections | Select them in Figma → `/flux:build-section`, or `/flux:build-section <page>: <names>` | Stops and builds nothing if the header and footer are not built yet (use `/flux:build-page <page>` for those). Otherwise plans just those sections if needed (P3 approval still applies), builds them, leaves the rest `Later` |
 | Fix a built section | Select it in Figma → `/flux:fix-section <what is wrong>` | Fixes it and re-checks every page that uses the same block (`pages/BLOCKS.md`) |
-| Build or fix animations from references | `/flux:fix-animation <page>` (every animation row still To do), or `/flux:fix-animation <page> <row or section> [reference URL] [what to change]` | Measures the reference video/site with `pnpm motion:probe`, rebuilds it in our library whatever the reference uses, compares ours with it until they match, and has `qa-motion-checker` confirm |
+| Build or fix animations from references | `/flux:fix-animation <page>` (every animation row still To do), or `/flux:fix-animation <page> <row or section> [reference URL] [what to change]` | Measures the reference video/site with `pnpm motion:probe`, rebuilds it in our library whatever the reference uses, compares ours with it until they match, and has `qa-motion-checker` confirm (a small change to a built animation is left for the next QA to confirm) |
 
 The prompts below still work, and are what the commands do underneath.
 

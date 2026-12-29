@@ -28,7 +28,8 @@ what moves (opacity, translate, scale, clip), duration, delay, easing, stagger, 
 every URL in the row's References column** (P1b → "Open every link") and measure from it: a
 designer's video or reference site outranks Figma's own motion data and any default. Only when a
 row has no reference and Figma gives no timing, use 300–600ms ease-out and write `Assumption:` in
-the row; a row whose reference could not be opened is `Asked`, not an assumption.
+the row; a row with no reference of the designer's that could be opened is `Asked`, not an assumption
+(P1b → "The designer's references come first": a website with a video that opens is built from the video).
 
 **A3 — Build each kind the house way.**
 

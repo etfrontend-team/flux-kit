@@ -71,6 +71,8 @@ it. You make the changes yourself: no other agent edits files while you work.
 - **Rows:** each row's ID, the file it is in and its full text from the notes table, and whether to redo it
   if `Done`; or "no row yet".
 - **Extra:** reference URLs or videos and the changes the user asked for, in their words.
+- **Small change:** said only when the job is one (section 0b).
+- **QA follows:** said only when a QA of the same part starts as soon as you finish (step 5).
 - **Answers:** what the user decided about rows marked `Asked`.
 
 ## 0. Find the work
@@ -94,13 +96,52 @@ question, and never start or stop a server). Run `pnpm exec playwright install c
 Playwright says the browser is missing. ffmpeg is needed for the frame strips: if it is missing, report
 a question asking the user to run `brew install ffmpeg`.
 
+## 0b. A small change: the quick path (user rule, 2026-12-29)
+
+A **small change** changes only the colour, opacity, strength (how far, how big, how pale), duration, delay
+or curve of an animation that is **already built**. The trigger, the elements that move and the structure
+stay the same. Your input says "small change", or the request is plainly one ("make this hover faster").
+Example: a hover that goes to 50% in 500ms becomes 43% in 100ms: two values in the CSS.
+
+For a small change, do only this:
+
+1. **Reference:** measure it (step 1) only if its values are not in the row yet. They are there: use them.
+2. **Edit** the values. Steps 2 and 3 hold: our library, the house way.
+3. **Measure ours once, at one width** (step 4's probe, at the row's width, else the Figma desktop width)
+   and compare its numbers with the row's target values.
+4. **Reduced motion once:** the same probe with `--reduced`.
+5. `pnpm lint`.
+6. **Update the row** (step 6) and finish.
+
+- **No motion checker.** Never start `flux:qa-motion-checker` for a small change. Write
+  `motion checker: not run, for the QA` in the row's Status, and remove an older `motion checker passed`:
+  it no longer counts, because the values changed. The next QA checks the row.
+- **Only this change.** No other test or fix joins it. Something else you see that needs testing: one line
+  under `LEFT`, for the next QA.
+- **Back to the normal path** (steps 1 to 6, with the motion checker) when ours does not match after two
+  rounds of 3, or when the change turns out not to be small (another trigger, another element, a new part
+  that moves, a change in the structure).
+
+A new animation and every other change always take the normal path, with every check in it.
+
 ## 1. Measure the reference (per row)
+
+**Which reference** (user rule, 2026-12-29; P1b → "The designer's references come first"). The designer's
+own references for this row give the values, and the website they linked for it wins over the video. A
+website they did not link for this movement is only a stand-in: use it only when none of theirs can be
+opened, and write `stand-in, not the reference` in the row.
+
+- **Look for the video before you build.** A video that was private when the plan was made may be saved
+  now: check the row's References and `docs/build-kit/ref-videos/<page-slug>/`. It is there: measure it
+  (a.) and replace every stand-in value in the row with what it shows.
+- **No new question for that:** the designer's reference is what was asked for. Only when the row says the
+  user chose a different value themselves: keep theirs, and mark the row `Asked` with the two values.
 
 **a. Video** (if the row has one): it says *which* animation and *in what order*. Download it and
 read it frame by frame as P1b → "Open every link" says (contact sheet, then the transition at full
 frame rate). Note what moves, which way, in what sequence, and roughly how long.
 
-**b. Website**: it gives the *exact* values.
+**b. Website** (the one the designer linked for this row): it gives the *exact* values.
 - Find the element: open the site (Claude in Chrome, or `pnpm motion:probe` itself), and use the
   video to pick the right one when the site has several. Find a selector for it, or for the block
   that holds it (the probe watches everything inside, up to 60 elements). A hover that is set on a
@@ -137,7 +178,8 @@ frame rate). Note what moves, which way, in what sequence, and roughly how long.
 - **The smooth-scroll row (Lenis) has no reference:** nothing to measure. Build it as §3b says and check it
   in the browser: the wheel glides, the open menu holds the page still and scrolls itself, an anchor link
   lands right, and with reduced motion scrolling is native. It needs no motion checker.
-- No website, only a video: take the timing from the frames (at 60 fps one frame is 16.7ms) and
+- No website, or the designer's website cannot be opened, and there is a video: take the timing and the
+  strength from the frames (at 60 fps one frame is 16.7ms) and
   the curve from how the distance changes frame by frame; write `from video` in the row.
 
 **c. Write the motion spec into the row** (References column), before building: for each moving
@@ -205,6 +247,10 @@ when only this page should move differently.
 
 ## 4. Measure ours and compare (repeat until it matches)
 
+**A small change (0b):** one probe of ours at one width, its `report.md` compared with the row's target
+values (use `--compare` when you measured the reference in this run), one probe with `--reduced`, then
+`pnpm lint`. Nothing else from this step. No match after two rounds: the normal path, below.
+
 ```
 pnpm motion:probe /<page path> --selector "<our css>" --trigger <same> [--leave] --width 1440 --name ours-<page>-<row>
 pnpm motion:probe --compare .visual/motion/ref-<page>-<row> .visual/motion/ours-<page>-<row>
@@ -226,6 +272,15 @@ deletes the local users), and the section's Step 8b screenshots
 (`visual:shoot` with and without `--motion`): the settled end state must still match Figma.
 
 ## 5. Fresh eyes
+
+**A small change (0b) skips this step:** no motion checker is started. The next QA checks the row.
+
+**"QA follows: yes" in your input skips this step too** (user rule, 2026-12-29). The manager starts a QA
+of this part as soon as you finish, and that QA starts the fresh motion checker for your rows at the same
+time as its design and code checkers. So start no checker yourself: every row still gets the same fresh
+check and its findings are still fixed, without you waiting for it. Steps 1 to 4 hold in full (measure the
+reference, build, measure ours at every width, compare until it matches, reduced motion): only the checker
+moves. Without those words in your input, start the checker as below.
 
 Start the **`flux:qa-motion-checker`** agent with the kit folder (the full path), the row IDs with the plan
 file each row is in, and our page path, and
@@ -258,6 +313,10 @@ not check.
   each one and your own probe after the fix shows it matches (a blocker: the second checker confirmed it).
   The QA agent reads
   those words and does not check the row a second time while its files are unchanged.
+  **A small change (0b), or "QA follows: yes" in your input:** the Status says `motion checker: not run, for the QA` in place of those words
+  (`Done (<date>, <file that does it>; motion checker: not run, for the QA)`), with the same line of
+  proof. Remove an older `motion checker passed` from the row. The QA agent checks the row in its next run
+  (with "QA follows": the run that starts right after you).
 - References column: keep the full URLs and add the measured values (the numbers themselves: the
   probe folders are deleted below).
 - `BLOCKS.md`: any new option on a block (e.g. a reveal `distance` prop).
@@ -280,7 +339,7 @@ ROWS:
   moves: <plain words: what moves now, and where on the page to look>
   proof: <ours vs reference, e.g. "starts 300 vs 300ms, lasts 735 vs 735ms, curve within 3%">
   intended: <differences the designer asked for, or "none">
-CHECKER: <what the motion checker confirmed, and anything it could not check>
+CHECKER: <what the motion checker confirmed, and anything it could not check; a small change, or QA follows: "not run, for the QA">
 READ: <the guide files you read, e.g. "GUIDE-ANIMATION.md, GUIDE-PLAN.md (P1b), GUIDE-BUILD.md (Rules B, Step 8, 8b)">
 PLAN-CHECK: <the last line plan-check.mjs printed, or the PROBLEM lines that are not yours>
 FILES:

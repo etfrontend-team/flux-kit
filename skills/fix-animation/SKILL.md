@@ -1,6 +1,6 @@
 ---
 name: fix-animation
-description: Build or fix an animation so it moves exactly like the designer's reference video and/or reference website, rebuilt in the project's own animation library whatever library the reference uses (GSAP, Webflow, CSS, Framer, anime.js…). Usage `/flux:fix-animation <page>` (every animation row of the page still To do), `/flux:fix-animation <page> <row or section>` (e.g. `/flux:fix-animation home N12`, `/flux:fix-animation home events`), or `/flux:fix-animation <page> <section> <reference URL or video> [what to change]`. Measures the reference with `pnpm motion:probe`, reads its real values, rebuilds it, measures ours, compares and repeats until it matches, then has the qa-motion-checker agent confirm. Use when an animation is missing, looks wrong, or must match a reference.
+description: Build or fix an animation so it moves exactly like the designer's reference video and/or reference website, rebuilt in the project's own animation library whatever library the reference uses (GSAP, Webflow, CSS, Framer, anime.js…). Usage `/flux:fix-animation <page>` (every animation row of the page still To do), `/flux:fix-animation <page> <row or section>` (e.g. `/flux:fix-animation home N12`, `/flux:fix-animation home events`), or `/flux:fix-animation <page> <section> <reference URL or video> [what to change]`. Measures the reference with `pnpm motion:probe`, reads its real values, rebuilds it, measures ours, compares and repeats until it matches, then has the qa-motion-checker agent confirm (a small change to a built animation is left for the next QA to confirm). Use when an animation is missing, looks wrong, or must match a reference.
 argument-hint: "<page> [row or section] [reference URL or video] [what to change]"
 ---
 
@@ -31,7 +31,8 @@ if it prints `STOP`, do what that says instead.
    which file each row is in. No such folder: the plan is the one file.
 2. Take the notes rows with Phase `animation` that are still `To do`, or `Asked` and now
    answered by the user, or the row or section the user
-   named (a section with several rows takes them all, `Done` ones too). Nothing to do: say so and stop.
+   named (a section with several rows takes them all, `Done` ones too; a small change, section 3, takes
+   only the row it changes). Nothing to do: say so and stop.
 3. No notes table, or an animation the user asks for that has no row: the animation agent adds it first.
    Pass on the user's words and every reference in full.
 
@@ -55,6 +56,16 @@ write out:
 - **Rows:** each row in full with the file it is in, and whether to redo it if it is already `Done`; or "no row yet"
 - **Extra:** reference URLs or videos and what the user wants changed, in their words
 - **Answers:** what the user decided about rows marked `Asked`
+- **Small change:** only for a small change (below): the words "small change", and the one row
+- **QA follows:** only when `/flux:build-page` says so (its 2a, and 2b step 4): the words "QA follows: yes".
+  Never when this command is run by itself: the agent then starts its own motion checker
+
+**One small change is one job** (user rule, 2026-12-29). A small change is a change to only the colour,
+opacity, strength, duration, delay or curve of an animation that is already built ("make this hover
+faster"): the trigger, the elements that move and the structure stay the same. Say "small change" in the
+input, and add no other test or fix to it. The agent then takes its quick path and starts no motion
+checker. Anything else that needs testing goes to the next QA, not into this job. A new animation, and any
+other change, goes in as before, without those words.
 
 ## 4. Read its report
 
@@ -72,5 +83,7 @@ write out:
 
 A few plain lines: what moves now, how closely it matches (numbers), any difference the designer asked
 for, and anything left for a person. How the motion *feels* is the one thing only a person can judge:
-name the page and where to look. If its report has `LESSONS-NEW`, add one line: "The agent wrote down
+name the page and where to look. After a small change on a part that already has a `QA` line, add one
+line: "The agent measured its own change. `/flux:qa <page>: <section>` has it checked by a fresh checker."
+Don't start that QA yourself. If its report has `LESSONS-NEW`, add one line: "The agent wrote down
 <n> draft lessons. `/flux:learn` shows them to you."

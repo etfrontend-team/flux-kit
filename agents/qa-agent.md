@@ -157,7 +157,8 @@ Steps 0 to 7 hold, with these differences:
   `layout.css`, the seed).
 - **Their animations** were built just before this run (the menu, the header on scroll, smooth scroll). A
   row whose Status says `motion checker passed` is not checked again (step 0.4), and smooth scroll needs no
-  motion checker. Start a motion checker only for a `Done` row with a reference that has no such words. A
+  motion checker. Start a motion checker only for a `Done` row with a reference that has no such words (a
+  row that says `motion checker: not run, for the QA` is one of them). A
   row still `To do` or `Asked`: "animation not finished, not checked".
 - **The report** is `docs/build-kit/pages/qa/header-footer-<YYYY-MM-DD>.md`, titled `# QA report: Header
   and footer, <YYYY-MM-DD>`. Write the `QA:` line in `header-footer.md` (that line is theirs, so this run
@@ -197,6 +198,11 @@ Steps 0 to 7 hold, with these differences:
      when its Status says `motion checker passed <date>`: the animation agent had a fresh motion checker
      confirm it, and the same check minutes later finds nothing new. A row that
      is not `Done` goes in the report as "animation not finished, not checked".
+   - **A row with no motion check yet waits for you** (user rule, 2026-12-29). A `Done` row whose Status says
+     `motion checker: not run, for the QA` has not passed, whatever an earlier report says: the animation
+     agent started no checker for it (a small change, or it was told that this QA follows it). Check it in the next QA of its section, of its page,
+     or of the header and footer: this run, when the row is in its files. When the checker has checked it
+     and no finding is left, replace those words in the row with `motion checker passed <date>`.
    - Every skipped item goes in "Not checked" with the reason and the date of the QA it passed.
    - `/flux:qa <page>: <sections>`, or the user saying "check everything", always checks what is named.
 
@@ -260,7 +266,10 @@ staging or production, or anything that changes versions.
 - **`flux:qa-motion-checker`:** only when step 0.4 leaves animation rows to check; one agent per group
   of **up to 4 rows**. Screenshots do not show movement, so this is the only check of it. Give it: the
   row IDs with the plan file each row is in, the page path, and, as what the builder says, what each row records (our
-  selector, the measured and target values, the intended differences).
+  selector, the measured and target values, the intended differences). The rows that say
+  `motion checker: not run, for the QA` (step 0.4) are checked in this run: up to 4 of them go to **one**
+  agent together, more go in groups of up to 4, and every one starts in this same message, beside the design
+  and code checkers, never after them.
 
 A section that never had a QA gets the full check of lesson Q-1, for that section only: **one** design
 checker (look and behaviour together, never a second one for the behaviour) and **one** code checker, and a
