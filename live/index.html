@@ -266,12 +266,15 @@ h1.fail span{background:var(--fail);color:var(--card)}
 .more>div+div{border-top:1px solid var(--line);padding-top:18px}
 .more h3{font-size:15px;font-weight:600}.about{font-size:14px;line-height:20px}
 dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px}dt{color:var(--soft)}dd{overflow-wrap:anywhere}
-/* The steps, newest first, on one line from dot to dot. The one that runs now has a filled dot. */
-.steps{width:100%}.steps li{position:relative;padding:0 0 12px 24px;overflow-wrap:anywhere}.steps li:last-child{padding-bottom:0}
-.steps li::before{content:"";position:absolute;left:0;top:5px;width:12px;height:12px;border:2px solid var(--wire);border-radius:50%}
-.steps li:not(:last-child)::after{content:"";position:absolute;left:5px;top:22px;bottom:0;width:2px;background:var(--line)}
-.steps .on{font-weight:600;color:var(--work)}.steps .on::before{border-color:var(--work);background:var(--work)}.steps .on small{font-weight:400}
-.steps small{display:block;font-size:13px;line-height:19px;color:var(--soft)}
+/* The steps, newest first, on one rail that runs from dot to dot without a break.
+   Past steps are small quiet dots; the one that runs now is bigger, filled, and has a soft ring. */
+.steps{width:100%}.steps li{position:relative;padding:0 0 16px 28px;overflow-wrap:anywhere}.steps li:last-child{padding-bottom:0}
+/* Every dot is centred 6px in and 11px down (the middle of the first line of text). The ring in the colour of the card keeps the rail off the dot. */
+.steps li::before{content:"";position:absolute;z-index:1;left:2px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--wire);box-shadow:0 0 0 4px var(--card)}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:5px;top:11px;bottom:-11px;width:2px;border-radius:1px;background:var(--line)}
+.steps .on{font-weight:600;color:var(--work)}.steps .on small{font-weight:400}
+.steps .on::before{left:0;top:5px;width:12px;height:12px;background:var(--work);box-shadow:0 0 0 4px color-mix(in srgb,var(--work) 25%,var(--card))}
+.steps small{display:block;margin-top:1px;font-size:13px;line-height:18px;color:var(--soft)}
 /* An agent that helps the one shown: its face, its task, and what it does now */
 .helper{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg);overflow-wrap:anywhere}
 .helper>span{flex:none;width:40px;height:40px;border-radius:10px;overflow:hidden;background:var(--track)}
