@@ -159,6 +159,7 @@ why, and what to do next time.
 1. **On your computer, at once.** The lesson is saved in `~/.claude/flux-kit/LESSONS-INBOX.md`. Every agent
    reads it before it starts and follows its rule, in every Flux project on your computer. You do nothing.
    The lesson's extra tests for rare cases are run once for a page, at its last check, not on every section.
+   To read them, press **Read the lessons** on the live page: they open on the right side.
 2. **For the team, when you choose.** Type `/flux:learn`. It shows you the lessons, and sends the ones you
    keep to the kit's GitHub repository as a pull request. Nothing is sent by itself. Do this when the
    kit tells you 15 or more lessons are waiting: the agents read all of them before every job.

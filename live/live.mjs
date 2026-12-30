@@ -6,7 +6,9 @@
 //
 // It writes docs/build-kit/live/state.js, which the page (index.html beside it) reloads every
 // 1.5 seconds. No server and no network: everything stays on this computer. Commands, prompts and
-// file contents are never saved, only plain words such as "Editing Hero.tsx".
+// file contents are never saved, only plain words such as "Editing Hero.tsx". One exception: the lessons
+// inbox of this computer is copied to docs/build-kit/live/lessons.js, so the page can show the lessons.
+// That folder is kept out of git, and a lesson never names a client (lessons/README.md).
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -19,6 +21,8 @@ const GUIDE = path.join(ROOT, 'docs/build-kit')
 const LIVE = path.join(GUIDE, 'live')
 const STATE = path.join(LIVE, 'state.js')
 const LOCK = path.join(LIVE, '.lock')
+const INBOX = path.join(os.homedir(), '.claude/flux-kit/LESSONS-INBOX.md') // the draft lessons of this computer
+const LESSONS = path.join(LIVE, 'lessons.js')
 const PREFIX = 'window.FLUX_STATE='
 // Only the kit's own commands: another plugin can have a "setup" or "qa" too.
 const KIT_COMMANDS = /^\/?(?:flux:)?(start|setup|build-page|build-section|fix-section|fix-animation|qa|learn)$/
@@ -179,16 +183,48 @@ function readProgress() {
   // Files the page could not make sense of (a table an agent wrote in another shape), by name.
   const unread = pages.filter((p) => p.plan?.unread).map((p) => p.name)
   if (index && !pages.some((p) => p.group !== 'Site-wide')) unread.unshift('the page list')
-  // Draft lessons waiting for /flux:learn. Only counted: the file is read, nothing is copied or kept.
-  const lessons = (read(path.join(os.homedir(), '.claude/flux-kit/LESSONS-INBOX.md')).match(/^### .*\bDraft\s*$/gm) || []).length
+  // Draft lessons waiting for /flux:learn, and every entry of the inbox. The page reads the entries
+  // themselves from lessons.js (writeLessons), and loads it again when lessonsAt changes.
+  const inbox = read(INBOX)
+  const lessons = (inbox.match(/^### .*\bDraft\s*$/gm) || []).length
+  let lessonsAt = 0
+  try {
+    lessonsAt = fs.statSync(INBOX).mtimeMs
+  } catch {}
   return {
     unread,
     lessons,
+    lessonsAll: (inbox.match(/^### /gm) || []).length,
+    lessonsAt,
     ready: /^## Starter build conventions$/m.test(read(path.join(ROOT, 'CLAUDE.md'))),
     design: { done: (tokens.match(/^- \[x\]/gim) || []).length, total: (tokens.match(/^- \[[ x]\]/gim) || []).length || 5 },
     map: Boolean(index),
     pages,
   }
+}
+
+/**
+ * The lessons inbox as a list, for the page. A heading is "### 2026-12-24 · build · Draft" (or
+ * "### 2026-12-24 · Seen again: B-3"), and each line under it "- **Rule:** text".
+ */
+function readLessons(text) {
+  return text.split(/^### /m).slice(1).map((block) => {
+    const [head, ...lines] = block.split('\n')
+    const [date = '', ...rest] = head.split('·').map((x) => x.trim())
+    const fields = []
+    for (const line of lines) {
+      const [, label, value] = line.match(/^- \*\*(.+?):\*\*\s*(.*)$/) || []
+      if (label) fields.push([label, value])
+      else if (line.trim() && fields.length) fields[fields.length - 1][1] += `\n${line.trim()}` // a field that runs over several lines
+      else if (line.trim()) fields.push(['', line.trim()])
+    }
+    return { date, agent: rest.length > 1 ? rest[0].toLowerCase() : '', status: rest.slice(rest.length > 1 ? 1 : 0).join(' · '), fields }
+  })
+}
+
+function writeLessons() {
+  fs.writeFileSync(`${LESSONS}.tmp`, `window.FLUX_LESSONS=${JSON.stringify(readLessons(read(INBOX)))}`)
+  fs.renameSync(`${LESSONS}.tmp`, LESSONS)
 }
 
 // ---------- State file ----------
@@ -223,6 +259,8 @@ async function update(change) {
     const before = s.progress
     const ours = change(s) !== false
     s.progress = readProgress()
+    // Written before the state, so the page never asks for a newer list than the one on disk.
+    if (s.progress.lessonsAt !== before?.lessonsAt || !fs.existsSync(LESSONS)) writeLessons()
     if (before) noteProgress(s, before)
     const ended = s.agents.filter((a) => a.end).slice(-40)
     s.agents = s.agents.filter((a) => !a.end || ended.includes(a)) // a running agent is never dropped
