@@ -40,3 +40,5 @@ In a few short lines: the version now, what changed in this project, and what to
 1. Reload the window (Cursor or VS Code: "Developer: Reload Window") or restart Claude Code, then
    open a new chat. The new commands only show after that.
 2. Type `/flux:update` once in each other project that uses the kit.
+
+**The last line of your reply is the next command**, so the user always knows what to type: `Next: <command>` and a few plain words on what it does. One command, the most useful one, written out in full with the page or section name so it can be copied. Only when your reply ends with a question for the user is there no `Next:` line: the question stays last. Here: `Next: /flux:start` (carries on building the site, after the window is reloaded).

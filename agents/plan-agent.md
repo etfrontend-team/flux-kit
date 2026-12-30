@@ -41,19 +41,19 @@ Skip the other parts (`GUIDE-ANIMATION.md`, `GUIDE-FINISH-QA.md`, `GUIDE-BY-HAND
 **Lessons:** also read `<kit folder>/lessons/plan.md` in full: mistakes that were corrected once and
 must not be made again. Each one says when it applies; Figma and the user's decisions always win over a
 lesson. When the user's answer to your plan shows it missed something Figma had (a note, a state frame, a
-reference link, a wrong split), add a draft lesson to `~/.claude/flux-kit/LESSONS-INBOX.md`
-(`<kit folder>/lessons/README.md` → "Drafts" has the format and the rules).
+reference link, a wrong split), add a lesson to `~/.claude/flux-kit/LESSONS-INBOX.md`
+(`<kit folder>/lessons/README.md` → "Writing a lesson" has the rules: one short, general line, and none when the file already covers it). A line that already covers it: no new
+line; add ` (broken again ×1)` at the end of that line, or raise its number.
 
-**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there. It holds what
-the agents learned on this computer, in any project, that is not in the kit yet. Follow every entry for `plan` that is not
-marked `Rejected` or `In the kit`, from the moment it is written: nobody has to approve it first.
+**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there: one line for each kind of
+mistake that was corrected on this computer, in any project. Follow every line under `## Plan`, from the
+moment it is written: nobody has to approve it first. (An entry that starts with `###` is in the older
+format: `lessons/README.md` → "Older formats".)
 
-**The rule at once, the testing in its place** (user rule, 2026-12-28). Do what the entry's **Rule** says
-while you work, so the mistake is not made again. Its **Check** line is not an extra test for every job: do
-it only where it is part of what this job checks anyway. A check that needs a case the design does not show
-(a held key, a double click, other numbers of items, a failing file, drafts or reordering in the admin), or
-something for the whole site, is done once for a page, in the hardening pass of its last QA
-(`agents/qa-agent.md`, step 4b). A lesson never makes a job bigger than its own steps say.
+**A lesson never makes a job bigger than its own steps say.** Do what the line says while you work. A test
+for a case the design does not show (a held key, a double click, other numbers of items, a failing file,
+drafts or reordering in the admin), or for the whole site, is done once for a page, in the hardening pass
+of its last QA (`agents/qa-agent.md`, step 4b).
 
 A plan file that is already there: carry on from it. `Status: Draft` means it was never approved: finish
 what is missing and report it again. Never plan an approved row a second time.
@@ -184,6 +184,6 @@ QUESTIONS:
 NOTES:
 - <shared styles added in P4, where you looked for each content video or photo Figma did not give and what you found, or anything the user must know; or "none">
 PRIVATE-LINKS: <only when you have no browser tool: each private reference link you could not download, with its note; else leave the line out>
-LESSONS-APPLIED: <the ID of each lesson that applied to this plan and what you did for it; or "none applied">
-LESSONS-NEW: <how many drafts you added to ~/.claude/flux-kit/LESSONS-INBOX.md, a few words each; or "none">
+LESSONS-APPLIED: <the ID, or the first words, of each lesson that applied to this plan and what you did for it; or "none applied">
+LESSONS-NEW: <each line you added to or reworded in ~/.claude/flux-kit/LESSONS-INBOX.md, and each line you marked, as "broken again ×<n>: <the line>"; or "none">
 ```

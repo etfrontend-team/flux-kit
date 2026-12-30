@@ -88,3 +88,5 @@ Putting the site live is not part of this command: never deploy, migrate staging
 Only for: a question only the user can answer, the approval of a page plan, a sign-in (Figma), or the
 user interrupting. End your turn with the question as the last paragraph. When the user asks something in between, answer it, then carry on where the work
 stopped. Everything is saved in the files, so `/flux:start` in any chat carries on from the same place.
+
+**The last line of your reply is the next command**, so the user always knows what to type: `Next: <command>` and a few plain words on what it does. One command, the most useful one, written out in full with the page or section name so it can be copied. Only when your reply ends with a question for the user is there no `Next:` line: the question stays last. Here: `Next: /flux:start` (carries on from where it stopped) when the work was interrupted or a page is still open; when every page is complete, `Next: /flux:lessons` (shows what the agents learned).

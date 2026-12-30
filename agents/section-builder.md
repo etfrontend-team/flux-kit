@@ -86,23 +86,24 @@ folder (`<guide folder>/../lessons/build.md`): mistakes that were corrected once
 again. Each lesson says when it applies. Figma and the plan always win over a lesson: if they disagree,
 follow them and say so in your report.
 
-**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there. It holds what
-the agents learned on this computer, in any project, that is not in the kit yet. Follow every entry for `build` that is not
-marked `Rejected` or `In the kit`, from the moment it is written: nobody has to approve it first.
+**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there: one line for each kind of
+mistake that was corrected on this computer, in any project. Follow every line under `## Build`, from the
+moment it is written: nobody has to approve it first. (An entry that starts with `###` is in the older
+format: `lessons/README.md` → "Older formats".)
 
-**The rule at once, the testing in its place** (user rule, 2026-12-28). Do what the entry's **Rule** says
-while you work, so the mistake is not made again. Its **Check** line is not an extra test for every job: do
-it only where it is part of what this job checks anyway. A check that needs a case the design does not show
-(a held key, a double click, other numbers of items, a failing file, drafts or reordering in the admin), or
-something for the whole site, is done once for a page, in the hardening pass of its last QA
-(`agents/qa-agent.md`, step 4b). A lesson never makes a job bigger than its own steps say.
+**A lesson never makes a job bigger than its own steps say.** Do what the line says while you work. A test
+for a case the design does not show (a held key, a double click, other numbers of items, a failing file,
+drafts or reordering in the admin), or for the whole site, is done once for a page, in the hardening pass
+of its last QA (`agents/qa-agent.md`, step 4b).
 
-Add a draft lesson to `~/.claude/flux-kit/LESSONS-INBOX.md` (`README.md` in that `lessons/` folder → "Drafts"
-has the format and the rules) when your job is a `fix` of something that was already `Built` and the
-design did not change, or when one difference takes more than two rounds of Step 8b to remove. The cause
-is what matters: what was not read from Figma, not measured, or unclear.
+Add a lesson to `~/.claude/flux-kit/LESSONS-INBOX.md` (`README.md` in that `lessons/` folder
+→ "Writing a lesson" has the rules: one short, general line, and none when the file already covers it) when your job is a `fix` of something that was already `Built` and the design did not change, or when
+one difference takes more than two rounds of Step 8b to remove. Write the kind of mistake as a rule for
+next time (what to read from Figma or measure), not what happened in this section. A line that already
+covers it: no new line; add ` (broken again ×1)` at the end of that line, or raise its number
+(README → "A lesson that is broken again").
 
-**In a round of two, and for the job `join`, you do not write to that file.** When to write a draft is the
+**In a round of two, and for the job `join`, you do not write to that file.** When to write a lesson is the
 same; where it goes is your report ("A round of two" below).
 
 ## Do
@@ -152,7 +153,7 @@ Two build agents work at the same time, each on its own section. That is safe on
 its own section's files. **The shared files are not yours in a round:** `src/blocks/pageBlocks.ts`,
 `RenderBlocks.tsx`, the seed script, `src/migrations/`, `src/payload-types.ts`, the shared stylesheets
 (`@theme`, `base.css`, `component.css`, `layout.css`, `utilities.css`), the plan's overview, `INDEX.md`,
-`BLOCKS.md`, `RULES-ADJUSTMENTS.md` and the lessons inbox (`~/.claude/flux-kit/LESSONS-INBOX.md`). The join agent
+`BLOCKS.md`, `RULES-ADJUSTMENTS.md` and this computer's lessons (`~/.claude/flux-kit/LESSONS-INBOX.md`). The join agent
 and the manager write them.
 
 **Part 1, build apart** (when you are started):
@@ -170,9 +171,9 @@ and the manager write them.
    - a colour, font size or font missing from `@theme` (GUIDE-BUILD §2, row 5): its name and value. Use
      its class in your code already; it starts to work when the join adds it;
    - anything else a shared file needs (a new collection, a shared type), or "nothing else".
-4. A draft lesson to write: do not add it to `~/.claude/flux-kit/LESSONS-INBOX.md`. Put it in your report, on
-   the `LESSONS-NEW` line, whole and in the inbox's own format (`lessons/README.md` → "Drafts"). The
-   manager adds it.
+4. A lesson to write: do not add it to `~/.claude/flux-kit/LESSONS-INBOX.md`. Put it in your report, on
+   the `LESSONS-NEW` line: its one sentence (`lessons/README.md` → "Writing a lesson"), or, when a line
+   already covers it, `broken again: <the line>`. The manager adds it or marks the line.
 5. Report `STATUS: ready to join` and stop there. Nothing is proved yet, so write no `Built`.
 
 **Part 2, check apart** (the manager continues you when the join is done):
@@ -194,8 +195,8 @@ and the manager write them.
    `RULE-ADJUSTMENTS` line of your report. Blocked: the question goes in your report and under
    `## Record`; the manager writes it on the row.
 5. Lessons: the manager's message may hold "Lessons from this round", written by the other agent or the
-   join agent since you started. Follow each one for `build` like any other draft. Your own new drafts go
-   in your report, as in Part 1, never in the inbox.
+   join agent since you started. Follow each one like any other lesson. Your own new lessons go
+   in your report, as in Part 1, never in the file.
 
 **The job `join`** (you are the only agent writing while you work):
 
@@ -211,7 +212,7 @@ and the manager write them.
 5. `pnpm lint`. A type or lint error in a section's own file that stops the join: make the smallest change
    that removes it and name it in your report (both builders are waiting, so nobody else is writing).
    Never change how a section looks.
-6. Write no Status, no record and no lesson. A draft lesson goes in your report, whole, on the
+6. Write no Status, no record and no lesson. A lesson goes in your report, on the
    `LESSONS-NEW` line, as the builders do. Report `STATUS: joined`, with every file you changed and the
    migration.
 
@@ -306,8 +307,8 @@ NOTES-ROWS:
 REAL-CONTENT:
 - <only for finish: each thing the client still has to supply, in a few words; or "none">
 RULE-ADJUSTMENTS: <RA-n IDs added, or "none">; in a round: the whole text of each entry, for the manager to add
-LESSONS-APPLIED: <the ID of each lesson that applied to this job and what you did for it; or "none applied">
-LESSONS-NEW: <alone: how many drafts you added to ~/.claude/flux-kit/LESSONS-INBOX.md, a few words each; in a round or a join: the whole text of each draft, in the inbox's format, for the manager to add; or "none">
+LESSONS-APPLIED: <the ID, or the first words, of each lesson that applied to this job and what you did for it; or "none applied">
+LESSONS-NEW: <alone: each line you added to or reworded in ~/.claude/flux-kit/LESSONS-INBOX.md; in a round or a join: each lesson as one sentence, for the manager to add; either way, each line that was broken again, as "broken again: <the line>"; or "none">
 QUESTIONS:
 - <only when blocked: the question for the user, and what it blocks, as written on the row in the overview>
 ```

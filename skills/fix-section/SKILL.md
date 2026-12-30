@@ -1,7 +1,7 @@
 ---
 name: fix-section
 description: Fix a built section so it matches Figma again. Usage `/flux:fix-section` (the section or element selected in Figma), or `/flux:fix-section <figma node link or section name> <what is wrong>`, optionally with a width and the Dev Mode CSS. Finds the section's block through docs/build-kit/pages/BLOCKS.md, fixes it, and re-checks every page that uses that block. Use when a built section looks wrong or the design changed.
-argument-hint: "[section name or figma node link] [what is wrong]"
+argument-hint: "[section name or figma link] [what is wrong]"
 ---
 
 # /flux:fix-section
@@ -65,4 +65,6 @@ the plan. Something is missing: continue the agent and ask for it. Tell the user
 fixed, at which widths it was checked, and any other page that was affected. When the page's plan has a
 `QA:` line (it passed QA before this fix), add one line: "The build agent checked its own fix.
 `/flux:qa <page>: <section>` has it checked by a fresh checker." Don't start that QA yourself. If its report has
-`LESSONS-NEW`, add one line: "The agent wrote down <n> draft lessons. `/flux:learn` shows them to you."
+`LESSONS-NEW`, add one line: "The agent learned <n> new lessons. `/flux:lessons` opens them." A line of `~/.claude/flux-kit/LESSONS-INBOX.md` marked ` (broken again ×3)` or more: add "This lesson is not working: <the line>", and suggest moving it into the agent's own steps or a check in the tool.
+
+**The last line of your reply is the next command**, so the user always knows what to type: `Next: <command>` and a few plain words on what it does. One command, the most useful one, written out in full with the page or section name so it can be copied. Only when your reply ends with a question for the user is there no `Next:` line: the question stays last. Here: `Next: /flux:qa <page>: <section>` (a fresh check of the fix) when the page passed QA before; else `Next: /flux:build-page <page>` (carries on with the page), or the next page when this one is complete.

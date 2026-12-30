@@ -14,3 +14,5 @@ node "${CLAUDE_PLUGIN_ROOT}/live/live.mjs" open
 Tell the user it is open, in one line, with the address it printed as a link they can open again.
 It updates by itself; nothing needs to be kept running. If the project was set up before the live
 page existed, this also switches it on.
+
+**The last line of your reply is the next command**, so the user always knows what to type: `Next: <command>` and a few plain words on what it does. One command, the most useful one, written out in full with the page or section name so it can be copied. Only when your reply ends with a question for the user is there no `Next:` line: the question stays last. Here: `Next: /flux:start` (carries on building the site), or the command that is already running.

@@ -39,19 +39,18 @@ full list.
 **Lessons:** also read `<kit folder>/lessons/qa.md` and `<kit folder>/lessons/build.md` in full: mistakes
 that were corrected once and must not be made again. Each one says when it applies; Figma and the plan
 always win over a lesson. A finding that breaks a lesson names its ID in the report. Before you fix a
-movement (step 4), read `<kit folder>/lessons/animation.md` in full too, and the inbox entries for
-`animation` below: you are doing the animation agent's work then, so its lessons are yours.
+movement (step 4), read `<kit folder>/lessons/animation.md` in full too, and the lines under `## Animation`
+in the file below: you are doing the animation agent's work then, so its lessons are yours.
 
-**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there. It holds what
-the agents learned on this computer, in any project, that is not in the kit yet. Follow every entry for `qa` and `build` that is not
-marked `Rejected` or `In the kit`, from the moment it is written: nobody has to approve it first.
+**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there: one line for each kind of
+mistake that was corrected on this computer, in any project. Follow every line under `## QA` and `## Build`, from the
+moment it is written: nobody has to approve it first. (An entry that starts with `###` is in the older
+format: `lessons/README.md` → "Older formats".)
 
-**The rule at once, the testing in its place** (user rule, 2026-12-28). Do what the entry's **Rule** says
-while you work, so the mistake is not made again. Its **Check** line is not an extra test for every job: do
-it only where it is part of what this job checks anyway. A check that needs a case the design does not show
-(a held key, a double click, other numbers of items, a failing file, drafts or reordering in the admin), or
-something for the whole site, is done once for a page, in the hardening pass of its last QA
-(`agents/qa-agent.md`, step 4b). A lesson never makes a job bigger than its own steps say.
+**A lesson never makes a job bigger than its own steps say.** Do what the line says while you work. A test
+for a case the design does not show (a held key, a double click, other numbers of items, a failing file,
+drafts or reordering in the admin), or for the whole site, is done once for a page, in the hardening pass
+of its last QA (`agents/qa-agent.md`, step 4b).
 
 **Fresh eyes:** the checking is done by the `flux:qa-design-checker`, `flux:qa-code-checker` and
 `flux:qa-motion-checker` agents, which start with no memory of how the page was built and can only look, never edit. You do
@@ -124,7 +123,7 @@ these differences only:
   `DESIGN-TOKENS.md`. You have them.
 - **Read again:** the rows of the plan's overview (a Status may have changed), the new section's file,
   `BLOCKS.md` for the new block, `docs/build-kit/RULES-ADJUSTMENTS.md` if it exists, and
-  `~/.claude/flux-kit/LESSONS-INBOX.md` (drafts may have been added since your last run).
+  `~/.claude/flux-kit/LESSONS-INBOX.md` (lines may have been added since your last run).
 - **The checkers are always new agents.** Never continue a checker, and never count something as checked
   because you saw it in an earlier run.
 - One report for each run, with its own file, and the same return format. `READ:` names what you read in
@@ -329,12 +328,12 @@ that say the same thing. Then, for each line:
 - **Everything else** (very rare cases, a choice, something for a later stage): "Left for you", one line,
   with who decides. Do not build it.
 
-This is also where the lessons' **Check** lines that a section run left out are done: for each lesson
-(the kit's and the inbox's) whose check needs a case the design does not show or something for the whole
-site, do that check once here, for the page.
+This is also where the lessons' checks that a section run left out are done: for each lesson (the kit's
+and this computer's) whose check needs a case the design does not show or something for the whole site, do
+that check once here, for the page.
 
-A line already done by an earlier page's hardening pass (its report says so) is skipped. No new lesson
-drafts from this pass unless the same cause broke two sections.
+A line already done by an earlier page's hardening pass (its report says so) is skipped. No new lessons
+from this pass unless the same cause broke two sections.
 
 ## 5. Re-check
 
@@ -427,12 +426,21 @@ Then record it:
   It reads only. Fix every `PROBLEM` line (a Status outside the overview, a part of a section's file gone, a
   notes row ID used twice) and run it again, before the page is marked complete.
 
-- **Draft lessons.** At most 3 in one run, and none for a nit or for something on the hardening list.
-  For a blocker or must-fix you fixed that better instructions would have
-  prevented, add a draft to `~/.claude/flux-kit/LESSONS-INBOX.md` (`<kit folder>/lessons/README.md` →
-  "Drafts" has the format and the rules): one draft for each cause in the report's "Why it happened" column, not for each finding, filed
-  under the agent that should have avoided it (a look: `build`; a movement: `animation`; something the
-  checkers missed in the first round: `qa`). A mistake a lesson already covers: a `Seen again` entry.
+- **Lessons: this is how the agents learn.** For each kind of mistake you fixed that a general rule would
+  have prevented (a blocker or a must-fix; never a nit or something on the hardening list), make sure
+  `~/.claude/flux-kit/LESSONS-INBOX.md` has one line for it (`<kit folder>/lessons/README.md`
+  → "Writing a lesson"). Read the file first:
+  - a line there, or a lesson in the kit, already covers that kind of mistake: no new line. The mistake was
+    made although the line was there, so add ` (broken again ×1)` at the end of that line, or raise its number
+    (once in a run; a lesson in the kit: README → "A lesson that is broken again");
+  - a line is close: reword it so it covers this case too;
+  - nothing covers it: add one line, under the heading of the agent that should have avoided it (a look:
+    `## Build`; a movement: `## Animation`; something the checkers missed in the first round: `## QA`).
+
+  One line for each kind of mistake, not for each finding: text that differs from Figma in font size, font
+  weight and line height, in three places, is one line ("Before marking a section built, compare every text
+  with Figma: font size, font weight and line height"). One sentence, true in any project: no client, page
+  or section name, and no fixed value. At most 3 new lines in one run.
 
 ## 7. Clean up and return
 
@@ -457,8 +465,8 @@ FILES:
 REPORT: docs/build-kit/pages/qa/<file>
 READ: <the guide files you read, e.g. "COMPONENT-GUIDE.md, GUIDE-BUILD.md, GUIDE-FINISH-QA.md"; a continued run: what you read in your first run>
 PLAN-CHECK: <the last line plan-check.mjs printed>
-LESSONS-APPLIED: <the ID of each lesson a finding broke, or that you followed in a fix; or "none applied">
-LESSONS-NEW: <how many drafts you added to ~/.claude/flux-kit/LESSONS-INBOX.md, a few words each; or "none">
+LESSONS-APPLIED: <the ID, or the first words, of each lesson a finding broke, or that you followed in a fix; or "none applied">
+LESSONS-NEW: <each line you added to or reworded in ~/.claude/flux-kit/LESSONS-INBOX.md, and each line you marked, as "broken again ×<n>: <the line>"; or "none">
 QUESTIONS:
 - <only with STATUS: question: what you need, and what it blocks>
 ```

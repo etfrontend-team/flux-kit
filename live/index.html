@@ -45,8 +45,6 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 code{font:500 .92em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 #app{--nav:272px;display:grid;grid-template-columns:var(--nav) minmax(0,1fr) 320px}
 #app.wide{grid-template-columns:var(--nav) minmax(0,1fr)}
-/* The lessons are sentences to read, so the right side is wider while it shows them */
-#app.read{grid-template-columns:var(--nav) minmax(0,1fr) min(520px,42vw)}
 /* The edge of the left side: drag it (or use the arrow keys) to make the left side wider or narrower */
 #grip{position:fixed;z-index:2;left:calc(var(--nav) - 4px);top:0;width:9px;height:100vh;cursor:col-resize;touch-action:none}
 #grip::after{content:"";position:absolute;left:3px;top:0;width:3px;height:100%;background:var(--work);opacity:0;transition:opacity .15s}
@@ -266,7 +264,7 @@ h1.fail span{background:var(--fail);color:var(--card)}
 .more{padding:0 0 8px;display:flex;flex-direction:column;gap:18px}
 .more>div{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .more>div+div{border-top:1px solid var(--line);padding-top:18px}
-.more h3{font-size:15px;font-weight:600}.about{font-size:14px;line-height:20px}
+.more h3{font-size:15px;font-weight:600}
 dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px}dt{color:var(--soft)}dd{overflow-wrap:anywhere}
 /* The steps, newest first, on one rail that runs from dot to dot without a break.
    Past steps are small quiet dots; the one that runs now is bigger, filled, and has a soft ring. */
@@ -286,28 +284,6 @@ dl{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px 12px
 .secs .done i{border:0;background:var(--done);color:var(--card)}.secs .done svg{width:12px;height:12px;stroke-width:3.4}
 .secs .work i{border:5px solid var(--work)}.secs .work span{font-weight:600}.secs .ask i{border-color:var(--ask-ring);background:var(--ask)}
 .secs .todo span{color:var(--soft)}.secs em{margin-left:auto;font-style:normal;font-size:14px;color:var(--soft)}
-/* The lessons, in the right side: one row for each, its rule as the title, the rest inside when opened */
-.note .btn{display:block;width:100%;margin-top:8px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px}
-.tabs .btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
-.lessons{width:100%}.lessons li{border-top:1px solid var(--line)}
-.lessons summary{min-height:0;padding:12px 6px 12px 0;align-items:flex-start;font-weight:400}
-.lessons summary::before{margin-top:8px}
-.lessons summary p{overflow-wrap:anywhere;text-wrap:pretty}
-/* The two things to see at a glance: what went wrong, and what the agents do now. Each has its word, its colour and its own box.
-   Closed, each shows three lines at most; opened, all of it, and the rest of the lesson under it. */
-.lessons summary>div{flex:1;min-width:0;display:grid;gap:8px}
-.lessons .bad,.lessons .good{padding:10px 12px;border-radius:10px;border-left:4px solid var(--fail);background:var(--fail-bg)}
-.lessons .good{border-color:var(--done);background:var(--done-bg)}
-.lessons .bad b,.lessons .good b{display:block;font-size:13px;line-height:18px;font-weight:600;color:var(--fail)}.lessons .good b{color:var(--done)}
-.lessons .good p{font-weight:500}
-.lessons details:not([open]) summary div div p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.lessons .meta{font-size:13px;line-height:18px;color:var(--soft);margin-bottom:2px}
-.lessons .meta b{font-weight:600;color:var(--ink)}.lessons .meta .new{color:var(--work)}
-/* The chevron takes 38px (its 9px, 21px of margin and the 8px gap): the details start under the title, in a soft box of their own */
-.lessons dl{width:auto;grid-template-columns:1fr;gap:2px;margin:0 6px 16px 38px;padding:14px 16px;border-radius:12px;background:var(--bg)}
-.lessons dt{font-size:13px;line-height:18px;font-weight:600;margin-top:12px}.lessons dt:first-child{margin-top:0}
-.lessons code{padding:1px 4px;border-radius:5px;background:var(--bg)}.lessons dl code{background:var(--card)}
 
 /* ---------- The playful layer: faces, bounce, speech bubbles, a walker on the progress bar ----------
    It is decoration only. Every state still has its own shape and word, so nothing here carries meaning alone. */
@@ -571,7 +547,6 @@ h1,#side h2,#count,.clock,.n:not(.sec) .box b{font-family:var(--round)}
     </div>
     <button class="btn home" data-do="back" id="return" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span></span></button>
     </div>
-    <p class="note" id="lessons" hidden></p>
     <p class="note" id="unread" hidden></p>
     <div id="home">
       <ol id="line" aria-label="Steps of the work"></ol>
@@ -703,7 +678,7 @@ const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 
 let S = null, raw = '', tries = 0, version = 0, asked = 0
 // What you look at. page and pick are empty while the page follows the work by itself.
-const view = { page: '', pick: '', lessons: false }
+const view = { page: '', pick: '' }
 
 const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
 const since = (t, end = Date.now()) => { const s = Math.max(0, Math.round((end - t) / 1000)), m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : m ? `${m} min ${s % 60} s` : `${s} s` }
@@ -993,48 +968,6 @@ function card(p, key, all) {
   if (fresh) $('side').scrollTop = 0
 }
 
-// ---------- The lessons: what the agents learned on this computer, to read in the right side ----------
-
-const AGENT = { plan: 'Plan', build: 'Build', animation: 'Animation', qa: 'QA' }
-let L = null, lessonsOf = null, loading = false, lessonFilter = ''
-const openLessons = new Set() // the lessons you opened stay open when the list is drawn again
-/** The list is in lessons.js, beside state.js. Loaded when you open the lessons, and again when the inbox changed. */
-function loadLessons() {
-  const at = S.progress.lessonsAt || 0
-  if (loading || lessonsOf === at) return
-  loading = true
-  const tag = document.createElement('script')
-  tag.src = `lessons.js?${at}`
-  tag.onload = tag.onerror = () => { tag.remove(); loading = false; lessonsOf = at; L = window.FLUX_LESSONS || []; if (S && view.lessons) draw() }
-  document.head.append(tag)
-}
-/** A lesson is plain text with `code` and **bold** in it. */
-const rich = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>')
-const day = (d) => { const [y, m, n] = d.split('-').map(Number); return y && m && n ? new Date(y, m - 1, n).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : d }
-const up = (s) => s.replace(/^[a-z]/, (c) => c.toUpperCase())
-function lessonsCard() {
-  loadLessons()
-  const fresh = sideOf !== 'lessons'
-  sideOf = 'lessons'
-  const all = (L || []).map((x, i) => ({ ...x, i })).reverse() // newest first
-  const kinds = Object.keys(AGENT).filter((k) => all.some((x) => x.agent === k))
-  if (!kinds.includes(lessonFilter)) lessonFilter = ''
-  const tab = (k, word, n) => `<button class="btn num" data-filter="${k}" data-id="filter:${k}" aria-pressed="${lessonFilter === k}">${word} ${n}</button>`
-  const row = (x) => {
-    const get = (k) => x.fields.find((f) => f[0] === k), wrong = get('What went wrong'), rule = get('Rule'), draft = /^draft$/i.test(x.status)
-    // The reason first under them, then where it happened and how it is checked
-    const rest = [...['Why', 'Where', 'Applies to', 'Check', 'Source'].map(get).filter(Boolean), ...x.fields.filter(([k]) => !/^(What went wrong|Rule|Why|Where|Applies to|Check|Source)$/.test(k))]
-    const part = (cls, word, f) => (f ? `<div class="${cls}"><b>${word}</b><p>${rich(up(f[1]))}</p></div>` : '')
-    return `<li><details data-lesson="${x.i}"${openLessons.has(x.i) ? ' open' : ''}><summary data-id="lesson:${x.i}"><div><p class="meta">${x.agent ? `<b>${esc(AGENT[x.agent] || x.agent)}</b> · ` : ''}${esc(day(x.date))} · <b${draft ? ' class="new"' : ''}>${draft ? 'New' : esc(x.status)}</b></p>${part('bad', 'Problem', wrong)}${part('good', 'What the agents do now', rule)}</div></summary>${rest.length ? `<dl>${rest.map(([k, v]) => `${k ? `<dt>${esc(k)}</dt>` : ''}<dd>${rich(up(v))}</dd>`).join('')}</dl>` : ''}</details></li>`
-  }
-  $('side').className = 'read'
-  set('side', `<div class="who"><div><h2>Lessons</h2><p class="soft">What the agents learned from corrected mistakes, on this computer. They already follow each one marked New.</p></div><button class="x" data-do="close" data-id="x" aria-label="Close the lessons">${icon('close')}</button></div>
-    ${!L ? '<p class="soft">Loading the lessons</p>' : !all.length ? '<p class="soft">No lessons yet. They appear here when a mistake is corrected.</p>' : `${kinds.length > 1 ? `<div class="tabs" role="group" aria-label="Lessons of which agent">${tab('', 'All', all.length)}${kinds.map((k) => tab(k, AGENT[k], all.filter((x) => x.agent === k).length)).join('')}</div>` : ''}
-    <ol class="lessons">${all.filter((x) => !lessonFilter || x.agent === lessonFilter).map(row).join('')}</ol>
-    <p class="soft about">To approve them and send them to the whole team, type <code>/flux:learn</code> in the chat.</p>`}`)
-  if (fresh) $('side').scrollTop = 0
-}
-
 // ---------- Drawing ----------
 
 /** The last agent of the manager that ended. */
@@ -1156,12 +1089,9 @@ function list(p) {
   // It stands where the coloured part of the bar ends: the finished pages and the ones in work
   walker.style.left = `clamp(14px,${all.length ? ((n('done') + n('work') + n('part')) / all.length) * 100 : 0}%,calc(100% - 26px))`
   $('of').textContent = `of ${all.length} pages`
-  const odd = S.progress.unread || [], learnt = S.progress.lessons || 0, kept = S.progress.lessonsAll || 0
+  const odd = S.progress.unread || []
   $('unread').hidden = !odd.length
   $('unread').textContent = odd.length ? `The numbers may be wrong: the page could not read ${odd.length === 1 ? 'the plan of' : 'the plans of'} ${odd.join(', ')}. Ask in the chat to check ${odd.length === 1 ? 'that file' : 'those files'}.`.replace('the plan of the page list', 'the page list') : ''
-  $('lessons').hidden = !learnt && !kept
-  const read = `<button class="btn" data-do="lessons" data-id="read" aria-pressed="${view.lessons && !saved.closed}">Read the lessons</button>`
-  set('lessons', learnt ? `<b>${learnt} new ${learnt === 1 ? 'lesson' : 'lessons'}</b> from corrected mistakes. Type <code>/flux:learn</code> in the chat to review ${learnt === 1 ? 'it' : 'them'}.${read}` : kept ? `<b>${kept} ${kept === 1 ? 'lesson' : 'lessons'}</b> from corrected mistakes, all reviewed.${read}` : '')
   set('meter', bars([['done', n('done')], ['work', (S.needs ? 0 : n('work')) + n('part')], ['ask', asks + (S.needs ? n('work') : 0)], ['todo', n('todo') - asks]]))
   const row = (x, cls, word, lead = '<i></i>') => `<li><button class="row ${cls}" data-page="${esc(idOf(x))}" data-id="${esc(idOf(x))}" aria-pressed="${x === p}">${lead}<b>${esc(x.name)}</b>${word ? `<span>${word}</span>` : ''}</button></li>`
   const word = (x) => { const s = sections(x); return /^built/i.test(x.status) ? 'All built' : s.length ? `${built(x)} of ${s.length} built` : x.plan ? 'Planned' : '' }
@@ -1327,7 +1257,7 @@ function draw() {
   const first = !drawn
   drawn = Date.now()
   // A new question always comes to the front
-  if (S.needs && S.needs.t !== asked) { if (!first) chime('ask'); asked = S.needs.t; Object.assign(view, { page: '', pick: '', lessons: false }); saved.closed = false; free = false }
+  if (S.needs && S.needs.t !== asked) { if (!first) chime('ask'); asked = S.needs.t; Object.assign(view, { page: '', pick: '' }); saved.closed = false; free = false }
   const p = shown(), live = p === livePage(), all = boxes(p), nodes = tree(p, all)
   keepPick(p, all, nodes)
   const key = view.pick || (live ? focus() : 'page'), say = status(), busy = running().length || S.manager.state === 'working'
@@ -1345,15 +1275,13 @@ function draw() {
   $('sound').setAttribute('aria-pressed', Boolean(saved.sound)); set('sound', SPEAKER[saved.sound ? 1 : 0])
   // Activity starts open during setup, when there is room for it, and closed after that
   if (early !== !setupDone()) { early = !setupDone(); $('happened').open = early }
-  const picked = saved.closed || view.lessons ? '' : key // no box is marked while the right side shows the lessons
+  const picked = saved.closed ? '' : key
   rail(p, all, picked)
   list(p)
   drawNodes(picked)
   $('side').hidden = saved.closed
   $('app').classList.toggle('wide', saved.closed)
-  $('app').classList.toggle('read', view.lessons && !saved.closed)
   if (saved.closed) sideOf = '' // opened again, it starts fresh
-  else if (view.lessons) lessonsCard()
   else card(p, key, all)
   place()
   toast()
@@ -1677,8 +1605,7 @@ document.addEventListener('click', (e) => {
   if (!b || dragged || !S) return
   const pal = b.querySelector('.bot') // the robot of a box you click jumps
   if (pal) { pal.classList.remove('poke'); void pal.offsetWidth; pal.classList.add('poke') }
-  const { pick, page, fold, go, filter } = b.dataset, act = b.dataset.do, reading = view.lessons
-  if (page || pick || act === 'back' || act === 'close') view.lessons = false // the right side shows the details again
+  const { pick, page, fold, go } = b.dataset, act = b.dataset.do
   flow.classList.remove('follow'); flow.classList.add('glide')
   // A second click on the page you opened goes back to the current work
   if (page) { Object.assign(view, { page: page === (livePage() && idOf(livePage())) || (page === view.page && !view.pick) ? '' : page, pick: '' }); saved.closed = free = showAll = false }
@@ -1686,12 +1613,10 @@ document.addEventListener('click', (e) => {
   else if (pick) { view.pick = !view.page && pick === focus() ? '' : pick; saved.closed = false; trail = false; pickAt = null }
   else if (act === 'back') { Object.assign(view, { page: '', pick: '' }); free = showAll = false; query = $('find').value = '' }
   else if (act === 'open') saved.closed = false
-  else if (act === 'lessons') { view.lessons = !reading || saved.closed; saved.closed = false }
-  else if (filter !== undefined) lessonFilter = filter
   else if (go) { showAll = true; saved.groups[`todo:${go}`] = true } // a step with several pages: the list, open at that group
   else if (act === 'all') showAll = true
   else if (act === 'less') { showAll = false; query = $('find').value = '' }
-  else if (act === 'close') saved.closed = !reading // closing the lessons brings the details back
+  else if (act === 'close') saved.closed = true
   else if (act === 'steps') allSteps = !allSteps
   else if (act === 'sound') { saved.sound = !saved.sound; chime('done') }
   else if (act === 'intern') saved.intern = saved.intern === false // on unless you turned it off
@@ -1700,7 +1625,7 @@ document.addEventListener('click', (e) => {
   else if (act === 'in' || act === 'out') zoomBy(act === 'in' ? 1.2 : 1 / 1.2)
   else return
   keep(); draw()
-  if (act === 'close') (reading ? document.querySelector('[data-id="read"]') : $('open'))?.focus({ preventScroll: true })
+  if (act === 'close') $('open')?.focus({ preventScroll: true })
   if (act === 'all' || go) $('find').focus({ preventScroll: true })
 })
 // The width of the left side: drag its edge, or use the arrow keys on it. A double click puts it back. Kept for the project.
@@ -1716,8 +1641,6 @@ $('grip').addEventListener('keydown', (e) => {
   if (!by && e.key !== 'Home') return
   e.preventDefault(); widen(by ? $('nav').offsetWidth + by : 0); keep()
 })
-// "toggle" does not bubble, so it is caught on its way down
-$('side').addEventListener('toggle', (e) => { const i = e.target.dataset?.lesson; if (i !== undefined) openLessons[e.target.open ? 'add' : 'delete'](+i) }, true)
 $('find').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); if (S) draw() })
 new ResizeObserver(() => S && place()).observe(flow)
 // Every robot looks at the pointer: the nearer it is, the less it has to turn its eyes

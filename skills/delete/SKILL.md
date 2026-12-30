@@ -43,3 +43,5 @@ Not while an agent is working. From the project's root folder:
 
 4. Tell the user to reload the window, and how to get it back, in a terminal:
    `claude plugin install flux@flux`.
+
+**The last line of your reply is the next command**, so the user always knows what to type: `Next: <command>` and a few plain words on what it does. One command, the most useful one, written out in full with the page or section name so it can be copied. Only when your reply ends with a question for the user is there no `Next:` line: the question stays last. Here: the kit was removed from the project: `Next: /flux:setup` (puts the kit back, and carries on from the notes if they were kept); from the computer: no `Next:` line, only the terminal command above.

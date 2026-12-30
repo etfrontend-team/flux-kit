@@ -101,5 +101,7 @@ line: "<n> rarer cases were written down. The last check of the page goes throug
 lines to a build agent.
 
 Do not paste the whole report into the chat, and never ask the user to check the page themselves.
-If its report has `LESSONS-NEW`, add one line: "The QA agent wrote down <n> draft lessons. `/flux:learn`
-shows them to you."
+If its report has `LESSONS-NEW`, add one line: "The QA agent learned <n> new lessons. `/flux:lessons`
+opens them." A line of `~/.claude/flux-kit/LESSONS-INBOX.md` marked ` (broken again ×3)` or more: add "This lesson is not working: <the line>", and suggest moving it into the agent's own steps or a check in the tool.
+
+**The last line of your reply is the next command**, so the user always knows what to type: `Next: <command>` and a few plain words on what it does. One command, the most useful one, written out in full with the page or section name so it can be copied. Only when your reply ends with a question for the user is there no `Next:` line: the question stays last. Here: something is left that a command can fix: `Next: /flux:fix-section <section> <what is wrong>`; the page is not finished: `Next: /flux:build-page <page>`; the page is complete: `Next: /flux:build-page <the next page>`.

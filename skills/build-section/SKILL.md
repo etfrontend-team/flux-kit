@@ -1,7 +1,7 @@
 ---
 name: build-section
 description: Build only some sections of a page from Figma, not the whole page. Usage `/flux:build-section` (builds what is selected in Figma), `/flux:build-section <page>: <section names>` (e.g. `/flux:build-section home: wellness tabs, events`) or `/flux:build-section <figma node link>`. Looks the page up in docs/build-kit/pages/INDEX.md, plans just those sections if needed, and builds them following the build guide. Use when the user wants one or a few sections built, not a whole page.
-argument-hint: "[page: section names | figma node link]"
+argument-hint: "[page: section, section | figma link]"
 ---
 
 # /flux:build-section
@@ -62,5 +62,7 @@ built right after each section, before its QA, as "2b" step 4 says: do not ask. 
 
 ## 4. Records and hand-over
 
-Check the records as `/flux:build-page` section 3 says. End with what was built, anything waiting on the user, and the next command:
-more sections (`/flux:build-section …`) or the rest of the page (`/flux:build-page <page>`).
+Check the records as `/flux:build-page` section 3 says. End with what was built, anything waiting on the user, and, as the very last line, the next command
+with a few plain words on what it does: *"Next: `/flux:build-page <page>` (builds the rest of the page)"*, or
+more sections (`/flux:build-section <page>: <sections>`). Only a reply that ends with a question for the
+user has no `Next:` line.

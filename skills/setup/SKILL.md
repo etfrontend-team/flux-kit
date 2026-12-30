@@ -57,6 +57,7 @@ is wrong.
 
 Check the files yourself: all five boxes in `docs/build-kit/DESIGN-TOKENS.md` are ticked, and
 `docs/build-kit/pages/INDEX.md` and `BLOCKS.md` exist. Then tell the user, in a few short lines:
-what was set up, the agent's `NOTES`, any page still marked `Ask`, and the next step:
-*"Next: `/flux:build-page`"*. No new chat is needed, but read the project's `CLAUDE.md` again first if
+what was set up, the agent's `NOTES`, any page still marked `Ask`, and, as the very last line, the next
+command with a few plain words on what it does: *"Next: `/flux:start` (builds the whole site, page by
+page)"*. Only a reply that ends with a question for the user has no `Next:` line. No new chat is needed, but read the project's `CLAUDE.md` again first if
 the agent changed it.

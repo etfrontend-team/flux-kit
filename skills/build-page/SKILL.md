@@ -248,7 +248,7 @@ Any one false, or only one row left: start one agent and wait for it, as before.
 files. Only ONE agent at a time writes the shared files: `pageBlocks.ts`, `RenderBlocks.tsx`,
 the seed script, the migrations, `payload-types.ts`, the shared stylesheets (`@theme` and the
 shared CSS files), the plan's overview, INDEX.md, BLOCKS.md, RULES-ADJUSTMENTS.md and the
-lessons inbox (`~/.claude/flux-kit/LESSONS-INBOX.md`). In a round, you are the one who writes
+lessons of this computer (`~/.claude/flux-kit/LESSONS-INBOX.md`). In a round, you are the one who writes
 the lessons: the agents report them and you add them.
 
 **A round of two:**
@@ -277,11 +277,13 @@ the lessons: the agents report them and you add them.
    INDEX.md and BLOCKS.md (as its header says), from each report: `Built (<date>)`, or
    `Blocked (<date>): <the question>`. A report names a rule adjustment: you add its `RA-n` entry
    to `docs/build-kit/RULES-ADJUSTMENTS.md`, with the text the report gives.
-   - **Lessons:** a report's `LESSONS-NEW` line holds a draft: add it at the end of
+   - **Lessons:** a report's `LESSONS-NEW` line holds a lesson: put it in
      `~/.claude/flux-kit/LESSONS-INBOX.md` as soon as you read that report, before you start or
-     continue any agent. Keep the inbox's format (`${CLAUDE_PLUGIN_ROOT}/lessons/README.md` → "Drafts")
-     and the agent's words; make the folder and the file if they are not there. Several drafts: one
-     after the other. Agents working alone write their own, as before.
+     continue any agent, as `${CLAUDE_PLUGIN_ROOT}/lessons/README.md` → "Writing a lesson" says: read
+     the file first; a line that already covers it, no new line; a line that is close, reword it;
+     else one new line under `## Build`. A report says `broken again: <the line>`: add
+     ` (broken again ×1)` at the end of that line, or raise its number. Make the folder and the file if they are not there. Agents
+     working alone write their own, as before.
 
 The user said "one by one" for this run: follow that, and run every job alone.
 
@@ -418,7 +420,9 @@ and ask it to write it.
 
 End with what was done, the `/flux:qa` summary (what the sections' checks and the last check fixed, added up; what is left; the path of the page's report, which lists the sections' reports), anything waiting on the user (approvals, private links, missing content
 videos and photos with where each was looked for, conflicts, every notes row marked `Asked`), one line when the agents' reports had `LESSONS-NEW` (*"The
-agents wrote down n draft lessons. `/flux:learn` shows them to you."*; when
-`grep -c '· Draft' ~/.claude/flux-kit/LESSONS-INBOX.md` gives 15 or more, say instead that n drafts are
-waiting, that every agent reads all of them before it starts, and that `/flux:learn` keeps the list short), and the next command, e.g. *"Next: `/flux:build-page stay`"*. Never tell the user to start a new chat; the
+agents learned n new lessons. `/flux:lessons` opens them."*; when a heading of
+`~/.claude/flux-kit/LESSONS-INBOX.md` has 15 or more lines, say instead that the list is getting long, that
+every agent reads all of it before it starts, and that `/flux:learn` keeps it short), one line for each
+line of that file marked ` (broken again ×3)` or more (*"This lesson is not working: <the line>"*, with the
+suggestion to move it into the agent's own steps or a check in the tool; `grep -E 'broken again ×([3-9]|[1-9][0-9])' ~/.claude/flux-kit/LESSONS-INBOX.md` lists them; never make that move yourself), and, as the very last line, the next command with a few plain words on what it does, e.g. *"Next: `/flux:build-page stay` (builds the Stay page)"*; when every page is complete, *"Next: `/flux:lessons` (shows what the agents learned)"*. Only a reply that ends with a question for the user has no `Next:` line. Never tell the user to start a new chat; the
 next run resumes from the files, in this chat or any other.

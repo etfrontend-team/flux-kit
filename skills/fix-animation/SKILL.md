@@ -1,7 +1,7 @@
 ---
 name: fix-animation
 description: Build or fix an animation so it moves exactly like the designer's reference video and/or reference website, rebuilt in the project's own animation library whatever library the reference uses (GSAP, Webflow, CSS, Framer, anime.js…). Usage `/flux:fix-animation <page>` (every animation row of the page still To do), `/flux:fix-animation <page> <row or section>` (e.g. `/flux:fix-animation home N12`, `/flux:fix-animation home events`), or `/flux:fix-animation <page> <section> <reference URL or video> [what to change]`. Measures the reference with `pnpm motion:probe`, reads its real values, rebuilds it, measures ours, compares and repeats until it matches, then has the qa-motion-checker agent confirm (a small change to a built animation is left for the next QA to confirm). Use when an animation is missing, looks wrong, or must match a reference.
-argument-hint: "<page> [row or section] [reference URL or video] [what to change]"
+argument-hint: "<page> [section] [reference link or video] [what to change]"
 ---
 
 # /flux:fix-animation
@@ -85,5 +85,7 @@ A few plain lines: what moves now, how closely it matches (numbers), any differe
 for, and anything left for a person. How the motion *feels* is the one thing only a person can judge:
 name the page and where to look. After a small change on a part that already has a `QA` line, add one
 line: "The agent measured its own change. `/flux:qa <page>: <section>` has it checked by a fresh checker."
-Don't start that QA yourself. If its report has `LESSONS-NEW`, add one line: "The agent wrote down
-<n> draft lessons. `/flux:learn` shows them to you."
+Don't start that QA yourself. If its report has `LESSONS-NEW`, add one line: "The agent learned
+<n> new lessons. `/flux:lessons` opens them." A line of `~/.claude/flux-kit/LESSONS-INBOX.md` marked ` (broken again ×3)` or more: add "This lesson is not working: <the line>", and suggest moving it into the agent's own steps or a check in the tool.
+
+**The last line of your reply is the next command**, so the user always knows what to type: `Next: <command>` and a few plain words on what it does. One command, the most useful one, written out in full with the page or section name so it can be copied. Only when your reply ends with a question for the user is there no `Next:` line: the question stays last. Here: `Next: /flux:qa <page>: <section>` (a fresh check of the change) when that part passed QA before; else `Next: /flux:build-page <page>` (carries on with the page), or the next page when this one is complete.

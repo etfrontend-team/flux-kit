@@ -71,11 +71,15 @@ something broken now for a visitor of this section stays a finding.
 mistakes that were made before. For each lesson about code that applies, do what its **Check** line
 says; a lesson that is broken is a finding, with the lesson's ID in `rule`.
 
-**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there, and check
-every entry for `build` and `qa` that is not marked `Rejected` or `In the kit` in the same way, a `Draft` too. Do a
-lesson's **Check** only where it is inside what you were asked to check: in a section run, a check that
-needs a case the design does not show, or something for the whole site, is one line under `OUT-OF-SCOPE`
-(the motion checker: under COULD-NOT-CHECK, "left for the page's hardening pass"), never a test you write.
+**This computer's own lessons:** then read `~/.claude/flux-kit/LESSONS-INBOX.md`, if it is there: one line for each kind of
+mistake that was corrected on this computer. Check every line under `## Build` and `## QA` that applies: a line that was
+not followed is a finding, with the line's words in place of an ID, so the agent that started you can mark
+that line as broken again. (A lesson with no **Check** line, here
+or in the kit: check that what it says was done. An entry that starts with `###` is in the older format:
+`<kit folder>/lessons/README.md` → "Older formats".) Check a lesson only where it is inside what you were
+asked to check: in a section run, a check that needs a case the design does not show, or something for the
+whole site, is one line under `OUT-OF-SCOPE` (the motion checker: under COULD-NOT-CHECK, "left for the
+page's hardening pass"), never a test you write.
 
 ## What you return (exactly this format, nothing else)
 

@@ -69,10 +69,10 @@ live in `docs/build-kit/`.
   numbers worth keeping in the page plan. Keep reference videos (`ref-videos/`) and QA reports.
 - Read CONTENT-MODEL.md before adding a collection, and FORMS.md before adding a form.
 - Lessons: every agent reads its lessons file in the kit's `lessons/` folder and this computer's
-  `~/.claude/flux-kit/LESSONS-INBOX.md` before it starts, and writes a draft in that inbox when a mistake is
-  corrected. A draft works at once in every Flux project on this computer: its rule is followed in every
-  job, its extra tests for rare cases once for a page, at the last QA. Nothing is sent anywhere by
-  itself: `/flux:learn` (the main chat does this one itself) shows the drafts to the user and sends the ones
-  they keep to the kit's repository as a pull request.
+  `~/.claude/flux-kit/LESSONS-INBOX.md` before it starts. When a mistake is corrected, the agent adds one
+  short, general line to that file (none when a line already covers that kind of mistake), and the line
+  works at once in every Flux project on this computer. `/flux:lessons` opens the file in the editor.
+  Nothing is sent anywhere by itself: `/flux:learn` (the main chat does this one itself) shows the lines to
+  the user and sends the ones they approve to the kit's repository as a pull request.
 - Change a command, agent, tool or guide in the Flux kit (`flux` plugin), never in this project:
   edits here are lost and don't reach other projects.
